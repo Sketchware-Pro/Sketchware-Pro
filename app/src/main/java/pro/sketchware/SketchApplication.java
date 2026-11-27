@@ -56,6 +56,7 @@ public class SketchApplication extends Application {
             @Override
             public void uncaughtException(@NonNull Thread thread, @NonNull Throwable throwable) {
                 String activeShrinker = runningShrinker;
+                boolean deferred = false;
                 if (throwable instanceof OutOfMemoryError && activeShrinker != null) {
                     /* The heap can run out on the main thread while the shrinker is still
                      * working. Save a small log and defer the toast to the next launch
@@ -64,16 +65,13 @@ public class SketchApplication extends Application {
                         String path = FileUtil.getExternalStorageDir() + "/.sketchware/shrinker_crash.log";
                         FileUtil.writeFile(path, activeShrinker
                                 + " failed on this device (OutOfMemoryError)\n" + throwable.getMessage());
-                        boolean saved = getSharedPreferences(SHRINKER_PREFS, MODE_PRIVATE).edit()
+                        deferred = getSharedPreferences(SHRINKER_PREFS, MODE_PRIVATE).edit()
                                 .putString(PREF_ENGINE, activeShrinker)
-                                .putString(PREF_PATH, path)
-                                .commit();
-                        if (!saved) {
-                            Log.w("SketchApplication", "Failed to persist shrinker OOM notification");
-                        }
+                                .putString(PREF_PATH, path).commit();
                     } catch (Throwable ignored) {
                     }
-                } else {
+                }
+                if (!deferred) {
                     Intent intent = new Intent(getApplicationContext(), CollectErrorActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     intent.putExtra("error", Log.getStackTraceString(throwable));
