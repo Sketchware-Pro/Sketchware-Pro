@@ -70,6 +70,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         boolean debugEnabled;
         ArrayList<String> conflictingDontRules = new ArrayList<>();
         ArrayList<String> fullModeLibs = new ArrayList<>();
+        ArrayList<String> libraryNames = new ArrayList<>();
         String customRulesPath;
     }
 
@@ -183,6 +184,11 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         loaded.conflictingDontRules = new ArrayList<>(pg.getConflictingDontRules());
         loaded.fullModeLibs = new ArrayList<>(pg.getFullModeLibs());
         loaded.customRulesPath = pg.getCustomProguardRules();
+        for (HashMap<String, Object> library : new ManageLocalLibrary(scId).list) {
+            Object name = library.get("name");
+            loaded.libraryNames.add(name instanceof String stringName
+                    ? stringName : "(broken library configuration)");
+        }
         return loaded;
     }
 
@@ -315,18 +321,12 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
     }
 
     private void showFullModeDialog() {
-        ManageLocalLibrary mll = new ManageLocalLibrary(scId);
-        if (mll.list.isEmpty()) {
+        if (snapshot.libraryNames.isEmpty()) {
             SketchwareUtil.toast(getString(R.string.code_shrinking_full_mode_empty), Toast.LENGTH_LONG);
             return;
         }
 
-        ArrayList<String> libraries = new ArrayList<>();
-        for (int i = 0; i < mll.list.size(); i++) {
-            Object name = mll.list.get(i).get("name");
-            libraries.add(name instanceof String stringName
-                    ? stringName : "(broken library configuration)");
-        }
+        ArrayList<String> libraries = new ArrayList<>(snapshot.libraryNames);
 
         DialogFullModeLibrariesBinding dialogBinding =
                 DialogFullModeLibrariesBinding.inflate(LayoutInflater.from(this));
