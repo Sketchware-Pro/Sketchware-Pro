@@ -58,6 +58,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
@@ -928,6 +929,7 @@ public class ProjectBuilder {
      */
     private void appendFullModeKeepRules(StringBuilder rules) {
         LinkedHashSet<String> excludedPackages = new LinkedHashSet<>();
+        LinkedHashSet<String> excludedNames = new LinkedHashSet<>();
         String configPath = FileUtil.getExternalStorageDir() + "/.sketchware/data/"
                 + yq.sc_id + "/excluded_library";
         if (FileUtil.isExistFile(configPath)) {
@@ -936,6 +938,7 @@ public class ProjectBuilder {
                 if (config.has("first") && config.get("first").getAsBoolean() && config.has("second")) {
                     for (JsonElement element : config.getAsJsonArray("second")) {
                         String name = element.getAsString();
+                        excludedNames.add(libraryBaseName(name));
                         /* Some built-ins have no R package and cannot contribute a keep prefix. */
                         for (BuiltInLibraries.BuiltInLibrary library
                                 : BuiltInLibraries.KNOWN_BUILT_IN_LIBRARIES) {
@@ -953,15 +956,16 @@ public class ProjectBuilder {
             }
         }
 
-        if (excludedPackages.isEmpty()) return;
+        if (excludedPackages.isEmpty() && excludedNames.isEmpty()) return;
 
         LinkedHashSet<String> kept = new LinkedHashSet<>();
         for (HashMap<String, Object> library : mll.list) {
             Object name = library.get("name");
             if (name == null || !proguard.libIsProguardFMEnabled(name.toString())) continue;
+            boolean replacesBuiltIn = excludedNames.contains(libraryBaseName(name.toString()));
             Object packageName = library.get("packageName");
             if (packageName instanceof String pkg && !pkg.isEmpty()) {
-                if (excludedPackages.contains(pkg)) kept.add(pkg + ".**");
+                if (replacesBuiltIn || excludedPackages.contains(pkg)) kept.add(pkg + ".**");
                 continue;
             }
             /* No package metadata: keep its classes only if it replaces an excluded built-in. */
@@ -984,15 +988,21 @@ public class ProjectBuilder {
             } catch (IOException | RuntimeException e) {
                 LogUtil.e(TAG, "Could not scan " + path + " for Full Mode classes", e);
             }
-            if (replacesExcluded) {
+            if (replacesBuiltIn || replacesExcluded) {
                 kept.addAll(jarClasses);
             }
         }
 
-        LogUtil.d(TAG, "Full Mode: keeping " + kept.size() + " excluded built-in package(s)");
+        LogUtil.d(TAG, "Full Mode: keeping " + kept.size() + " excluded built-in class(es)");
         for (String className : kept) {
             rules.append("-keep class ").append(className).append(" { *; }\n");
         }
+    }
+
+    /** Matches a local library to the built-in it replaces even when version names differ. */
+    private static String libraryBaseName(String name) {
+        Matcher matcher = Pattern.compile("-v?\\d+.*$").matcher(name);
+        return matcher.find() ? name.substring(0, matcher.start()) : name;
     }
 
     private static boolean matchesExcludedPackage(String className, Set<String> excludedPackages) {
