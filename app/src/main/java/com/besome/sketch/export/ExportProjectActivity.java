@@ -59,6 +59,24 @@ import pro.sketchware.utility.FilePathUtil;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
 public class ExportProjectActivity extends BaseAppCompatActivity {
 
     public ExportProjectBinding binding;
@@ -166,6 +184,88 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         SketchwareUtil.toast(Helper.getResString(R.string.sign_apk_title_export_apk_file));
     }
 
+    /**
+     * SK's in-app build links resources with --auto-add-overlay, so a user-defined style can
+     * replace a generated one. Gradle merges every values/*.xml into one table and rejects a style
+     * declared in more than one file, so keep the most complete declaration of each duplicated name.
+     */
+    private static void deduplicateValuesStyles(File resDirectory) {
+        File[] entries = resDirectory.listFiles();
+        if (entries == null) return;
+
+        try {
+            var documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Set<File> changed = new HashSet<>();
+            Map<File, Document> documents = new HashMap<>();
+
+            /* Only files in the same qualifier directory conflict with each other: values-night/
+             * is a separate overlay and may legitimately redefine the same style. */
+            for (File valueDir : entries) {
+                if (!valueDir.isDirectory() || !valueDir.getName().startsWith("values")) continue;
+                File[] xmlFiles = valueDir.listFiles((dir, name) -> name.endsWith(".xml"));
+                if (xmlFiles == null) continue;
+
+                Map<String, List<StyleDeclaration>> byName = new HashMap<>();
+                for (File xmlFile : xmlFiles) {
+                    Document document = documentBuilder.parse(xmlFile);
+                    documents.put(xmlFile, document);
+                    NodeList styles = document.getElementsByTagName("style");
+                    for (int i = 0; i < styles.getLength(); i++) {
+                        Element style = (Element) styles.item(i);
+                        String name = style.getAttribute("name");
+                        if (!name.isEmpty()) {
+                            byName.computeIfAbsent(name, key -> new ArrayList<>())
+                                    .add(new StyleDeclaration(xmlFile, style));
+                        }
+                    }
+                }
+
+                for (List<StyleDeclaration> declarations : byName.values()) {
+                    if (declarations.size() < 2) continue;
+                    StyleDeclaration winner = declarations.get(0);
+                    for (StyleDeclaration declaration : declarations) {
+                        int items = declaration.itemCount();
+                        int winnerItems = winner.itemCount();
+                        if (items > winnerItems || (items == winnerItems
+                                && declaration.file.getName().compareTo(winner.file.getName()) > 0)) {
+                            winner = declaration;
+                        }
+                    }
+                    for (StyleDeclaration declaration : declarations) {
+                        if (declaration != winner) {
+                            declaration.element.getParentNode().removeChild(declaration.element);
+                            changed.add(declaration.file);
+                        }
+                    }
+                }
+            }
+
+            if (!changed.isEmpty()) {
+                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+                for (File file : changed) {
+                    transformer.transform(new DOMSource(documents.get(file)), new StreamResult(file));
+                }
+            }
+        } catch (Exception e) {
+            Log.e("ProjectExporter", "Could not deduplicate values styles", e);
+        }
+    }
+
+    private static class StyleDeclaration {
+        final File file;
+        final Element element;
+
+        StyleDeclaration(File file, Element element) {
+            this.file = file;
+            this.element = element;
+        }
+
+        int itemCount() {
+            return element.getElementsByTagName("item").getLength();
+        }
+    }
+
     private void exportSrc() {
         try {
             FileUtil.deleteFile(project_metadata.projectMyscPath);
@@ -188,6 +288,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             project_metadata.a(iCVar, hCVar, eCVar, yq.ExportType.ANDROID_STUDIO);
             builder.buildBuiltInLibraryInformation();
             project_metadata.b(hCVar, eCVar, iCVar, builder.getBuiltInLibraryManager());
+
             if (yB.a(lC.b(sc_id), "custom_icon")) {
                 project_metadata.aa(wq.e() + File.separator + sc_id + File.separator + "mipmaps");
                 if (yB.a(lC.b(sc_id), "isIconAdaptive", false)) {
@@ -198,6 +299,8 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                             <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
                             <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
                             </adaptive-icon>""");
+                } else {
+                    project_metadata.a(wq.e() + File.separator + sc_id + File.separator + "icon.png");
                 }
             }
             project_metadata.a();
@@ -219,6 +322,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             if (pathResources.exists()) {
                 FileUtil.copyDirectory(pathResources, new File(project_metadata.resDirectoryPath));
             }
+            deduplicateValuesStyles(new File(project_metadata.resDirectoryPath));
             String pathProguard = util.getPathProguard(sc_id);
             if (FileUtil.isExistFile(pathProguard)) {
                 FileUtil.copyFile(pathProguard, project_metadata.proguardFilePath);
@@ -239,13 +343,9 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                 file_utility.c(exportedSourcesZipPath);
             }
 
-            ArrayList<String> toExclude = new ArrayList<>();
-            if (!new File(new FilePathUtil().getPathJava(sc_id) + File.separator + "SketchApplication.java").exists()) {
-                toExclude.add("SketchApplication.java");
-            }
-            toExclude.add("DebugActivity.java");
-
-            new KB().a(exportedSourcesZipPath, toCompress, toExclude);
+            /* The generated manifest references DebugActivity and the Application class, so both
+             * must remain in the exported source or the app crashes at launch. */
+            new KB().a(exportedSourcesZipPath, toCompress, new ArrayList<>());
             project_metadata.e();
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;

@@ -16,13 +16,20 @@ import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.editor.manage.library.material3.Material3LibraryManager;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
+import mod.agus.jcoderz.editor.manage.library.locallibrary.ManageLocalLibrary;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.ProjectFile;
@@ -292,8 +299,9 @@ public class yq {
      * Generates top-level build.gradle, build.gradle for module ':app' and settings.gradle files.
      */
     public void generateGradleFiles() {
+        copyLocalLibraryJars();
         fileUtil.b(projectMyscPath + File.separator + "app" + File.separator + "build.gradle",
-                Lx.getBuildGradleString(VAR_DEFAULT_TARGET_SDK_VERSION, VAR_DEFAULT_MIN_SDK_VERSION, projectSettings.getValue(ProjectSettings.SETTING_TARGET_SDK_VERSION, String.valueOf(VAR_DEFAULT_TARGET_SDK_VERSION)), N, projectSettings.getValue(ProjectSettings.SETTING_ENABLE_VIEWBINDING, ProjectSettings.SETTING_GENERIC_VALUE_FALSE).equals(ProjectSettings.SETTING_GENERIC_VALUE_TRUE)));
+                Lx.getBuildGradleString(36, VAR_DEFAULT_MIN_SDK_VERSION, projectSettings.getValue(ProjectSettings.SETTING_TARGET_SDK_VERSION, String.valueOf(VAR_DEFAULT_TARGET_SDK_VERSION)), N, projectSettings.getValue(ProjectSettings.SETTING_ENABLE_VIEWBINDING, ProjectSettings.SETTING_GENERIC_VALUE_FALSE).equals(ProjectSettings.SETTING_GENERIC_VALUE_TRUE)));
         fileUtil.b(projectMyscPath + File.separator + "settings.gradle", Lx.a());
         fileUtil.b(projectMyscPath + File.separator + "build.gradle", Lx.c("8.12.0", "4.4.3"));
 
@@ -302,6 +310,71 @@ public class yq {
                 android.enableJetifier=true
                 android.useAndroidX=true
                 """.trim());
+    }
+
+    /** Local libraries are repackaged as AARs so Gradle merges their resources, manifest and rules. */
+    private void copyLocalLibraryJars() {
+        File libsDir = new File(projectMyscPath + File.separator + "app" + File.separator + "libs");
+        if (!libsDir.exists() && !libsDir.mkdirs()) return;
+        for (HashMap<String, Object> library : new ManageLocalLibrary(sc_id).list) {
+            Object name = library.get("name");
+            Object jarPath = library.get("jarPath");
+            if (!(name instanceof String libraryName) || !(jarPath instanceof String path)) continue;
+            File aar = new File(libsDir, Lx.getLocalLibraryArchiveName(libraryName));
+            File extracted = new File(path).getParentFile();
+            try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(aar))) {
+                if (extracted != null && new File(extracted, "AndroidManifest.xml").isFile()) {
+                    addToZip(extracted, extracted, out);
+                } else {
+                    addFileToZip(new File(path), "classes.jar", out);
+                    /* AGP requires a manifest in every AAR, even when the library is plain Java. */
+                    addBytesToZip("AndroidManifest.xml",
+                            ("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\""
+                                    + getLocalLibraryPackageName(libraryName) + "\"/>")
+                                    .getBytes(StandardCharsets.UTF_8), out);
+                }
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
+    private void addToZip(File root, File directory, ZipOutputStream out) throws IOException {
+        File[] children = directory.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            String path = root.toPath().relativize(child.toPath()).toString()
+                    .replace(File.separatorChar, '/');
+            if (path.equals("classes.dex") || path.equals("config")) continue;
+            if (child.isDirectory()) {
+                out.putNextEntry(new ZipEntry(path + "/"));
+                out.closeEntry();
+                addToZip(root, child, out);
+            } else {
+                addFileToZip(child, path, out);
+            }
+        }
+    }
+
+    private void addFileToZip(File file, String path, ZipOutputStream out) throws IOException {
+        out.putNextEntry(new ZipEntry(path));
+        try (FileInputStream in = new FileInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+        }
+        out.closeEntry();
+    }
+
+    private String getLocalLibraryPackageName(String libraryName) {
+        String sanitized = libraryName.replaceAll("[^a-zA-Z0-9_]", "_");
+        if (sanitized.isEmpty()) sanitized = "library";
+        return "local." + (Character.isDigit(sanitized.charAt(0)) ? "_" + sanitized : sanitized);
+    }
+
+    private void addBytesToZip(String path, byte[] content, ZipOutputStream out) throws IOException {
+        out.putNextEntry(new ZipEntry(path));
+        out.write(content);
+        out.closeEntry();
     }
 
     /**
@@ -733,6 +806,7 @@ public class yq {
             fileUtil.b(resDirectoryPath + File.separator + filePath,
                     CommandBlock.applyCommands(filePath, mx.toCode()));
         }
+        generateDebugFiles(SketchApplication.getContext());
         generateGradleFiles();
     }
 

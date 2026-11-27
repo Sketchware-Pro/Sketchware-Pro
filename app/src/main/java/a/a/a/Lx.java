@@ -11,8 +11,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.zip.ZipFile;
 
 import mod.agus.jcoderz.editor.event.ManageEvent;
+import mod.agus.jcoderz.editor.manage.library.locallibrary.ManageLocalLibrary;
 import mod.agus.jcoderz.handle.component.ConstVarComponent;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.moreblock.ReturnMoreblockManager;
@@ -27,6 +29,24 @@ import pro.sketchware.utility.FileUtil;
 public class Lx {
 
     /**
+     * Old Guava releases bundle ListenableFuture, which current AndroidX also pulls in as a
+     * separate artifact. Gradle then reports a duplicate class unless that artifact is excluded.
+     */
+    private static boolean localLibraryProvidesListenableFuture(String scId) {
+        for (HashMap<String, Object> library : new ManageLocalLibrary(scId).list) {
+            Object jarPath = library.get("jarPath");
+            if (!(jarPath instanceof String path)) continue;
+            try (ZipFile jar = new ZipFile(path)) {
+                if (jar.getEntry("com/google/common/util/concurrent/ListenableFuture.class") != null) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
+    /**
      * @return Content of a <code>settings.gradle</code> file, with indentation
      */
     public static String a() {
@@ -37,6 +57,8 @@ public class Lx {
      * @return Content of a <code>build.gradle</code> file for the module ':app', with indentation
      */
     public static String getBuildGradleString(int compileSdkVersion, int minSdkVersion, String targetSdkVersion, jq metadata, boolean isViewBindingEnabled) {
+        List<BuiltInLibraries.BuiltInLibrary> excludedLibraries =
+                ExcludeBuiltInLibrariesActivity.getExcludedLibraries(metadata.sc_id);
         StringBuilder content = new StringBuilder("plugins {\r\n" +
                 "id 'com.android.application'\r\n" +
                 "}\r\n" +
@@ -78,6 +100,12 @@ public class Lx {
                 .append("minifyEnabled ").append(shrinkEnabled).append("\r\n")
                 .append("proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'\r\n")
                 .append("}\r\n")
+                .append("}\r\n")
+                .append("\r\n")
+                .append("packagingOptions {\r\n")
+                .append("resources {\r\n")
+                .append("excludes += ['META-INF/*.version']\r\n")
+                .append("}\r\n")
                 .append("}\r\n");
 
         if (isViewBindingEnabled) {
@@ -85,16 +113,66 @@ public class Lx {
         }
 
         content.append("}\r\n")
-                .append("\r\n")
-                .append("dependencies {\r\n")
+                .append("\r\n");
+
+        /* When a built-in is excluded and replaced by a local AAR, Gradle would otherwise pull the
+         * old version transitively and hit duplicate classes. */
+        String[][] replacedModules = {
+                {BuiltInLibraries.ANDROIDX_CUSTOMVIEW, "androidx.customview", "customview"},
+                {BuiltInLibraries.ANDROIDX_CUSTOMVIEW_POOLINGCONTAINER,
+                        "androidx.customview", "customview-poolingcontainer"},
+                {BuiltInLibraries.MATERIAL, "com.google.android.material", "material"}
+        };
+        boolean wroteExcludes = false;
+        if (localLibraryProvidesListenableFuture(metadata.sc_id)) {
+            content.append("configurations.all {\r\n");
+            content.append("exclude group: 'com.google.guava', module: 'listenablefuture'\r\n");
+            wroteExcludes = true;
+        }
+        for (String[] module : replacedModules) {
+            if (isLibraryNotExcluded(module[0], excludedLibraries)) continue;
+            if (!wroteExcludes) {
+                content.append("configurations.all {\r\n");
+                wroteExcludes = true;
+            }
+            content.append("exclude group: '").append(module[1]).append("', module: '")
+                    .append(module[2]).append("'\r\n");
+        }
+        if (wroteExcludes) content.append("}\r\n\r\n");
+
+        content.append("dependencies {\r\n")
                 .append("implementation fileTree(dir: 'libs', include: ['*.jar'])\r\n");
 
-        List<BuiltInLibraries.BuiltInLibrary> excludedLibraries = ExcludeBuiltInLibrariesActivity.getExcludedLibraries(metadata.sc_id);
-        if (isLibraryNotExcluded(BuiltInLibraries.ANDROIDX_APPCOMPAT, excludedLibraries) && metadata.g) {
-            content.append("""
-                    implementation 'androidx.appcompat:appcompat:1.7.1'\r
-                    implementation 'com.google.android.material:material:1.12.0'\r
-                    """);
+        if (metadata.g) {
+            if (isLibraryNotExcluded(BuiltInLibraries.ANDROIDX_APPCOMPAT, excludedLibraries)) {
+                content.append("implementation 'androidx.appcompat:appcompat:1.7.1'\r\n");
+            }
+            if (isLibraryNotExcluded(BuiltInLibraries.MATERIAL, excludedLibraries)) {
+                content.append("implementation 'com.google.android.material:material:1.12.0'\r\n");
+            }
+        }
+
+        String[][] androidXLibraries = {
+                {BuiltInLibraries.ANDROIDX_ACTIVITY, "androidx.activity:activity:1.11.0"},
+                {BuiltInLibraries.ANDROIDX_CARDVIEW, "androidx.cardview:cardview:1.0.0"},
+                {BuiltInLibraries.ANDROIDX_CONSTRAINTLAYOUT, "androidx.constraintlayout:constraintlayout:2.2.1"},
+                {BuiltInLibraries.ANDROIDX_COORDINATORLAYOUT, "androidx.coordinatorlayout:coordinatorlayout:1.3.0"},
+                {BuiltInLibraries.ANDROIDX_CORE, "androidx.core:core:1.17.0"},
+                {BuiltInLibraries.ANDROIDX_CORE_KTX, "androidx.core:core-ktx:1.17.0"},
+                {BuiltInLibraries.ANDROIDX_DRAWERLAYOUT, "androidx.drawerlayout:drawerlayout:1.1.1"},
+                {BuiltInLibraries.ANDROIDX_FRAGMENT, "androidx.fragment:fragment:1.6.1"},
+                {BuiltInLibraries.ANDROIDX_LIFECYCLE_RUNTIME, "androidx.lifecycle:lifecycle-runtime:2.6.2"},
+                {BuiltInLibraries.ANDROIDX_LIFECYCLE_VIEWMODEL, "androidx.lifecycle:lifecycle-viewmodel:2.6.2"},
+                {BuiltInLibraries.ANDROIDX_RECYCLERVIEW, "androidx.recyclerview:recyclerview:1.4.0"},
+                {BuiltInLibraries.ANDROIDX_SAVEDSTATE, "androidx.savedstate:savedstate:1.2.1"},
+                {BuiltInLibraries.ANDROIDX_TRANSITION, "androidx.transition:transition:1.5.0"},
+                {BuiltInLibraries.ANDROIDX_VIEWPAGER, "androidx.viewpager:viewpager:1.0.0"},
+                {BuiltInLibraries.ANDROIDX_VIEWPAGER2, "androidx.viewpager2:viewpager2:1.1.0-beta02"}
+        };
+        for (String[] library : androidXLibraries) {
+            if (isLibraryNotExcluded(library[0], excludedLibraries)) {
+                content.append("implementation '").append(library[1]).append("'\r\n");
+            }
         }
 
         if (metadata.isFirebaseEnabled) {
@@ -177,14 +255,32 @@ public class Lx {
                 for (HashMap<String, Object> library : localLibraries) {
                     String dependency = (String) library.get("dependency");
                     if (dependency != null && !dependency.isEmpty()) {
-                        dependency = "implementation '" + dependency + "'";
-                        content.append(dependency).append("\r\n");
+                        content.append("implementation '").append(dependency).append("'\r\n");
+                        continue;
+                    }
+                    /* Local libraries have no Maven coordinate; yq.generateGradleFiles() packages
+                     * each extracted library as an AAR in app/libs so Gradle merges its resources. */
+                    Object name = library.get("name");
+                    Object jarPath = library.get("jarPath");
+                    if (name instanceof String libraryName && jarPath instanceof String path
+                            && !path.isEmpty()) {
+                        content.append("implementation files('libs/")
+                                .append(getLocalLibraryArchiveName(libraryName)).append("')\r\n");
                     }
                 }
             }
         }
 
         return j(content + "}\r\n", false);
+    }
+
+    public static String getLocalLibraryArchiveName(String libraryName) {
+        StringBuilder name = new StringBuilder();
+        for (char c : libraryName.toCharArray()) {
+            if (Character.isLetterOrDigit(c) || c == '.' || c == '-' || c == '_') name.append(c);
+            else name.append('_');
+        }
+        return name + ".aar";
     }
 
     private static boolean isLibraryNotExcluded(String libraryName, List<BuiltInLibraries.BuiltInLibrary> excludedLibraries) {
