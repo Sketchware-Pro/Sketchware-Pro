@@ -128,11 +128,18 @@ public class BackupFactory {
 
         ArrayList<String> list = new ArrayList<>();
         FileUtil.listDir(myscList.getAbsolutePath(), list);
-        //noinspection Java8ListSort
-        Collections.sort(list, String.CASE_INSENSITIVE_ORDER);
 
-        int id = list.isEmpty() ? 600 : Integer.parseInt(new File(list.get(list.size() - 1)).getName());
-        return String.valueOf(id + 1);
+        int maxId = 600;
+        for (String path : list) {
+            try {
+                int id = Integer.parseInt(new File(path).getName());
+                if (id > maxId) {
+                    maxId = id;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return String.valueOf(maxId + 1);
     }
 
     /************************ UTILITIES ************************/
