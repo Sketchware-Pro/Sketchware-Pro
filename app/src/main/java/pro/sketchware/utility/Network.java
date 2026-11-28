@@ -19,10 +19,12 @@ import okhttp3.Response;
 
 public class Network {
 
+    private static final OkHttpClient SHARED_CLIENT = new OkHttpClient();
+
     private final OkHttpClient client;
 
     public Network() {
-        client = new OkHttpClient();
+        client = SHARED_CLIENT;
     }
 
     public static void runOnUiThread(Runnable runnable) {
@@ -62,7 +64,7 @@ public class Network {
 
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) {
-                try {
+                try (response) {
                     String responseBody = response.body() != null ? response.body().string() : null;
                     runOnUiThread(() -> handler.handleResponse(responseBody));
                 } catch (IOException e) {
