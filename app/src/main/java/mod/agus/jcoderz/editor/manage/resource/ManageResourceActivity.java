@@ -15,6 +15,7 @@ import android.widget.PopupMenu;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
@@ -415,7 +416,9 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
                     if (title.equals(getString(R.string.msg_edit_with))) {
                         if (frc.listFileResource.get(position).endsWith("xml")) {
                             Intent intent = new Intent(Intent.ACTION_VIEW);
-                            intent.setDataAndType(Uri.fromFile(new File(frc.listFileResource.get(position))), "text/plain");
+                            Uri uri = FileProvider.getUriForFile(getApplicationContext(), getApplicationContext().getPackageName() + ".provider", new File(frc.listFileResource.get(position)));
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                            intent.setDataAndType(uri, "text/plain");
                             startActivity(intent);
                         } else {
                             SketchwareUtil.toast(Helper.getResString(R.string.manage_resource_only_xml_editable));
