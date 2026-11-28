@@ -119,6 +119,15 @@ public class CommitAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         notifyItemRangeInserted(startPosition, newItems.size());
     }
 
+    public void setItems(ArrayList<AboutResponseModel.CommitDetails> items) {
+        commitDetailsList.clear();
+        commitDetailsList.addAll(items);
+        if (shaPosition == -1) {
+            updateShaPosition();
+        }
+        notifyDataSetChanged();
+    }
+
     private boolean isCoreTeamMember(String userName) {
         ArrayList<String> coreTeam = aboutAppViewModel.getCoreTeamMembers();
         return coreTeam.contains(userName);
