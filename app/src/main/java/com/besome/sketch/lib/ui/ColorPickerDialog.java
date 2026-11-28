@@ -56,7 +56,7 @@ public class ColorPickerDialog extends PopupWindow {
 
     private static final String CUSTOM_COLORS_FILE = wq.getCustomColors();
 
-    private static String sc_id;
+    private String sc_id;
     private final ArrayList<ColorBean> colorList = new ArrayList<>();
     private final ArrayList<ColorBean[]> colorGroups = new ArrayList<>();
     private final ArrayList<ResColor> resColors = new ArrayList<>();
