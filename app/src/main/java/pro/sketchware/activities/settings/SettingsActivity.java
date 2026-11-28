@@ -26,15 +26,17 @@ public class SettingsActivity extends BaseAppCompatActivity {
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        String fragmentTag = getIntent().getStringExtra(FRAGMENT_TAG_EXTRA);
-        Fragment fragment = switch (fragmentTag) {
-            case SETTINGS_APPEARANCE_FRAGMENT -> new SettingsAppearanceFragment();
-            case EVENTS_MANAGER_FRAGMENT -> new EventsManagerFragment();
-            case BLOCK_SELECTOR_MANAGER_FRAGMENT -> new BlockSelectorManagerFragment();
-            default -> throw new IllegalArgumentException("Unknown fragment tag: " + fragmentTag);
-        };
+        if (savedInstanceState == null) {
+            String fragmentTag = getIntent().getStringExtra(FRAGMENT_TAG_EXTRA);
+            Fragment fragment = switch (fragmentTag) {
+                case SETTINGS_APPEARANCE_FRAGMENT -> new SettingsAppearanceFragment();
+                case EVENTS_MANAGER_FRAGMENT -> new EventsManagerFragment();
+                case BLOCK_SELECTOR_MANAGER_FRAGMENT -> new BlockSelectorManagerFragment();
+                default -> throw new IllegalArgumentException("Unknown fragment tag: " + fragmentTag);
+            };
 
-        openFragment(fragment);
+            openFragment(fragment);
+        }
     }
 
     private void openFragment(Fragment fragment) {
