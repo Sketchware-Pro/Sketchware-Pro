@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import com.google.gson.annotations.Expose;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import a.a.a.Gx;
 import a.a.a.mq;
@@ -135,32 +136,16 @@ public class BlockBean extends SelectableBean implements Parcelable {
         if (other == null) {
             return false;
         }
-        String id = this.id;
-        if (!(id == null || id.equals(other.id))) {
-            return false;
-        }
-        String spec = this.spec;
-        if (!((spec == null || spec.equals(other.spec)) && type.equals(other.type))) {
-            return false;
-        }
-        String typeName = this.typeName;
-        if (!((typeName == null || typeName.equals(other.typeName)) && opCode.equals(other.opCode)
-                && color == other.color && subStack1 == other.subStack1
-                && subStack2 == other.subStack2 && nextBlock == other.nextBlock)) {
-            return false;
-        }
-        ArrayList<String> parameters = this.parameters;
-        if (!(parameters == null || parameters.size() == other.parameters.size())) {
-            return false;
-        }
-        for (int i = 0; i < parameters.size(); i++) {
-            String str4 = parameters.get(i);
-            String str5 = other.parameters.get(i);
-            if (!(str4 == null || str4.equals(str5))) {
-                return false;
-            }
-        }
-        return true;
+        return Objects.equals(this.id, other.id)
+                && Objects.equals(this.spec, other.spec)
+                && Objects.equals(this.type, other.type)
+                && Objects.equals(this.typeName, other.typeName)
+                && Objects.equals(this.opCode, other.opCode)
+                && this.color == other.color
+                && this.subStack1 == other.subStack1
+                && this.subStack2 == other.subStack2
+                && this.nextBlock == other.nextBlock
+                && Objects.equals(this.parameters, other.parameters);
     }
 
     public void print() {
