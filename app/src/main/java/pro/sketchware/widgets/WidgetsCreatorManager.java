@@ -216,8 +216,12 @@ public class WidgetsCreatorManager {
         builder.setView(inflate);
 
         AlertDialog dialog = builder.create();
+        final boolean[] isSaving = {false};
         dialog.setOnShowListener(dialog1 -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                if (isSaving[0]) {
+                    return;
+                }
                 try {
                     String widgetTitle = Objects.requireNonNull(binding.widgetTitle.getText()).toString().trim();
                     String widgetName = Objects.requireNonNull(binding.widgetName.getText()).toString().trim();
@@ -255,21 +259,35 @@ public class WidgetsCreatorManager {
                         map.put("position", widgetConfigurationsList.size());
                         widgetConfigurationsList.add(map);
                     }
+                    isSaving[0] = true;
+                    v.setEnabled(false);
                     String serializedWidgets = getGson().toJson(new ArrayList<>(widgetConfigurationsList));
                     ExecutorService executor = Executors.newSingleThreadExecutor();
                     executor.execute(() -> {
-                        FileUtil.writeFile(widgetsJsonFilePath, serializedWidgets);
-                        if (context instanceof Activity activity) {
-                            activity.runOnUiThread(() -> {
-                                if (activity.isFinishing() || activity.isDestroyed()) {
-                                    return;
-                                }
-                                if (!allCategories.contains(widgetClass)) {
-                                    allCategories.add(widgetClass);
-                                }
-                                viewEditorFragment.e();
-                                dialog.dismiss();
-                            });
+                        try {
+                            FileUtil.writeFile(widgetsJsonFilePath, serializedWidgets);
+                            if (context instanceof Activity activity) {
+                                activity.runOnUiThread(() -> {
+                                    if (activity.isFinishing() || activity.isDestroyed()) {
+                                        return;
+                                    }
+                                    if (!allCategories.contains(widgetClass)) {
+                                        allCategories.add(widgetClass);
+                                    }
+                                    viewEditorFragment.e();
+                                    dialog.dismiss();
+                                });
+                            }
+                        } catch (Exception writeError) {
+                            if (context instanceof Activity activity) {
+                                activity.runOnUiThread(() -> {
+                                    isSaving[0] = false;
+                                    v.setEnabled(true);
+                                    if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                        SketchwareUtil.toastError(Helper.getResString(R.string.widgets_creator_failed_with_reason, writeError.getMessage()));
+                                    }
+                                });
+                            }
                         }
                     });
                     executor.shutdown();
