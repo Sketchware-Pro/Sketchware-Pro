@@ -60,7 +60,8 @@ public class BlockSelectorManagerFragment extends qA {
         adapter = new BlockSelectorAdapter((selector, index) -> openFragment(BlockSelectorDetailsFragment.newInstance(index, selectors)), (selector, index) -> showActionsDialog(index));
 
         if (FileUtil.isExistFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath())) {
-            selectors = parseJson(FileUtil.readFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath()));
+            ArrayList<Selector> parsed = parseJson(FileUtil.readFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath()));
+            selectors = parsed != null ? parsed : new ArrayList<>();
         } else {
             selectors.add(new Selector("Select typeview:", "typeview", getTypeViewList()));
             saveAllSelectors();

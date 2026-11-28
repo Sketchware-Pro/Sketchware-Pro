@@ -611,6 +611,9 @@ public class CodeEditorLayout extends LinearLayout implements TextWatcher {
     //Optimized highlighting by Editor in Github
     private void highlightText() {
         EditText textView = editText;
+        if (textView.getLayout() == null) {
+            return;
+        }
 
         // Get visible extent
         int top = scrollView.getScrollY();

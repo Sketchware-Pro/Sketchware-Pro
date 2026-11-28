@@ -50,9 +50,11 @@ public class EventsManagerFragment extends qA {
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
             ArrayList<HashMap<String, Object>> events = new Gson()
                     .fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
-            for (HashMap<String, Object> event : events) {
-                if (event.get("listener").toString().equals(name)) {
-                    eventAmount++;
+            if (events != null) {
+                for (HashMap<String, Object> event : events) {
+                    if (event.get("listener").toString().equals(name)) {
+                        eventAmount++;
+                    }
                 }
             }
         }
@@ -186,7 +188,10 @@ public class EventsManagerFragment extends qA {
     public void refreshList() {
         listMap.clear();
         if (FileUtil.isExistFile(EventsManagerConstants.LISTENERS_FILE.getAbsolutePath())) {
-            listMap = new Gson().fromJson(FileUtil.readFile(EventsManagerConstants.LISTENERS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            ArrayList<HashMap<String, Object>> loaded = new Gson().fromJson(FileUtil.readFile(EventsManagerConstants.LISTENERS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            if (loaded != null) {
+                listMap = loaded;
+            }
             binding.listenersRecyclerView.setAdapter(new ListenersAdapter(listMap, requireContext()));
             binding.listenersRecyclerView.getAdapter().notifyDataSetChanged();
         }
@@ -225,11 +230,18 @@ public class EventsManagerFragment extends qA {
     private void importEvents(ArrayList<HashMap<String, Object>> data, ArrayList<HashMap<String, Object>> data2) {
         ArrayList<HashMap<String, Object>> events = new ArrayList<>();
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
-            events = new Gson().fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            ArrayList<HashMap<String, Object>> loaded = new Gson().fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            if (loaded != null) {
+                events = loaded;
+            }
         }
-        events.addAll(data2);
+        if (data2 != null) {
+            events.addAll(data2);
+        }
         FileUtil.writeFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath(), new Gson().toJson(events));
-        listMap.addAll(data);
+        if (data != null) {
+            listMap.addAll(data);
+        }
         FileUtil.writeFile(EventsManagerConstants.LISTENERS_FILE.getAbsolutePath(), new Gson().toJson(listMap));
         EventsHandler.refreshCachedCustomEvents();
         EventsHandler.refreshCachedCustomListeners();
@@ -246,9 +258,11 @@ public class EventsManagerFragment extends qA {
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
             ArrayList<HashMap<String, Object>> events = new Gson()
                     .fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
-            for (int i = 0; i < events.size(); i++) {
-                if (events.get(i).get("listener").toString().equals(listMap.get(p).get("name"))) {
-                    ex2.add(events.get(i));
+            if (events != null) {
+                for (int i = 0; i < events.size(); i++) {
+                    if (events.get(i).get("listener").toString().equals(listMap.get(p).get("name"))) {
+                        ex2.add(events.get(i));
+                    }
                 }
             }
         }
@@ -259,7 +273,10 @@ public class EventsManagerFragment extends qA {
     private void exportAllEvents() {
         ArrayList<HashMap<String, Object>> events = new ArrayList<>();
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
-            events = new Gson().fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            ArrayList<HashMap<String, Object>> loaded = new Gson().fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            if (loaded != null) {
+                events = loaded;
+            }
         }
         FileUtil.writeFile(new File(EventsManagerConstants.EVENT_EXPORT_LOCATION, "All_Events.txt").getAbsolutePath(),
                 new Gson().toJson(listMap) + "\n" + new Gson().toJson(events));
@@ -282,11 +299,14 @@ public class EventsManagerFragment extends qA {
     private void deleteRelatedEvents(String name) {
         ArrayList<HashMap<String, Object>> events = new ArrayList<>();
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
-            events = new Gson()
+            ArrayList<HashMap<String, Object>> loaded = new Gson()
                     .fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
-            for (int i = events.size() - 1; i > -1; i--) {
-                if (events.get(i).get("listener").toString().equals(name)) {
-                    events.remove(i);
+            if (loaded != null) {
+                events = loaded;
+                for (int i = events.size() - 1; i > -1; i--) {
+                    if (events.get(i).get("listener").toString().equals(name)) {
+                        events.remove(i);
+                    }
                 }
             }
         }

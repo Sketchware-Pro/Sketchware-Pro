@@ -369,9 +369,11 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
             if (FileUtil.isExistFile(filePath)) {
                 ArrayList<HashMap<String, Object>> arrayList = getGson()
                         .fromJson(FileUtil.readFile(filePath), Helper.TYPE_MAP_LIST);
-                for (int i = 0; i < arrayList.size(); i++) {
-                    if (arrayList.get(i).get("name").equals(activityName)) {
-                        beforeContent = (String) arrayList.get(i).get("value");
+                if (arrayList != null) {
+                    for (int i = 0; i < arrayList.size(); i++) {
+                        if (arrayList.get(i).get("name").equals(activityName)) {
+                            beforeContent = (String) arrayList.get(i).get("value");
+                        }
                     }
                 }
             }
@@ -421,7 +423,7 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (beforeContent.equals(binding.editor.getText().toString())) {
+                if (beforeContent == null || beforeContent.equals(binding.editor.getText().toString())) {
                     finish();
                 } else {
                     MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(SrcCodeEditor.this);

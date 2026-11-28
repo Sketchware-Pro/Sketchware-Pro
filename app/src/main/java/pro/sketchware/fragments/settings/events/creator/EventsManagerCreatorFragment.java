@@ -170,11 +170,12 @@ public class EventsManagerCreatorFragment extends qA {
             binding.eventsCreatorIcon.requestFocus();
             return;
         }
-        ArrayList<HashMap<String, Object>> arrayList;
+        ArrayList<HashMap<String, Object>> arrayList = null;
         String concat = FileUtil.getExternalStorageDir().concat("/.sketchware/data/system/events.json");
         if (FileUtil.isExistFile(concat)) {
             arrayList = getGson().fromJson(FileUtil.readFile(concat), Helper.TYPE_MAP_LIST);
-        } else {
+        }
+        if (arrayList == null) {
             arrayList = new ArrayList<>();
         }
         HashMap<String, Object> hashMap = new HashMap<>();
@@ -207,9 +208,11 @@ public class EventsManagerCreatorFragment extends qA {
         String concat = FileUtil.getExternalStorageDir().concat("/.sketchware/data/system/events.json");
         if (FileUtil.isExistFile(concat)) {
             ArrayList<HashMap<String, Object>> arrayList = getGson().fromJson(FileUtil.readFile(concat), Helper.TYPE_MAP_LIST);
-            for (int i = 0; i < arrayList.size(); i++) {
-                if (str.equals(arrayList.get(i).get("name"))) {
-                    return i;
+            if (arrayList != null) {
+                for (int i = 0; i < arrayList.size(); i++) {
+                    if (str.equals(arrayList.get(i).get("name"))) {
+                        return i;
+                    }
                 }
             }
         }

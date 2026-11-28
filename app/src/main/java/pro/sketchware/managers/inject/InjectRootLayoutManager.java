@@ -53,11 +53,14 @@ public class InjectRootLayoutManager {
 
     public Map<String, Root> get() {
         if (FileUtil.isExistFile(path)) {
-            return new Gson()
+            Map<String, Root> result = new Gson()
                     .fromJson(
                             FileUtil.readFile(path),
                             new TypeToken<LinkedHashMap<String, Root>>() {
                             }.getType());
+            if (result != null) {
+                return result;
+            }
         }
         return new LinkedHashMap<>();
     }

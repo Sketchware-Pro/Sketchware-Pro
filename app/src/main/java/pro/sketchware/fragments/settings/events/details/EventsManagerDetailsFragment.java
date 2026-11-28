@@ -132,9 +132,11 @@ public class EventsManagerDetailsFragment extends qA {
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
             ArrayList<HashMap<String, Object>> events = getGson()
                     .fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
-            for (int i = 0; i < events.size(); i++) {
-                if (listName.equals(events.get(i).get("listener"))) {
-                    listMap.add(events.get(i));
+            if (events != null) {
+                for (int i = 0; i < events.size(); i++) {
+                    if (listName.equals(events.get(i).get("listener"))) {
+                        listMap.add(events.get(i));
+                    }
                 }
             }
             binding.eventsRecyclerView.setAdapter(new EventsAdapter(listMap));
@@ -151,6 +153,9 @@ public class EventsManagerDetailsFragment extends qA {
         if (FileUtil.isExistFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath())) {
             ArrayList<HashMap<String, Object>> events = getGson()
                     .fromJson(FileUtil.readFile(EventsManagerConstants.EVENTS_FILE.getAbsolutePath()), Helper.TYPE_MAP_LIST);
+            if (events == null) {
+                events = new ArrayList<>();
+            }
             for (int i = events.size() - 1; i > -1; i--) {
                 if (listName.equals(events.get(i).get("listener"))) {
                     events.remove(i);

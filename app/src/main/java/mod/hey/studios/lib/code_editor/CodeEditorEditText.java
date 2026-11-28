@@ -92,7 +92,7 @@ public class CodeEditorEditText extends AppCompatEditText {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (lineHighlightEnabled) {
+        if (lineHighlightEnabled && getLayout() != null) {
             int lineNumber = getLayout().getLineForOffset(getSelectionStart());
             getLineBounds(lineNumber, lineBounds);
 
@@ -110,7 +110,7 @@ public class CodeEditorEditText extends AppCompatEditText {
                 if (i == 0) {
                     canvas.drawText("" + lineNumber, rect.left + 10, baseline, paint);
                     ++lineNumber;
-                } else if (getText().charAt(getLayout().getLineStart(i) - 1) == '\n') {
+                } else if (getLayout() != null && getText().charAt(getLayout().getLineStart(i) - 1) == '\n') {
                     canvas.drawText("" + lineNumber, rect.left + 10, baseline, paint);
                     ++lineNumber;
                 }
