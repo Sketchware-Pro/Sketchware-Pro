@@ -365,7 +365,7 @@ public class EventsHandler {
                                             .replace("$name", targetId)
                                             .replace("$Name", capitalize(targetId))
                                             .replace("$NAME", targetId.toUpperCase(Locale.ROOT));
-                                    yield String.format(formattedCode, param);
+                                    yield formattedCode.replace("%s", param != null ? param : "null");
                                 } else {
                                     SketchwareUtil.toastError(Helper.getResString(R.string.events_manager_custom_event_invalid_field, "code", i + 1));
                                 }
@@ -490,7 +490,7 @@ public class EventsHandler {
                                         .replace("$name", var)
                                         .replace("$Name", capitalize(var))
                                         .replace("$NAME", var.toUpperCase(Locale.ROOT));
-                                yield String.format(formattedCode, param);
+                                yield formattedCode.replace("%s", param != null ? param : "null");
                             } else {
                                 SketchwareUtil.toastError(Helper.getResString(R.string.events_manager_custom_event_invalid_field, "code", i + 1));
                             }
