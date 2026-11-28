@@ -14,6 +14,11 @@ import androidx.core.view.WindowInsetsCompat;
 public class AddMarginOnApplyWindowInsetsListener implements OnApplyWindowInsetsListener {
     private final int insetsTypeMask;
     private final WindowInsetsCompat returnValue;
+    private int initialLeftMargin;
+    private int initialTopMargin;
+    private int initialRightMargin;
+    private int initialBottomMargin;
+    private boolean initialized;
 
     /**
      * @param insetsTypeMask Bit mask of {@link WindowInsetsCompat.Type}s to query the insets for.
@@ -29,10 +34,18 @@ public class AddMarginOnApplyWindowInsetsListener implements OnApplyWindowInsets
     public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
         var toApply = insets.getInsets(insetsTypeMask);
         if (v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams layoutParams) {
-            layoutParams.leftMargin += toApply.left;
-            layoutParams.topMargin += toApply.top;
-            layoutParams.rightMargin += toApply.right;
-            layoutParams.bottomMargin += toApply.bottom;
+            if (!initialized) {
+                initialLeftMargin = layoutParams.leftMargin;
+                initialTopMargin = layoutParams.topMargin;
+                initialRightMargin = layoutParams.rightMargin;
+                initialBottomMargin = layoutParams.bottomMargin;
+                initialized = true;
+            }
+            layoutParams.leftMargin = initialLeftMargin + toApply.left;
+            layoutParams.topMargin = initialTopMargin + toApply.top;
+            layoutParams.rightMargin = initialRightMargin + toApply.right;
+            layoutParams.bottomMargin = initialBottomMargin + toApply.bottom;
+            v.setLayoutParams(layoutParams);
         } else {
             throw new IllegalArgumentException("View's layout params must extend ViewGroup.MarginLayoutParams");
         }
