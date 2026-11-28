@@ -190,7 +190,7 @@ public class StylesEditor extends Fragment {
                 notesMap.put(position, header);
             }
             hasUnsavedChanges = true;
-            adapter.notifyItemChanged(position);
+            adapter.refreshFilter();
         });
         dialog.setNeutralButton(R.string.common_word_delete, (d, which) -> new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.common_word_warning)
@@ -198,7 +198,7 @@ public class StylesEditor extends Fragment {
                 .setPositiveButton(R.string.common_word_yes, (d2, w) -> {
                     stylesList.remove(position);
                     notesMap.remove(position);
-                    adapter.notifyItemRemoved(position);
+                    adapter.refreshFilter();
                     d.dismiss();
                     updateNoContentLayout();
                     hasUnsavedChanges = true;

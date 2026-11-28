@@ -51,7 +51,10 @@ public class StylesAdapter extends RecyclerView.Adapter<StylesAdapter.StyleViewH
         return filteredList.size();
     }
 
+    private String lastQuery;
+
     public void filter(String newText) {
+        lastQuery = newText;
         if (newText == null || newText.isEmpty()) {
             filteredList = originalList;
         } else {
@@ -65,6 +68,10 @@ public class StylesAdapter extends RecyclerView.Adapter<StylesAdapter.StyleViewH
         }
 
         notifyDataSetChanged();
+    }
+
+    public void refreshFilter() {
+        filter(lastQuery);
     }
 
     public class StyleViewHolder extends RecyclerView.ViewHolder {
@@ -92,20 +99,22 @@ public class StylesAdapter extends RecyclerView.Adapter<StylesAdapter.StyleViewH
             }
 
             binding.backgroundCard.setOnClickListener(view -> {
-                if (originalIndex == -1) return;
+                int currentOriginalIndex = originalList.indexOf(style);
+                if (currentOriginalIndex == -1) return;
                 if (fragment instanceof StylesEditor stylesEditor) {
-                    stylesEditor.showStyleAttributesDialog(originalIndex);
+                    stylesEditor.showStyleAttributesDialog(currentOriginalIndex);
                 } else if (fragment instanceof ThemesEditor themesEditor) {
-                    themesEditor.showThemeAttributesDialog(originalIndex);
+                    themesEditor.showThemeAttributesDialog(currentOriginalIndex);
                 }
             });
 
             binding.backgroundCard.setOnLongClickListener(view -> {
-                if (originalIndex == -1) return true;
+                int currentOriginalIndex = originalList.indexOf(style);
+                if (currentOriginalIndex == -1) return true;
                 if (fragment instanceof StylesEditor stylesEditor) {
-                    stylesEditor.showEditStyleDialog(originalIndex);
+                    stylesEditor.showEditStyleDialog(currentOriginalIndex);
                 } else if (fragment instanceof ThemesEditor themesEditor) {
-                    themesEditor.showEditThemeDialog(originalIndex);
+                    themesEditor.showEditThemeDialog(currentOriginalIndex);
                 }
                 return true;
             });
