@@ -251,8 +251,8 @@ public class AddCustomComponentActivity extends BaseAppCompatActivity implements
             dialog.setView(listView);
             dialog.setPositiveButton(R.string.common_word_import, (v, which) -> {
                 int position = choiceToImport.get();
-                var component = components.get(position);
-                if (position != -1 && ComponentsHandler.isValidComponent(component)) {
+                var component = position != -1 ? components.get(position) : null;
+                if (component != null && ComponentsHandler.isValidComponent(component)) {
                     setupViews(component);
                 } else {
                     SketchwareUtil.toastError(Helper.getResString(R.string.invalid_component));
