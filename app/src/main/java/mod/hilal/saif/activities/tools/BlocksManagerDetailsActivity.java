@@ -483,12 +483,14 @@ public class BlocksManagerDetailsActivity extends BaseAppCompatActivity {
     private void _importBlocks(ArrayList<HashMap<String, Object>> blocks) {
         try {
             ArrayList<String> names = new ArrayList<>();
+            ArrayList<Integer> validIndices = new ArrayList<>();
             ArrayList<Integer> toAdd = new ArrayList<>();
             for (int i = 0; i < blocks.size(); i++) {
                 Object blockName = blocks.get(i).get("name");
 
                 if (blockName instanceof String) {
                     names.add((String) blockName);
+                    validIndices.add(i);
                 } else {
                     SketchwareUtil.toastError(getString(R.string.blocks_manager_invalid_import_block_name, i + 1));
                 }
@@ -496,10 +498,11 @@ public class BlocksManagerDetailsActivity extends BaseAppCompatActivity {
             MaterialAlertDialogBuilder import_dialog = new MaterialAlertDialogBuilder(this);
             import_dialog.setTitle(R.string.common_word_import_blocks)
                     .setMultiChoiceItems(names.toArray(new CharSequence[0]), null, (dialog, which, isChecked) -> {
+                        Integer blockIndex = validIndices.get(which);
                         if (isChecked) {
-                            toAdd.add(which);
+                            toAdd.add(blockIndex);
                         } else {
-                            toAdd.remove((Integer) which);
+                            toAdd.remove(blockIndex);
                         }
                     })
                     .setPositiveButton(R.string.common_word_import, (dialog, which) -> {
@@ -509,13 +512,13 @@ public class BlocksManagerDetailsActivity extends BaseAppCompatActivity {
                         SketchwareUtil.toast(importResultMessage(result));
                     })
                     .setNegativeButton(R.string.blocks_manager_reverse, (dialog, which) -> {
-                        int[] result = appendNonDuplicateBlocks(blocks, i -> !toAdd.contains(i));
+                        int[] result = appendNonDuplicateBlocks(blocks, i -> validIndices.contains(i) && !toAdd.contains(i));
                         FileUtil.writeFile(blocks_path, getGson().toJson(all_blocks_list));
                         _refreshLists();
                         SketchwareUtil.toast(importResultMessage(result));
                     })
                     .setNeutralButton(R.string.blocks_manager_all, (dialog, which) -> {
-                        int[] result = appendNonDuplicateBlocks(blocks, i -> true);
+                        int[] result = appendNonDuplicateBlocks(blocks, validIndices::contains);
                         FileUtil.writeFile(blocks_path, getGson().toJson(all_blocks_list));
                         _refreshLists();
                         SketchwareUtil.toast(importResultMessage(result));
