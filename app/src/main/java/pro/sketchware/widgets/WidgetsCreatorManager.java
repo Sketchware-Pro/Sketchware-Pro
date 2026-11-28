@@ -36,6 +36,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import a.a.a.ViewEditorFragment;
@@ -253,12 +255,24 @@ public class WidgetsCreatorManager {
                         map.put("position", widgetConfigurationsList.size());
                         widgetConfigurationsList.add(map);
                     }
-                    FileUtil.writeFile(widgetsJsonFilePath, getGson().toJson(widgetConfigurationsList));
-                    if (!allCategories.contains(widgetClass)) {
-                        allCategories.add(widgetClass);
-                    }
-                    viewEditorFragment.e();
-                    dialog.dismiss();
+                    String serializedWidgets = getGson().toJson(new ArrayList<>(widgetConfigurationsList));
+                    ExecutorService executor = Executors.newSingleThreadExecutor();
+                    executor.execute(() -> {
+                        FileUtil.writeFile(widgetsJsonFilePath, serializedWidgets);
+                        if (context instanceof Activity activity) {
+                            activity.runOnUiThread(() -> {
+                                if (activity.isFinishing() || activity.isDestroyed()) {
+                                    return;
+                                }
+                                if (!allCategories.contains(widgetClass)) {
+                                    allCategories.add(widgetClass);
+                                }
+                                viewEditorFragment.e();
+                                dialog.dismiss();
+                            });
+                        }
+                    });
+                    executor.shutdown();
                 } catch (Exception e) {
                     SketchwareUtil.toastError(Helper.getResString(R.string.widgets_creator_failed_with_reason, e.getMessage()));
                 }
