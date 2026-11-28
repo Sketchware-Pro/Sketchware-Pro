@@ -57,6 +57,7 @@ public class WidgetsCreatorManager {
     private final String widgetResourcesDirectoryPath = "/storage/emulated/0/.sketchware/resources/widgets/";
     private final String widgetsJsonFilePath = widgetResourcesDirectoryPath + "widgets.json";
     private final String widgetExportDirectoryPath = widgetResourcesDirectoryPath + "export/";
+    private final ExecutorService writeExecutor = Executors.newSingleThreadExecutor();
     private final ArrayList<String> allCategories = new ArrayList<>();
     private final ArrayList<String> mainCategories = new ArrayList<>(Arrays.asList(
             "Layouts", "AndroidX", "Widgets", "List", "Library", "Google", "Date & Time"
@@ -164,7 +165,11 @@ public class WidgetsCreatorManager {
 
     private void createWidgetsFile() {
         if (widgetConfigurationsList != null) widgetConfigurationsList.clear();
-        FileUtil.writeFile(widgetsJsonFilePath, getGson().toJson(widgetConfigurationsList));
+        persistWidgetsAsync(getGson().toJson(new ArrayList<>(widgetConfigurationsList != null ? widgetConfigurationsList : new ArrayList<>())));
+    }
+
+    private void persistWidgetsAsync(String serializedWidgets) {
+        writeExecutor.execute(() -> FileUtil.writeFile(widgetsJsonFilePath, serializedWidgets));
     }
 
     public void showWidgetsCreatorDialog(int position) {
@@ -262,8 +267,7 @@ public class WidgetsCreatorManager {
                     isSaving[0] = true;
                     v.setEnabled(false);
                     String serializedWidgets = getGson().toJson(new ArrayList<>(widgetConfigurationsList));
-                    ExecutorService executor = Executors.newSingleThreadExecutor();
-                    executor.execute(() -> {
+                    writeExecutor.execute(() -> {
                         try {
                             FileUtil.writeFile(widgetsJsonFilePath, serializedWidgets);
                             if (context instanceof Activity activity) {
@@ -290,7 +294,6 @@ public class WidgetsCreatorManager {
                             }
                         }
                     });
-                    executor.shutdown();
                 } catch (Exception e) {
                     SketchwareUtil.toastError(Helper.getResString(R.string.widgets_creator_failed_with_reason, e.getMessage()));
                 }
@@ -366,7 +369,7 @@ public class WidgetsCreatorManager {
         }
 
         if (!widgetConfigurationsList.isEmpty()) {
-            FileUtil.writeFile(widgetsJsonFilePath, getGson().toJson(widgetConfigurationsList));
+            persistWidgetsAsync(getGson().toJson(new ArrayList<>(widgetConfigurationsList)));
             viewEditorFragment.e();
             SketchwareUtil.toast(Helper.getResString(R.string.widgets_creator_imported_excl));
         }
@@ -556,7 +559,7 @@ public class WidgetsCreatorManager {
             if (isClassEmpty(Class) && !mainCategories.contains(Class)) {
                 allCategories.remove(Class);
             }
-            FileUtil.writeFile(widgetsJsonFilePath, getGson().toJson(widgetConfigurationsList));
+            persistWidgetsAsync(getGson().toJson(new ArrayList<>(widgetConfigurationsList)));
             viewEditorFragment.e();
             v.dismiss();
         });
