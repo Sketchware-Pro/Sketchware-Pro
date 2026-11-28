@@ -41,21 +41,21 @@ class SingleCopyTask(private val context: Context, private val callback: CallBac
 
         try {
             val folder = context.cacheDir
-            val size: Int = when (uri.scheme) {
+            val size: Long = when (uri.scheme) {
                 "content" -> {
                     val returnCursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
                     returnCursor?.use {
                         if (it.moveToFirst()) {
                             val sizeIndex = it.getColumnIndex(OpenableColumns.SIZE)
-                            if (sizeIndex != -1) it.getLong(sizeIndex).toInt() else -1
-                        } else -1
-                    } ?: -1
+                            if (sizeIndex != -1) it.getLong(sizeIndex) else -1L
+                        } else -1L
+                    } ?: -1L
                 }
-                "file" -> uri.path?.let { File(it).length().toInt() } ?: -1
-                else -> -1
+                "file" -> uri.path?.let { File(it).length() } ?: -1L
+                else -> -1L
             }
 
-            if (size == 0) throw IOException("Empty file (size = 0)")
+            if (size == 0L) throw IOException("Empty file (size = 0)")
 
             val file = File(folder, getFileName(uri))
             pathPlusName = file.absolutePath
@@ -70,7 +70,7 @@ class SingleCopyTask(private val context: Context, private val callback: CallBac
                         var lastProgress = -1
                         while (bis.read(data).also { count = it } != -1) {
                             total += count
-                            if (size != -1) {
+                            if (size != -1L) {
                                 val progress = (total * 100 / size).toInt()
                                 if (progress != lastProgress) {
                                     lastProgress = progress
