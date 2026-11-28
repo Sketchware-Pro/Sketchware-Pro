@@ -109,10 +109,11 @@ public class WidgetsCreatorManager {
 
     private void loadCustomWidgets() {
         try {
-            widgetConfigurationsList = getGson().fromJson(
+            ArrayList<HashMap<String, Object>> loaded = getGson().fromJson(
                     FileUtil.readFile(widgetsJsonFilePath),
                     Helper.TYPE_MAP_LIST
             );
+            widgetConfigurationsList = loaded != null ? loaded : new ArrayList<>();
             widgetConfigurationsList.removeIf(this::isInvalidWidget);
         } catch (Exception e) {
             SketchwareUtil.toastError(Helper.getResString(R.string.widgets_creator_error_loading_widgets, e.getMessage()));
@@ -206,54 +207,7 @@ public class WidgetsCreatorManager {
             showCategorySelectorDialog(types, binding.addWidgetTo);
         });
 
-        builder.setPositiveButton(R.string.common_word_save, (v, which) -> {
-            try {
-                String widgetTitle = Objects.requireNonNull(binding.widgetTitle.getText()).toString().trim();
-                String widgetName = Objects.requireNonNull(binding.widgetName.getText()).toString().trim();
-                String widgetType = Objects.requireNonNull(binding.widgetType.getText()).toString().trim();
-                String widgetInject = Objects.requireNonNull(binding.injectCode.getText()).toString().trim();
-                String widgetClass = Objects.requireNonNull(binding.addWidgetTo.getText()).toString().trim();
-
-                if (widgetTitle.isEmpty()) {
-                    binding.inputTitle.setError(String.format(Helper.getResString(R.string.var_is_required, Helper.getResString(R.string.common_word_widget_title))));
-                    return;
-                }
-                if (widgetName.isEmpty()) {
-                    binding.inputName.setError(String.format(Helper.getResString(R.string.var_is_required), Helper.getResString(R.string.msg_widget_class_name)));
-                    return;
-                }
-                if (widgetType.isEmpty()) {
-                    binding.inputType.setError(String.format(Helper.getResString(R.string.var_is_required), Helper.getResString(R.string.widget_type_title)));
-                    return;
-                }
-                if (widgetClass.isEmpty()) {
-                    binding.inputClass.setError(String.format(Helper.getResString(R.string.var_is_required), Helper.getResString(R.string.widgets_creator_category)));
-                    return;
-                }
-
-                HashMap<String, Object> map = new HashMap<>();
-                map.put("Class", widgetClass);
-                map.put("title", widgetTitle);
-                map.put("name", widgetName);
-                map.put("inject", widgetInject);
-                map.put("type", Integer.parseInt(widgetType));
-                if (isEditing) {
-                    map.put("position", position);
-                    widgetConfigurationsList.set(position, map);
-                } else {
-                    map.put("position", widgetConfigurationsList.size());
-                    widgetConfigurationsList.add(map);
-                }
-                FileUtil.writeFile(widgetsJsonFilePath, getGson().toJson(widgetConfigurationsList));
-                if (!allCategories.contains(widgetClass)) {
-                    allCategories.add(widgetClass);
-                }
-                viewEditorFragment.e();
-                v.dismiss();
-            } catch (Exception e) {
-                SketchwareUtil.toastError(Helper.getResString(R.string.widgets_creator_failed_with_reason, e.getMessage()));
-            }
-        });
+        builder.setPositiveButton(R.string.common_word_save, null);
 
         builder.setNegativeButton(R.string.common_word_cancel, null);
 
@@ -261,6 +215,54 @@ public class WidgetsCreatorManager {
 
         AlertDialog dialog = builder.create();
         dialog.setOnShowListener(dialog1 -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                try {
+                    String widgetTitle = Objects.requireNonNull(binding.widgetTitle.getText()).toString().trim();
+                    String widgetName = Objects.requireNonNull(binding.widgetName.getText()).toString().trim();
+                    String widgetType = Objects.requireNonNull(binding.widgetType.getText()).toString().trim();
+                    String widgetInject = Objects.requireNonNull(binding.injectCode.getText()).toString().trim();
+                    String widgetClass = Objects.requireNonNull(binding.addWidgetTo.getText()).toString().trim();
+
+                    if (widgetTitle.isEmpty()) {
+                        binding.inputTitle.setError(String.format(Helper.getResString(R.string.var_is_required, Helper.getResString(R.string.common_word_widget_title))));
+                        return;
+                    }
+                    if (widgetName.isEmpty()) {
+                        binding.inputName.setError(String.format(Helper.getResString(R.string.var_is_required), Helper.getResString(R.string.msg_widget_class_name)));
+                        return;
+                    }
+                    if (widgetType.isEmpty()) {
+                        binding.inputType.setError(String.format(Helper.getResString(R.string.var_is_required), Helper.getResString(R.string.widget_type_title)));
+                        return;
+                    }
+                    if (widgetClass.isEmpty()) {
+                        binding.inputClass.setError(String.format(Helper.getResString(R.string.var_is_required), Helper.getResString(R.string.widgets_creator_category)));
+                        return;
+                    }
+
+                    HashMap<String, Object> map = new HashMap<>();
+                    map.put("Class", widgetClass);
+                    map.put("title", widgetTitle);
+                    map.put("name", widgetName);
+                    map.put("inject", widgetInject);
+                    map.put("type", Integer.parseInt(widgetType));
+                    if (isEditing) {
+                        map.put("position", position);
+                        widgetConfigurationsList.set(position, map);
+                    } else {
+                        map.put("position", widgetConfigurationsList.size());
+                        widgetConfigurationsList.add(map);
+                    }
+                    FileUtil.writeFile(widgetsJsonFilePath, getGson().toJson(widgetConfigurationsList));
+                    if (!allCategories.contains(widgetClass)) {
+                        allCategories.add(widgetClass);
+                    }
+                    viewEditorFragment.e();
+                    dialog.dismiss();
+                } catch (Exception e) {
+                    SketchwareUtil.toastError(Helper.getResString(R.string.widgets_creator_failed_with_reason, e.getMessage()));
+                }
+            });
             if (!isEditing) {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> showMorePopUp(dialog, v));
             }
@@ -480,6 +482,9 @@ public class WidgetsCreatorManager {
         AlertDialog dialog = dialogBuilder.create();
 
         int position = getWidgetPosition(tag);
+        if (position < 0 || position >= widgetConfigurationsList.size()) {
+            return;
+        }
 
         dialogBinding.edit.setOnClickListener(v -> {
             showWidgetsCreatorDialog(position);
@@ -503,6 +508,9 @@ public class WidgetsCreatorManager {
     }
 
     private void deleteWidgetMap(int position) {
+        if (position < 0 || position >= widgetConfigurationsList.size()) {
+            return;
+        }
         MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(context);
         dialog.setTitle(R.string.view_widget_favorites_delete_title);
         dialog.setIcon(R.drawable.ic_mtrl_delete);
@@ -510,6 +518,9 @@ public class WidgetsCreatorManager {
         dialog.setPositiveButton(R.string.common_word_delete, (v, which) -> {
             String Class = Objects.requireNonNull(widgetConfigurationsList.get(position).get("Class")).toString();
             widgetConfigurationsList.remove(position);
+            for (int i = 0; i < widgetConfigurationsList.size(); i++) {
+                widgetConfigurationsList.get(i).put("position", i);
+            }
             if (isClassEmpty(Class) && !mainCategories.contains(Class)) {
                 allCategories.remove(Class);
             }
