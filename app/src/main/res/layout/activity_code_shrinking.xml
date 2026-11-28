@@ -445,6 +445,14 @@
                                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                                 <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:text="@string/code_shrinker_warning"
+                                    android:textAppearance="?attr/textAppearanceBodySmall"
+                                    android:textColor="?attr/colorError" />
+
+                                <TextView
                                     android:id="@+id/rules_warning"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
