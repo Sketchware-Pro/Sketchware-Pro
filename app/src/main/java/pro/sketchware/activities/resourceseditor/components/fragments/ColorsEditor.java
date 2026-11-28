@@ -231,7 +231,7 @@ public class ColorsEditor extends Fragment {
                 } else {
                     notesMap.put(position, headerInput);
                 }
-                adapter.notifyItemChanged(position);
+                adapter.refreshFilter();
 
             } else {
                 addColor(key, value, Objects.requireNonNull(dialogBinding.stringHeaderInput.getText()).toString());
@@ -261,8 +261,7 @@ public class ColorsEditor extends Fragment {
         if (colorModel != null && !defaultColors.containsKey(colorModel.getColorName())) {
             dialog.setNeutralButton(R.string.common_word_delete, (v1, which) -> {
                 colorList.remove(position);
-                adapter.notifyItemRemoved(position);
-                adapter.notifyItemRangeChanged(position, colorList.size());
+                adapter.refreshFilter();
                 updateNoContentLayout();
                 hasUnsavedChanges = true;
                 v1.dismiss();

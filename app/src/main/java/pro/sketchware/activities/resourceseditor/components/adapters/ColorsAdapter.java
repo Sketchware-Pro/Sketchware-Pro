@@ -58,7 +58,12 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
 
         holder.itemBinding.color.setBackgroundColor(PropertiesUtil.parseColor(colorsEditorManager.getColorValue(activity.getApplicationContext(), colorValue, 4, activity.variant.contains("night"))));
 
-        holder.itemBinding.backgroundCard.setOnClickListener(v -> activity.colorsEditor.showColorEditDialog(colorModel, originalPosition));
+        holder.itemBinding.backgroundCard.setOnClickListener(v -> {
+            int currentOriginalPosition = originalData.indexOf(colorModel);
+            if (currentOriginalPosition != -1) {
+                activity.colorsEditor.showColorEditDialog(colorModel, currentOriginalPosition);
+            }
+        });
     }
 
     @Override
@@ -66,7 +71,10 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
         return filteredData.size();
     }
 
+    private String lastQuery;
+
     public void filter(String newText) {
+        lastQuery = newText;
         if (newText == null || newText.isEmpty()) {
             filteredData = originalData; // Reset to original data
         } else {
@@ -77,6 +85,10 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
                     .collect(Collectors.toCollection(ArrayList::new));
         }
         notifyDataSetChanged();
+    }
+
+    public void refreshFilter() {
+        filter(lastQuery);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
