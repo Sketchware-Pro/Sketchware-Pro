@@ -999,9 +999,11 @@ public class ProjectBuilder {
         }
     }
 
+    private static final Pattern LIBRARY_VERSION_PATTERN = Pattern.compile("-(?:v)?\\d+\\..*$");
+
     /** Matches a local library to the built-in it replaces even when version names differ. */
     private static String libraryBaseName(String name) {
-        Matcher matcher = Pattern.compile("-v?\\d+.*$").matcher(name);
+        Matcher matcher = LIBRARY_VERSION_PATTERN.matcher(name);
         return matcher.find() ? name.substring(0, matcher.start()) : name;
     }
 
