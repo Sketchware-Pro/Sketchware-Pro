@@ -36,15 +36,14 @@ public class ColorInputValidator extends MB {
                 try {
                     hexCode = String.format("#%8s", hexCode).replaceAll(" ", "F");
                     colorPreview.setBackgroundColor(Color.parseColor(hexCode));
+                    b.setErrorEnabled(false);
+                    d = true;
                 } catch (Exception var5) {
                     b.setErrorEnabled(true);
                     b.setError(a.getString(R.string.invalid_value_format));
                     d = false;
                     colorPreview.setBackgroundColor(0xfff6f6f6);
                 }
-
-                b.setErrorEnabled(false);
-                d = true;
             } else {
                 b.setErrorEnabled(true);
                 b.setError(a.getString(R.string.invalid_value_format));
