@@ -34,7 +34,14 @@ public final class JarCheck {
                     if (!elementName.endsWith(".class")) continue;
 
                     byte[] chunk = new byte[chunkLength];
-                    int bytesRead = zip.read(chunk, 0, chunkLength);
+                    int bytesRead = 0;
+                    while (bytesRead < chunkLength) {
+                        int read = zip.read(chunk, bytesRead, chunkLength - bytesRead);
+                        if (read == -1) {
+                            break;
+                        }
+                        bytesRead += read;
+                    }
                     zip.closeEntry();
 
                     if (bytesRead != chunkLength) {
