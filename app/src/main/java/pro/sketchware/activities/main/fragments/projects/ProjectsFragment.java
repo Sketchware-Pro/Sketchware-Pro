@@ -73,6 +73,7 @@ public class ProjectsFragment extends DA {
     private DB preference;
     private SearchView projectsSearchView;
     private MenuProvider menuProvider;
+    private int refreshGeneration;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -224,6 +225,7 @@ public class ProjectsFragment extends DA {
             return;
         }
 
+        final int generation = ++refreshGeneration;
         List<HashMap<String, Object>> oldProjectsSnapshot = new ArrayList<>(projectsList);
         executorService.execute(() -> {
             List<HashMap<String, Object>> loadedProjects = lC.a();
@@ -234,7 +236,7 @@ public class ProjectsFragment extends DA {
             Activity activity = getActivity();
             if (activity != null && !activity.isFinishing()) {
                 activity.runOnUiThread(() -> {
-                    if (binding != null) {
+                    if (binding != null && generation == refreshGeneration) {
                         if (binding.swipeRefresh.isRefreshing()) binding.swipeRefresh.setRefreshing(false);
                         if (binding.loadingContainer.getVisibility() == View.VISIBLE) {
                             binding.loadingContainer.setVisibility(View.GONE);
