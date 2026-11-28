@@ -117,11 +117,11 @@ class SvgUtils(private val context: Context) {
         // Read and process the SVG file
         val inputData = String(Files.readAllBytes(Paths.get(inputFilePath)))
 
-        // If fillColor is provided, create modified SVG first
+        // If fillColor is provided, create modified SVG in memory without overwriting input file
         if (fillColor != null) {
-            val modifiedSvgPath = createModifiedSvg(inputFilePath, inputData, fillColor)
+            val modifiedSvgData = createModifiedSvg(inputData, fillColor)
             // Use the modified SVG as input for vector conversion
-            convertToVector(modifiedSvgPath, outputDir, fillColor)
+            convertToVector(inputFilePath, outputDir, fillColor, modifiedSvgData)
         } else {
             // Convert original SVG directly if no fill color specified
             convertToVector(inputFilePath, outputDir, null)
@@ -129,7 +129,6 @@ class SvgUtils(private val context: Context) {
     }
 
     private fun createModifiedSvg(
-        inputFilePath: String,
         inputData: String,
         fillColor: String
     ): String {
@@ -188,16 +187,17 @@ class SvgUtils(private val context: Context) {
 
         serializer.endDocument()
 
-        // Save modified SVG
-        File(inputFilePath).nameWithoutExtension
-        Files.write(Paths.get(inputFilePath), writer.toString().toByteArray())
-
-        return inputFilePath
+        return writer.toString()
     }
 
-    private fun convertToVector(inputFilePath: String, outputDir: String, fillColor: String?) {
+    private fun convertToVector(
+        inputFilePath: String,
+        outputDir: String,
+        fillColor: String?,
+        svgData: String? = null
+    ) {
         // Read the SVG file
-        val data = String(Files.readAllBytes(Paths.get(inputFilePath)))
+        val data = svgData ?: String(Files.readAllBytes(Paths.get(inputFilePath)))
 
         // Create XML parser factory
         val factory = XmlPullParserFactory.newInstance()
@@ -298,11 +298,13 @@ class SvgUtils(private val context: Context) {
 
                         "circle", "rect", "ellipse", "polygon", "polyline" -> {
                             val pathData = convertShapeToPath(parser)
-                            writePathFromData(
-                                serializer,
-                                pathData,
-                                customFillColor ?: groupFillColor
-                            )
+                            if (pathData.isNotEmpty()) {
+                                writePathFromData(
+                                    serializer,
+                                    pathData,
+                                    customFillColor ?: groupFillColor
+                                )
+                            }
                         }
                     }
                 }
@@ -379,8 +381,31 @@ class SvgUtils(private val context: Context) {
                 createEllipsePath(cx, cy, rx, ry)
             }
 
+            "polygon" -> {
+                createPolygonOrPolylinePath(parser.getAttributeValue(null, "points"), close = true)
+            }
+
+            "polyline" -> {
+                createPolygonOrPolylinePath(parser.getAttributeValue(null, "points"), close = false)
+            }
+
             else -> ""
         }
+    }
+
+    private fun createPolygonOrPolylinePath(points: String?, close: Boolean): String {
+        if (points.isNullOrBlank()) return ""
+        val coords = points.trim().split(Regex("[\\s,]+"))
+            .mapNotNull { it.toFloatOrNull() }
+        if (coords.size < 2) return ""
+        val sb = StringBuilder("M ${coords[0]},${coords[1]}")
+        for (i in 2 until coords.size - 1 step 2) {
+            sb.append(" L ${coords[i]},${coords[i + 1]}")
+        }
+        if (close) {
+            sb.append(" Z")
+        }
+        return sb.toString()
     }
 
     private fun createCirclePath(cx: Float, cy: Float, r: Float): String {
