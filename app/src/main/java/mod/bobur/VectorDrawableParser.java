@@ -430,7 +430,7 @@ public class VectorDrawableParser {
         return resolveColorForSvg(tint);
     }
 
-    private int dpToPx(int dp) {
+    private int dpToPx(float dp) {
         return (int) (dp * SketchApplication
                 .getContext()
                 .getResources()
@@ -438,7 +438,11 @@ public class VectorDrawableParser {
     }
 
     private String dpToPx(String dp) {
-        return String.valueOf(dpToPx(Integer.parseInt(dp.replaceAll("[^0-9]", ""))));
+        String numeric = dp.replaceAll("[^0-9.]", "");
+        if (numeric.isEmpty()) {
+            return "0";
+        }
+        return String.valueOf(dpToPx(Float.parseFloat(numeric)));
     }
 
     public String toSvg() {
