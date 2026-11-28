@@ -299,10 +299,15 @@ class SvgUtils(private val context: Context) {
                         "circle", "rect", "ellipse", "polygon", "polyline" -> {
                             val pathData = convertShapeToPath(parser)
                             if (pathData.isNotEmpty()) {
+                                val elementFill = parser.getAttributeValue(null, "fill")
+                                val elementStroke = parser.getAttributeValue(null, "stroke")
+                                val elementStrokeWidth = parser.getAttributeValue(null, "stroke-width")
                                 writePathFromData(
                                     serializer,
                                     pathData,
-                                    customFillColor ?: groupFillColor
+                                    customFillColor ?: elementFill ?: groupFillColor,
+                                    elementStroke,
+                                    elementStrokeWidth
                                 )
                             }
                         }
@@ -347,10 +352,29 @@ class SvgUtils(private val context: Context) {
         }
     }
 
-    private fun writePathFromData(serializer: XmlSerializer, pathData: String, fill: String?) {
+    private fun writePathFromData(
+        serializer: XmlSerializer,
+        pathData: String,
+        fill: String?,
+        stroke: String? = null,
+        strokeWidth: String? = null
+    ) {
         serializer.startTag(null, "path")
         serializer.attribute(null, "android:pathData", pathData)
-        serializer.attribute(null, "android:fillColor", fill ?: "#000000")
+        val resolvedFill = when (fill) {
+            null -> "#000000"
+            "none" -> "@android:color/transparent"
+            else -> fill
+        }
+        serializer.attribute(null, "android:fillColor", resolvedFill)
+        if (!stroke.isNullOrBlank() && stroke != "none") {
+            serializer.attribute(null, "android:strokeColor", stroke)
+            serializer.attribute(
+                null,
+                "android:strokeWidth",
+                strokeWidth?.takeIf { it.isNotBlank() } ?: "1"
+            )
+        }
         serializer.endTag(null, "path")
     }
 
