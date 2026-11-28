@@ -1341,12 +1341,12 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             } catch (zy zy) {
                 activity.runOnUiThread(() -> AnalyticsHelper.logExportProject(activity, "debug_apk", activity.sc_id, false));
                 isBuildFinished = true;
-                activity.indicateCompileErrorOccurred(zy.getMessage());
+                activity.runOnUiThread(() -> activity.indicateCompileErrorOccurred(zy.getMessage()));
             } catch (Throwable tr) {
                 activity.runOnUiThread(() -> AnalyticsHelper.logExportProject(activity, "debug_apk", activity.sc_id, false));
                 isBuildFinished = true;
                 LogUtil.e("DesignActivity$BuildTask", "Failed to build project", tr);
-                activity.indicateCompileErrorOccurred(Log.getStackTraceString(tr));
+                activity.runOnUiThread(() -> activity.indicateCompileErrorOccurred(Log.getStackTraceString(tr)));
             } finally {
                 activity.runOnUiThread(this::onPostExecute);
             }
@@ -1447,7 +1447,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             if (activity == null) return null;
 
             Intent cancelIntent = new Intent(BuildTask.ACTION_CANCEL_BUILD);
-            return PendingIntent.getBroadcast(activity, 0, cancelIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+            return PendingIntent.getBroadcast(activity, 0, cancelIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
 
         private void createNotificationChannelIfNeeded() {
