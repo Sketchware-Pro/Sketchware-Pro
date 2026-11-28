@@ -60,8 +60,9 @@ class SingleCopyTask(private val context: Context, private val callback: CallBac
             val file = File(folder, getFileName(uri))
             pathPlusName = file.absolutePath
 
-            val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
-            inputStream?.use { input ->
+            val inputStream: InputStream = context.contentResolver.openInputStream(uri)
+                ?: throw IOException("Unable to open input stream for $uri")
+            inputStream.use { input ->
                 BufferedInputStream(input).use { bis ->
                     FileOutputStream(file).use { fos ->
                         val data = ByteArray(1024)
