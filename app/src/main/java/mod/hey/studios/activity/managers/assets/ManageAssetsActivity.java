@@ -237,7 +237,6 @@ public class ManageAssetsActivity extends BaseAppCompatActivity {
     private void refresh() {
         if (!FileUtil.isExistFile(fpu.getPathAssets(sc_id))) {
             FileUtil.makeDir(fpu.getPathAssets(sc_id));
-            refresh();
         }
 
         currentTree.clear();

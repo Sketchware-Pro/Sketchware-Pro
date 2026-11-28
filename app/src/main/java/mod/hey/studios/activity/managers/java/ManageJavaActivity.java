@@ -355,12 +355,10 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     private void refresh() {
         if (!FileUtil.isExistFile(fpu.getPathJava(sc_id))) {
             FileUtil.makeDir(fpu.getPathJava(sc_id));
-            refresh();
         }
 
         if (!FileUtil.isExistFile(fpu.getManifestJava(sc_id))) {
             FileUtil.writeFile(fpu.getManifestJava(sc_id), "");
-            refresh();
         }
 
         currentTree.clear();

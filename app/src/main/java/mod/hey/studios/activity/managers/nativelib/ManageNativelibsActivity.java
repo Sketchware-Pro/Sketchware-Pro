@@ -88,19 +88,16 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
 
 
     private void checkDir() {
-        if (FileUtil.isExistFile(fpu.getPathNativelibs(numProj))) {
-            nativeLibrariesPath = fpu.getPathNativelibs(numProj);
-            handleAdapter(nativeLibrariesPath);
-            handleFab();
-            return;
+        if (!FileUtil.isExistFile(fpu.getPathNativelibs(numProj))) {
+            FileUtil.makeDir(fpu.getPathNativelibs(numProj));
+            FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/armeabi");
+            FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/armeabi-v7a");
+            FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/arm64-v8a");
+            FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/x86");
         }
-        FileUtil.makeDir(fpu.getPathNativelibs(numProj));
-        FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/armeabi");
-        FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/armeabi-v7a");
-        FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/arm64-v8a");
-        FileUtil.makeDir(fpu.getPathNativelibs(numProj) + "/x86");
-
-        checkDir();
+        nativeLibrariesPath = fpu.getPathNativelibs(numProj);
+        handleAdapter(nativeLibrariesPath);
+        handleFab();
     }
 
     private void handleAdapter(String str) {
