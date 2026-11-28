@@ -62,7 +62,7 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
         holder.binding.title.setText(key);
         holder.binding.sub.setText(text);
 
-        int originalPosition = originalData.indexOf(item);
+        int originalPosition = indexOfIdentity(item);
         if (notesMap.containsKey(originalPosition)) {
             holder.binding.tvTitle.setText(notesMap.get(originalPosition));
             holder.binding.tvTitle.setVisibility(View.VISIBLE);
@@ -74,7 +74,7 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
             int adapterPosition = holder.getAbsoluteAdapterPosition();
             if (adapterPosition == RecyclerView.NO_POSITION) return;
             HashMap<String, Object> currentItem = filteredData.get(adapterPosition);
-            int origPos = originalData.indexOf(currentItem);
+            int origPos = indexOfIdentity(currentItem);
 
             MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(activity);
             ViewStringEditorAddBinding dialogBinding = ViewStringEditorAddBinding.inflate(activity.getLayoutInflater());
@@ -159,6 +159,15 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
     @Override
     public int getItemCount() {
         return filteredData.size();
+    }
+
+    private int indexOfIdentity(HashMap<String, Object> target) {
+        for (int i = 0; i < originalData.size(); i++) {
+            if (originalData.get(i) == target) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void filter(String query) {
