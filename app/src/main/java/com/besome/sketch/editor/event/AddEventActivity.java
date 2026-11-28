@@ -245,6 +245,8 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
                 binding.moreblockLayout.setVisibility(View.GONE);
                 binding.eventList.setVisibility(View.VISIBLE);
             }
+        } else if (categoryAdapter.lastSelectedCategory >= 0 && categoryAdapter.lastSelectedCategory < categories.size()) {
+            eventAdapter.setEvents(categories.get(categoryAdapter.lastSelectedCategory));
         }
         if (eventAdapter != null) {
             eventAdapter.notifyDataSetChanged();
