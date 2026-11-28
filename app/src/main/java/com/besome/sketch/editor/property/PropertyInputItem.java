@@ -40,6 +40,8 @@ import org.xmlpull.v1.XmlPullParserFactory;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -597,8 +599,12 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
         if (stepSize <= 0f) {
             return clamped;
         }
-        int steps = Math.round((clamped - minValue) / stepSize);
-        float snapped = minValue + steps * stepSize;
+        BigDecimal min = BigDecimal.valueOf(minValue);
+        BigDecimal step = BigDecimal.valueOf(stepSize);
+        BigDecimal steps = BigDecimal.valueOf(clamped)
+                .subtract(min)
+                .divide(step, 0, RoundingMode.HALF_UP);
+        float snapped = min.add(steps.multiply(step)).floatValue();
         return Math.max(minValue, Math.min(maxValue, snapped));
     }
 
