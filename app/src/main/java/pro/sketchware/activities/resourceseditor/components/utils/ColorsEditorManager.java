@@ -61,7 +61,10 @@ public class ColorsEditorManager {
         String filePath = wq.b(sc_id) + "/files/resource/values/colors.xml";
         String filePathNight = wq.b(sc_id) + "/files/resource/values-night/colors.xml";
         parseColorsXML(resColorsList, FileUtil.readFileIfExist(filePath));
+        boolean prevIsDefaultVariant = isDefaultVariant;
+        isDefaultVariant = false;
         parseColorsXML(resColorsNightList, FileUtil.readFileIfExist(filePathNight));
+        isDefaultVariant = prevIsDefaultVariant;
     }
 
     public ArrayList<ColorModel> getResColorsList() {
@@ -223,7 +226,7 @@ public class ColorsEditorManager {
             }
 
             // Save the updated XML if changes are detected
-            if (hasChanges) {
+            if (hasChanges && isDefaultVariant) {
                 XmlUtil.saveXml(wq.b(sc_id) + "/files/resource/values/colors.xml", convertListToXml(colorList, notesMap));
             }
 
