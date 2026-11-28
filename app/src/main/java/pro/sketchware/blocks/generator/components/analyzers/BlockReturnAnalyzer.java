@@ -71,6 +71,9 @@ public class BlockReturnAnalyzer { // Taken from JavaCode2Blocks PR #1641
 
                 boolean foundReturn = false;
                 for (Statement s : entry.getStatements()) {
+                    if (containsBreak(s)) {
+                        return false;
+                    }
                     if (alwaysReturns(s)) {
                         foundReturn = true;
                         break;
@@ -85,6 +88,27 @@ public class BlockReturnAnalyzer { // Taken from JavaCode2Blocks PR #1641
             return hasDefault;
         }
 
+        return false;
+    }
+
+    private boolean containsBreak(Statement stmt) {
+        if (stmt instanceof BreakStmt) {
+            return true;
+        }
+        if (stmt instanceof BlockStmt block) {
+            for (Statement statement : block.getStatements()) {
+                if (containsBreak(statement)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (stmt instanceof IfStmt ifStmt) {
+            if (containsBreak(ifStmt.getThenStmt())) {
+                return true;
+            }
+            return ifStmt.getElseStmt().isPresent() && containsBreak(ifStmt.getElseStmt().get());
+        }
         return false;
     }
 }
