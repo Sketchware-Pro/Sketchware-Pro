@@ -335,10 +335,10 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
                 menu.setOnMenuItemClickListener(item -> {
                     String title = item.getTitle().toString();
                     if (title.equals(getString(R.string.common_word_delete))) {
-                        FileUtil.deleteFile(frc.listFileNativeLibs.get(position));
+                        FileUtil.deleteFile(path);
                         handleAdapter(nativeLibrariesPath);
                     } else if (title.equals(getString(R.string.assets_manager_rename))) {
-                        showRenameDialog(frc.listFileNativeLibs.get(position));
+                        showRenameDialog(path);
                     } else {
                         return false;
                     }
@@ -349,11 +349,11 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
             });
 
             binding.getRoot().setOnLongClickListener(view -> {
-                if (FileUtil.isDirectory(frc.listFileNativeLibs.get(position))) {
+                if (FileUtil.isDirectory(path)) {
                     PopupMenu menu = new PopupMenu(ManageNativelibsActivity.this, view);
                     menu.getMenu().add(R.string.common_word_delete);
                     menu.setOnMenuItemClickListener(item -> {
-                        FileUtil.deleteFile(frc.listFileNativeLibs.get(position));
+                        FileUtil.deleteFile(path);
                         handleAdapter(nativeLibrariesPath);
                         SketchwareUtil.toast(Helper.getResString(R.string.str_deleted));
 
@@ -365,8 +365,8 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
             });
 
             binding.getRoot().setOnClickListener(v -> {
-                if (FileUtil.isDirectory(frc.listFileNativeLibs.get(position))) {
-                    nativeLibrariesPath = frc.listFileNativeLibs.get(position);
+                if (FileUtil.isDirectory(path)) {
+                    nativeLibrariesPath = path;
                     handleAdapter(nativeLibrariesPath);
                     handleFab();
                 }
