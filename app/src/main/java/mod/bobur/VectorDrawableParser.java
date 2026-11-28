@@ -442,7 +442,14 @@ public class VectorDrawableParser {
         if (numeric.isEmpty()) {
             return "0";
         }
-        return String.valueOf(dpToPx(Float.parseFloat(numeric)));
+        float px = Float.parseFloat(numeric) * SketchApplication
+                .getContext()
+                .getResources()
+                .getDisplayMetrics().density;
+        if (px > 0f && px < 1f) {
+            return String.valueOf(px);
+        }
+        return String.valueOf((int) px);
     }
 
     public String toSvg() {
