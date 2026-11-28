@@ -218,7 +218,11 @@ public class ViewPane extends RelativeLayout {
 
     public void removeView(ViewBean viewBean) {
         ViewGroup viewGroup = rootLayout.findViewWithTag(viewBean.parent);
-        viewGroup.removeView(rootLayout.findViewWithTag(viewBean.id));
+        if (viewGroup == null) return;
+        View targetView = rootLayout.findViewWithTag(viewBean.id);
+        if (targetView != null) {
+            viewGroup.removeView(targetView);
+        }
         if (viewGroup instanceof ScrollContainer) {
             ((ScrollContainer) viewGroup).reindexChildren();
         }
@@ -237,6 +241,7 @@ public class ViewPane extends RelativeLayout {
         } else {
             findViewWithTag = rootLayout.findViewWithTag(viewBean.id);
         }
+        if (findViewWithTag == null) return null;
         updateItemView(findViewWithTag, viewBean);
         return (ItemView) findViewWithTag;
     }
@@ -246,14 +251,22 @@ public class ViewPane extends RelativeLayout {
         if (viewBean.id.charAt(0) == '_') {
             findViewWithTag = findViewWithTag(viewBean.id);
         }
+        if (findViewWithTag == null) return null;
         String str = viewBean.preParent;
         if (str != null && !str.isEmpty() && !viewBean.parent.equals(viewBean.preParent)) {
             ViewGroup viewGroup = rootLayout.findViewWithTag(viewBean.preParent);
-            viewGroup.removeView(findViewWithTag);
-            ((ScrollContainer) viewGroup).reindexChildren();
+            if (viewGroup != null) {
+                viewGroup.removeView(findViewWithTag);
+                if (viewGroup instanceof ScrollContainer) {
+                    ((ScrollContainer) viewGroup).reindexChildren();
+                }
+            }
             addViewAndUpdateIndex(findViewWithTag);
         } else if (viewBean.index != viewBean.preIndex) {
-            ((ViewGroup) rootLayout.findViewWithTag(viewBean.parent)).removeView(findViewWithTag);
+            ViewGroup parentView = rootLayout.findViewWithTag(viewBean.parent);
+            if (parentView != null) {
+                parentView.removeView(findViewWithTag);
+            }
             addViewAndUpdateIndex(findViewWithTag);
         }
         viewBean.preId = "";

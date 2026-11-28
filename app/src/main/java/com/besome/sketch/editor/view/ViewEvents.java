@@ -150,6 +150,8 @@ public class ViewEvents extends LinearLayout {
                         dialog.show();
                         return true;
                     });
+                } else {
+                    binding.container.setOnLongClickListener(null);
                 }
             }
         }
