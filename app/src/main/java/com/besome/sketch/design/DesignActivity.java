@@ -158,6 +158,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
     private String currentJavaFileName;
     private ViewEditorFragment viewTabAdapter;
     private FloatingProgressWindow fProgress;
+    private boolean buildCancelReceiverRegistered;
     private final ActivityResultLauncher<Intent> openCollectionManager = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
         if (result.getResultCode() == RESULT_OK) {
             if (viewTabAdapter != null) {
@@ -327,8 +328,11 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
      *
      * @param error The error, to be later displayed as text in {@link CompileLogActivity}
      */
-    private void indicateCompileErrorOccurred(String error) {
+    private void saveCompileLog(String error) {
         new CompileErrorSaver(sc_id).writeLogsToFile(error);
+    }
+
+    private void showCompileErrorSnackbar() {
         Snackbar snackbar = Snackbar.make(coordinatorLayout, R.string.design_show_compile_log, Snackbar.LENGTH_INDEFINITE);
         snackbar.setAction(Helper.getResString(R.string.common_word_show), v -> {
             if (!mB.a()) {
@@ -654,6 +658,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         } else {
             registerReceiver(buildCancelReceiver, filter);
         }
+        buildCancelReceiverRegistered = true;
 
         fProgress = new FloatingProgressWindow();
     }
@@ -679,8 +684,13 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
     @Override
     public void onDestroy() {
         super.onDestroy();
-        unregisterReceiver(buildCancelReceiver);
-        fProgress.exit();
+        if (buildCancelReceiverRegistered) {
+            unregisterReceiver(buildCancelReceiver);
+            buildCancelReceiverRegistered = false;
+        }
+        if (fProgress != null) {
+            fProgress.exit();
+        }
     }
 
     @Override
@@ -1165,6 +1175,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         private volatile boolean isBuildFinished;
         private boolean isShowingNotification = false;
         private FloatingProgressWindow fProgress;
+    private boolean buildCancelReceiverRegistered;
 
         public BuildTask(DesignActivity activity, RemoteDeviceTarget runTarget) {
             super(activity);
@@ -1344,12 +1355,14 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             } catch (zy zy) {
                 activity.runOnUiThread(() -> AnalyticsHelper.logExportProject(activity, "debug_apk", activity.sc_id, false));
                 isBuildFinished = true;
-                activity.runOnUiThread(() -> activity.indicateCompileErrorOccurred(zy.getMessage()));
+                activity.saveCompileLog(zy.getMessage());
+                activity.runOnUiThread(activity::showCompileErrorSnackbar);
             } catch (Throwable tr) {
                 activity.runOnUiThread(() -> AnalyticsHelper.logExportProject(activity, "debug_apk", activity.sc_id, false));
                 isBuildFinished = true;
                 LogUtil.e("DesignActivity$BuildTask", "Failed to build project", tr);
-                activity.runOnUiThread(() -> activity.indicateCompileErrorOccurred(Log.getStackTraceString(tr)));
+                activity.saveCompileLog(Log.getStackTraceString(tr));
+                activity.runOnUiThread(activity::showCompileErrorSnackbar);
             } finally {
                 activity.runOnUiThread(this::onPostExecute);
             }
