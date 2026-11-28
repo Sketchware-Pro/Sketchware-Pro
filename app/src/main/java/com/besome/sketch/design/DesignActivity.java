@@ -467,6 +467,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         setContentView(binding.getRoot());
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         if (savedInstanceState == null) {
@@ -770,6 +771,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         super.onResume();
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         long freeMegabytes = GB.c();
@@ -788,6 +790,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         super.onSaveInstanceState(outState);
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         if (!B) {

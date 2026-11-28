@@ -329,6 +329,7 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         super.onCreate(savedInstanceState);
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         if (savedInstanceState == null) {
@@ -428,6 +429,7 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         super.onResume();
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
     }
 

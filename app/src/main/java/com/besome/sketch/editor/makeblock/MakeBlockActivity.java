@@ -48,6 +48,7 @@ public class MakeBlockActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         MakeBlockBinding binding = MakeBlockBinding.inflate(getLayoutInflater());
@@ -113,6 +114,7 @@ public class MakeBlockActivity extends BaseAppCompatActivity {
         super.onResume();
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
     }
 

@@ -463,6 +463,7 @@ public class ManageCollectionActivity extends BaseAppCompatActivity implements V
         super.onCreate(savedInstanceState);
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         binding = ManageCollectionBinding.inflate(getLayoutInflater());
@@ -505,6 +506,7 @@ public class ManageCollectionActivity extends BaseAppCompatActivity implements V
         super.onResume();
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         if (collectionAdapter != null) {

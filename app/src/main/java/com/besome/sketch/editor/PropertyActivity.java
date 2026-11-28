@@ -162,6 +162,7 @@ public class PropertyActivity extends BaseAppCompatActivity implements Kw {
 
         if (!j()) {
             finish();
+            return;
         }
 
         ro w = new ro(getApplicationContext());
@@ -238,6 +239,7 @@ public class PropertyActivity extends BaseAppCompatActivity implements Kw {
         super.onResume();
         if (!j()) {
             finish();
+            return;
         }
     }
 

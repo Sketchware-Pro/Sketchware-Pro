@@ -39,6 +39,7 @@ public class ManageFontActivity extends BaseAppCompatActivity {
 
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         binding.toolbar.setNavigationOnClickListener(v -> {
@@ -106,6 +107,7 @@ public class ManageFontActivity extends BaseAppCompatActivity {
         super.onResume();
         if (!isStoragePermissionGranted()) {
             finish();
+            return;
         }
     }
 

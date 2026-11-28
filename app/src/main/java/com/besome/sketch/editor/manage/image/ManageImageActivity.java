@@ -63,6 +63,7 @@ public class ManageImageActivity extends BaseAppCompatActivity implements ViewPa
 
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         setSupportActionBar(binding.topAppBar);
@@ -104,6 +105,7 @@ public class ManageImageActivity extends BaseAppCompatActivity implements ViewPa
         super.onResume();
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
     }
 

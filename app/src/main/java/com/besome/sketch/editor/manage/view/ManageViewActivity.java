@@ -258,6 +258,7 @@ public class ManageViewActivity extends BaseAppCompatActivity implements OnClick
         super.onCreate(savedInstanceState);
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         binding = ManageViewBinding.inflate(getLayoutInflater());
@@ -328,6 +329,7 @@ public class ManageViewActivity extends BaseAppCompatActivity implements OnClick
         super.onResume();
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
     }
 

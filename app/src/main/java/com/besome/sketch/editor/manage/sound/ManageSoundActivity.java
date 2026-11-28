@@ -42,6 +42,7 @@ public class ManageSoundActivity extends BaseAppCompatActivity implements ViewPa
         super.onCreate(savedInstanceState);
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
 
         binding = ManageSoundBinding.inflate(getLayoutInflater());
@@ -85,6 +86,7 @@ public class ManageSoundActivity extends BaseAppCompatActivity implements ViewPa
         super.onResume();
         if (!super.isStoragePermissionGranted()) {
             finish();
+            return;
         }
     }
 
