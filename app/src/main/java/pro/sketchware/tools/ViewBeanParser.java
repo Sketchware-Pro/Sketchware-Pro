@@ -35,7 +35,7 @@ import pro.sketchware.utility.InvokeUtil;
 
 public class ViewBeanParser {
 
-    private static final int[] viewsCount = new int[49];
+    private final Map<Integer, Integer> viewsCount = new HashMap<>();
     private final XmlPullParser parser;
     private boolean skipRoot;
     private Pair<String, Map<String, String>> rootAttributes;
@@ -55,7 +55,7 @@ public class ViewBeanParser {
         parser.setInput(reader);
     }
 
-    public static String generateUniqueId(Set<String> ids, int type, String className) {
+    public String generateUniqueId(Set<String> ids, int type, String className) {
         String prefix = wq.b(type);
         var name = ViewBean.getViewTypeName(type);
         // Skip these types as they're the only ones with a different view type name: VScrollView
@@ -71,11 +71,13 @@ public class ViewBeanParser {
                 prefix = getSnakeCaseId(className);
             }
         }
-        int count = ++viewsCount[type];
+        int count = viewsCount.getOrDefault(type, 0) + 1;
+        viewsCount.put(type, count);
         String id = prefix + count;
 
         while (ids.contains(id)) {
-            count = ++viewsCount[type];
+            count++;
+            viewsCount.put(type, count);
             id = prefix + count;
         }
 
