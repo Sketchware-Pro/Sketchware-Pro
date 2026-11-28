@@ -67,6 +67,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
                             app:selectionRequired="true"
                             app:singleSelection="true">
 
@@ -76,6 +77,13 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:autoSizeMaxTextSize="14sp"
+                                android:autoSizeMinTextSize="9sp"
+                                android:autoSizeStepGranularity="1sp"
+                                android:autoSizeTextType="uniform"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingHorizontal="4dp"
                                 android:text="@string/code_shrinking_disabled" />
 
                             <com.google.android.material.button.MaterialButton
@@ -84,6 +92,13 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:autoSizeMaxTextSize="14sp"
+                                android:autoSizeMinTextSize="9sp"
+                                android:autoSizeStepGranularity="1sp"
+                                android:autoSizeTextType="uniform"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingHorizontal="4dp"
                                 android:text="@string/code_shrinking_proguard" />
 
                             <com.google.android.material.button.MaterialButton
@@ -92,6 +107,13 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:autoSizeMaxTextSize="14sp"
+                                android:autoSizeMinTextSize="9sp"
+                                android:autoSizeStepGranularity="1sp"
+                                android:autoSizeTextType="uniform"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingHorizontal="4dp"
                                 android:text="@string/code_shrinking_r8" />
                         </com.google.android.material.button.MaterialButtonToggleGroup>
 
