@@ -335,8 +335,7 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
                 menu.setOnMenuItemClickListener(item -> {
                     String title = item.getTitle().toString();
                     if (title.equals(getString(R.string.common_word_delete))) {
-                        FileUtil.deleteFile(path);
-                        handleAdapter(nativeLibrariesPath);
+                        deletePathAsync(path, false);
                     } else if (title.equals(getString(R.string.assets_manager_rename))) {
                         showRenameDialog(path);
                     } else {
@@ -353,10 +352,7 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
                     PopupMenu menu = new PopupMenu(ManageNativelibsActivity.this, view);
                     menu.getMenu().add(R.string.common_word_delete);
                     menu.setOnMenuItemClickListener(item -> {
-                        FileUtil.deleteFile(path);
-                        handleAdapter(nativeLibrariesPath);
-                        SketchwareUtil.toast(Helper.getResString(R.string.str_deleted));
-
+                        deletePathAsync(path, true);
                         return true;
                     });
                     menu.show();
@@ -376,6 +372,22 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
         @Override
         public int getItemCount() {
             return data.size();
+        }
+
+        private void deletePathAsync(String path, boolean showDeletedToast) {
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                FileUtil.deleteFile(path);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        handleAdapter(nativeLibrariesPath);
+                        if (showDeletedToast) {
+                            SketchwareUtil.toast(Helper.getResString(R.string.str_deleted));
+                        }
+                    }
+                });
+            });
+            executor.shutdown();
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {
