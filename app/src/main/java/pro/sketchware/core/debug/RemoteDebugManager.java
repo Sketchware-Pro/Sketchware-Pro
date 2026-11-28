@@ -345,7 +345,6 @@ public final class RemoteDebugManager {
             RemoteDeviceTarget target = settings.getTarget();
             if (AdbServiceSelector.connectionFor(discovery.snapshot(), target) == null) return;
             nextAutoAttempt = SystemClock.elapsedRealtime() + 15000;
-            allowAutoReconnect = false;
             connectTargetInternal(target, null, false);
         } catch (IllegalArgumentException ignored) { }
     }
