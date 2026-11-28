@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -107,7 +108,11 @@ public class LogicClickListener implements View.OnClickListener {
         ZB validator = new ZB(getContext(), binding.nameLayout, uq.b, uq.a(), projectDataManager.a(projectFile));
 
         dialog.setView(binding.getRoot());
-        dialog.setPositiveButton(R.string.common_word_add, (v, which) -> {
+        dialog.setPositiveButton(R.string.common_word_add, null);
+        dialog.setNegativeButton(R.string.common_word_cancel, null);
+        AlertDialog alertDialog = dialog.create();
+        alertDialog.show();
+        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String variableModifier = Helper.getText(binding.modifier).trim();
             String variableType = Helper.getText(binding.type).trim();
             String variableName = Helper.getText(binding.name).trim();
@@ -152,10 +157,8 @@ public class LogicClickListener implements View.OnClickListener {
                 variable += " = " + variableInitializer;
             }
             logicEditor.b(6, variable.trim());
-            v.dismiss();
+            alertDialog.dismiss();
         });
-        dialog.setNegativeButton(R.string.common_word_cancel, null);
-        dialog.show();
 
         // dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         binding.modifierLayout.requestFocus();
@@ -227,7 +230,11 @@ public class LogicClickListener implements View.OnClickListener {
         ZB validator = new ZB(getContext(), listBinding.nameLayout, uq.b, uq.a(), projectDataManager.a(projectFile));
 
         dialog.setView(listBinding.getRoot());
-        dialog.setPositiveButton(R.string.common_word_add, (v, which) -> {
+        dialog.setPositiveButton(R.string.common_word_add, null);
+        dialog.setNegativeButton(R.string.common_word_cancel, null);
+        AlertDialog alertDialog = dialog.create();
+        alertDialog.show();
+        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String variableType = Helper.getText(listBinding.type);
             String variableName = Helper.getText(listBinding.name);
 
@@ -257,11 +264,9 @@ public class LogicClickListener implements View.OnClickListener {
 
             if (validType && validName && validator.b()) {
                 logicEditor.a(4, variableType + " " + variableName + " = new ArrayList<>()");
-                v.dismiss();
+                alertDialog.dismiss();
             }
         });
-        dialog.setNegativeButton(R.string.common_word_cancel, null);
-        dialog.show();
 
         // dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         listBinding.typeLayout.requestFocus();

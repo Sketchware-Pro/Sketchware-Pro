@@ -6,6 +6,8 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.widget.ArrayAdapter;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
@@ -30,7 +32,7 @@ public class GetKeyStoreCredentialsDialog {
         dialog.setTitle(title);
         dialog.setMessage(noticeText);
         dialog.setNegativeButton(R.string.common_word_cancel, null);
-        dialog.setPositiveButton(R.string.common_word_next, (dialog1, which) -> onNextButtonClick(dialog1));
+        dialog.setPositiveButton(R.string.common_word_next, null);
 
         binding = DialogKeystoreCredentialsBinding.inflate(LayoutInflater.from(activity));
         dialog.setView(binding.getRoot());
@@ -116,7 +118,8 @@ public class GetKeyStoreCredentialsDialog {
 
     public void show() {
         binding.etAlias.requestFocus();
-        dialog.show();
+        AlertDialog alertDialog = dialog.show();
+        alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> onNextButtonClick(alertDialog));
     }
 
     public void setListener(CredentialsReceiver receiver) {
