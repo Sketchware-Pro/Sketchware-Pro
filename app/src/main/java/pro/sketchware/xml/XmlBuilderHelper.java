@@ -51,7 +51,7 @@ public class XmlBuilderHelper {
             }
 
             value = name;
-            if (name.charAt(name.length() - 1) == '"') {
+            if (!name.isEmpty() && name.charAt(name.length() - 1) == '"') {
                 value = name.substring(0, name.length() - 1);
             }
         }
