@@ -369,7 +369,7 @@ class SvgUtils(private val context: Context) {
         val resolvedFill = when (fill) {
             null -> "#000000"
             "none" -> "@android:color/transparent"
-            else -> fill
+            else -> resolveSvgColor(fill)
         }
         serializer.attribute(null, "android:fillColor", resolvedFill)
         if (!stroke.isNullOrBlank() && stroke != "none") {
