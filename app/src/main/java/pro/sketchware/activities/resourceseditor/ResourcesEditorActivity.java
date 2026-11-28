@@ -14,6 +14,7 @@ import android.widget.ListView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SearchView;
+import androidx.fragment.app.FragmentManager;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -113,11 +114,12 @@ public class ResourcesEditorActivity extends BaseAppCompatActivity {
     }
 
     private void initializeEditors() {
-        stringsEditor = new StringsEditor();
-        colorsEditor = new ColorsEditor();
-        stylesEditor = new StylesEditor();
-        themesEditor = new ThemesEditor();
-        arraysEditor = new ArraysEditor();
+        FragmentManager fm = getSupportFragmentManager();
+        stringsEditor = fm.findFragmentByTag("f0") instanceof StringsEditor f ? f : new StringsEditor();
+        colorsEditor = fm.findFragmentByTag("f1") instanceof ColorsEditor f ? f : new ColorsEditor();
+        stylesEditor = fm.findFragmentByTag("f2") instanceof StylesEditor f ? f : new StylesEditor();
+        themesEditor = fm.findFragmentByTag("f3") instanceof ThemesEditor f ? f : new ThemesEditor();
+        arraysEditor = fm.findFragmentByTag("f4") instanceof ArraysEditor f ? f : new ArraysEditor();
     }
 
     private void initializeBackgroundTask(String variant) {
