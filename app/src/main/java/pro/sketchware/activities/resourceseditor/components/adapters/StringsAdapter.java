@@ -134,6 +134,16 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
                         if (filteredData != originalData && origPos != -1) {
                             originalData.remove(origPos);
                         }
+                        if (origPos != -1) {
+                            notesMap.remove(origPos);
+                            HashMap<Integer, String> reindexedNotes = new HashMap<>();
+                            for (HashMap.Entry<Integer, String> entry : notesMap.entrySet()) {
+                                int keyIndex = entry.getKey();
+                                reindexedNotes.put(keyIndex > origPos ? keyIndex - 1 : keyIndex, entry.getValue());
+                            }
+                            notesMap.clear();
+                            notesMap.putAll(reindexedNotes);
+                        }
                         notifyItemRemoved(adapterPosition);
                         activity.stringsEditor.updateNoContentLayout();
                         activity.stringsEditor.hasUnsavedChanges = true;
