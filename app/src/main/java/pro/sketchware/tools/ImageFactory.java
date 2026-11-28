@@ -48,8 +48,8 @@ public class ImageFactory {
             background.draw(canvas);
         } else {
             canvas.drawColor(-1);
-            view.draw(canvas);
         }
+        view.draw(canvas);
         return bitmap;
     }
 }
