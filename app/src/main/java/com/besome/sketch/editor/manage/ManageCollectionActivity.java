@@ -1091,7 +1091,7 @@ public class ManageCollectionActivity extends BaseAppCompatActivity implements V
                 deleteContainer = binding.deleteImgContainer;
                 checkBox.setVisibility(View.GONE);
                 play.setOnClickListener(v -> {
-                    if (selectingToBeDeletedItems) {
+                    if (!selectingToBeDeletedItems) {
                         soundPlayer.onPlayPressed(getLayoutPosition());
                     }
                 });
