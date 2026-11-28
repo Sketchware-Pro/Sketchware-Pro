@@ -47,7 +47,7 @@ class SingleCopyTask(private val context: Context, private val callback: CallBac
                     returnCursor?.use {
                         if (it.moveToFirst()) {
                             val sizeIndex = it.getColumnIndex(OpenableColumns.SIZE)
-                            if (sizeIndex != -1) it.getLong(sizeIndex) else -1L
+                            if (sizeIndex != -1 && !it.isNull(sizeIndex)) it.getLong(sizeIndex) else -1L
                         } else -1L
                     } ?: -1L
                 }
