@@ -23,7 +23,7 @@ import pro.sketchware.utility.SketchwareUtil;
 
 public class ProguardHandler {
     public static String ANDROID_PROGUARD_RULES_PATH = createAndroidRules();
-    public static String DEFAULT_PROGUARD_RULES_PATH = "";
+    private final String defaultProguardRulesPath;
     private final String scId;
     private final String config_path;
     private final String fm_config_path;
@@ -39,7 +39,7 @@ public class ProguardHandler {
 
     public ProguardHandler(String sc_id) {
         scId = sc_id;
-        DEFAULT_PROGUARD_RULES_PATH = createDefaultRules(sc_id);
+        defaultProguardRulesPath = createDefaultRules(sc_id);
         config_path = FileUtil.getExternalStorageDir() + "/.sketchware/data/" + sc_id + "/proguard";
         fm_config_path = FileUtil.getExternalStorageDir() + "/.sketchware/data/" + sc_id + "/proguard_fm";
 
@@ -159,7 +159,7 @@ public class ProguardHandler {
     }
 
     public String getCustomProguardRules() {
-        return DEFAULT_PROGUARD_RULES_PATH;
+        return defaultProguardRulesPath;
     }
 
     /**
@@ -167,7 +167,7 @@ public class ProguardHandler {
      * so old projects show and use the same rules. Existing rules are never changed or removed.
      */
     private void ensureDefaultRules() {
-        String path = DEFAULT_PROGUARD_RULES_PATH;
+        String path = defaultProguardRulesPath;
         if (!FileUtil.isExistFile(path)) {
             return;
         }
@@ -409,9 +409,9 @@ public class ProguardHandler {
      */
     public ArrayList<String> getConflictingDontRules() {
         ArrayList<String> conflicts = new ArrayList<>();
-        if (!FileUtil.isExistFile(DEFAULT_PROGUARD_RULES_PATH)) return conflicts;
+        if (!FileUtil.isExistFile(defaultProguardRulesPath)) return conflicts;
 
-        for (String line : FileUtil.readFile(DEFAULT_PROGUARD_RULES_PATH).split("\n")) {
+        for (String line : FileUtil.readFile(defaultProguardRulesPath).split("\n")) {
             int comment = line.indexOf('#');
             String rule = (comment < 0 ? line : line.substring(0, comment)).trim();
             if (rule.equalsIgnoreCase("-dontshrink") && isShrinkEnabled()) {
