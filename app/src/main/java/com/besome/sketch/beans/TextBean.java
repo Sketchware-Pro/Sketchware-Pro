@@ -5,6 +5,8 @@ import android.os.Parcelable;
 
 import com.google.gson.annotations.Expose;
 
+import java.util.Objects;
+
 import a.a.a.nA;
 
 public class TextBean extends nA implements Parcelable {
@@ -130,7 +132,7 @@ public class TextBean extends nA implements Parcelable {
         } else if (textBean.text != null) {
             return false;
         }
-        if (textSize != textBean.textSize || textColor != textBean.textColor || textType != textBean.textType || resTextColor != textBean.resTextColor || resHintColor != textBean.resTextColor) { //new
+        if (textSize != textBean.textSize || textColor != textBean.textColor || textType != textBean.textType || !Objects.equals(resTextColor, textBean.resTextColor) || !Objects.equals(resHintColor, textBean.resHintColor)) { //new
             return false;
         }
         String str3 = textFont;
@@ -151,7 +153,7 @@ public class TextBean extends nA implements Parcelable {
         } else if (textBean.hint != null) {
             return false;
         }
-        return hintColor == textBean.hintColor && singleLine == textBean.singleLine && line == textBean.line && inputType == textBean.inputType && imeOption == textBean.imeOption || resTextColor == textBean.resTextColor || resHintColor == textBean.resTextColor; //new
+        return hintColor == textBean.hintColor && singleLine == textBean.singleLine && line == textBean.line && inputType == textBean.inputType && imeOption == textBean.imeOption; //new
     }
 
     public void print() {
