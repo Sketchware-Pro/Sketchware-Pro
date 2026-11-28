@@ -247,8 +247,10 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             currentNavItemId = savedInstanceState.getInt("selected_tab_id");
             Fragment current = getFragmentForNavId(currentNavItemId);
             if (current instanceof ProjectsFragment) {
+                activeFragment = projectsStoreFragment;
                 navigateToProjectsFragment();
             } else if (current instanceof ProjectsStoreFragment) {
+                activeFragment = projectsFragment;
                 navigateToSketchubFragment();
             }
 
