@@ -120,6 +120,11 @@ class SvgUtils(private val context: Context) {
         // If fillColor is provided, create modified SVG in memory without overwriting input file
         if (fillColor != null) {
             val modifiedSvgData = createModifiedSvg(inputData, fillColor)
+            val outputSvgPath = Paths.get(outputDir, File(inputFilePath).name).toAbsolutePath().normalize()
+            val sourceSvgPath = Paths.get(inputFilePath).toAbsolutePath().normalize()
+            if (outputSvgPath != sourceSvgPath) {
+                Files.write(outputSvgPath, modifiedSvgData.toByteArray())
+            }
             // Use the modified SVG as input for vector conversion
             convertToVector(inputFilePath, outputDir, fillColor, modifiedSvgData)
         } else {
@@ -368,14 +373,47 @@ class SvgUtils(private val context: Context) {
         }
         serializer.attribute(null, "android:fillColor", resolvedFill)
         if (!stroke.isNullOrBlank() && stroke != "none") {
-            serializer.attribute(null, "android:strokeColor", stroke)
+            serializer.attribute(null, "android:strokeColor", resolveSvgColor(stroke))
             serializer.attribute(
                 null,
                 "android:strokeWidth",
-                strokeWidth?.takeIf { it.isNotBlank() } ?: "1"
+                resolveStrokeWidth(strokeWidth)
             )
         }
         serializer.endTag(null, "path")
+    }
+
+    private fun resolveSvgColor(color: String): String {
+        val trimmed = color.trim()
+        if (trimmed.startsWith("#") || trimmed.startsWith("@")) {
+            return trimmed
+        }
+        val rgbMatch = Regex(
+            "^rgb\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*\\)$",
+            RegexOption.IGNORE_CASE
+        ).matchEntire(trimmed)
+        if (rgbMatch != null) {
+            val r = rgbMatch.groupValues[1].toInt().coerceIn(0, 255)
+            val g = rgbMatch.groupValues[2].toInt().coerceIn(0, 255)
+            val b = rgbMatch.groupValues[3].toInt().coerceIn(0, 255)
+            return String.format("#%02X%02X%02X", r, g, b)
+        }
+        return when (trimmed.lowercase()) {
+            "black" -> "#000000"
+            "white" -> "#FFFFFF"
+            "red" -> "#FF0000"
+            "green" -> "#008000"
+            "blue" -> "#0000FF"
+            "transparent" -> "@android:color/transparent"
+            else -> trimmed
+        }
+    }
+
+    private fun resolveStrokeWidth(strokeWidth: String?): String {
+        val trimmed = strokeWidth?.trim().orEmpty()
+        if (trimmed.isEmpty()) return "1"
+        val numeric = trimmed.replace(Regex("[^0-9.]"), "")
+        return numeric.toFloatOrNull()?.toString() ?: "1"
     }
 
     private fun convertShapeToPath(parser: XmlPullParser): String {
