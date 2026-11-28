@@ -20,14 +20,14 @@ import pro.sketchware.databinding.PalletCustomviewBinding;
 
 public class StylesAdapter extends RecyclerView.Adapter<StylesAdapter.StyleViewHolder> {
 
-    private final List<StyleModel> stylesList;
     private final List<StyleModel> originalList;
+    private List<StyleModel> filteredList;
     private final HashMap<Integer, String> notesMap;
     private final Fragment fragment;
 
     public StylesAdapter(ArrayList<StyleModel> stylesList, Fragment fragment, HashMap<Integer, String> notesMap) {
-        this.stylesList = stylesList;
-        originalList = new ArrayList<>(stylesList);
+        this.originalList = stylesList;
+        this.filteredList = stylesList;
         this.notesMap = notesMap;
         this.fragment = fragment;
     }
@@ -42,21 +42,25 @@ public class StylesAdapter extends RecyclerView.Adapter<StylesAdapter.StyleViewH
 
     @Override
     public void onBindViewHolder(@NonNull StyleViewHolder holder, int position) {
-        StyleModel style = stylesList.get(position);
+        StyleModel style = filteredList.get(position);
         holder.bind(style);
     }
 
     @Override
     public int getItemCount() {
-        return stylesList.size();
+        return filteredList.size();
     }
 
     public void filter(String newText) {
-        stylesList.clear();
-
-        for (StyleModel style : originalList) {
-            if (style.getStyleName().toLowerCase().contains(newText)) {
-                stylesList.add(style);
+        if (newText == null || newText.isEmpty()) {
+            filteredList = originalList;
+        } else {
+            String query = newText.toLowerCase();
+            filteredList = new ArrayList<>();
+            for (StyleModel style : originalList) {
+                if (style.getStyleName().toLowerCase().contains(query)) {
+                    filteredList.add(style);
+                }
             }
         }
 
@@ -79,26 +83,29 @@ public class StylesAdapter extends RecyclerView.Adapter<StylesAdapter.StyleViewH
             } else {
                 binding.sub.setText(style.getParent());
             }
-            if (notesMap.containsKey(getAbsoluteAdapterPosition())) {
-                binding.tvTitle.setText(notesMap.get(getAbsoluteAdapterPosition()));
+            int originalIndex = originalList.indexOf(style);
+            if (notesMap.containsKey(originalIndex)) {
+                binding.tvTitle.setText(notesMap.get(originalIndex));
                 binding.tvTitle.setVisibility(View.VISIBLE);
             } else {
                 binding.tvTitle.setVisibility(View.GONE);
             }
 
             binding.backgroundCard.setOnClickListener(view -> {
+                if (originalIndex == -1) return;
                 if (fragment instanceof StylesEditor stylesEditor) {
-                    stylesEditor.showStyleAttributesDialog(getAbsoluteAdapterPosition());
+                    stylesEditor.showStyleAttributesDialog(originalIndex);
                 } else if (fragment instanceof ThemesEditor themesEditor) {
-                    themesEditor.showThemeAttributesDialog(getAbsoluteAdapterPosition());
+                    themesEditor.showThemeAttributesDialog(originalIndex);
                 }
             });
 
             binding.backgroundCard.setOnLongClickListener(view -> {
+                if (originalIndex == -1) return true;
                 if (fragment instanceof StylesEditor stylesEditor) {
-                    stylesEditor.showEditStyleDialog(getAbsoluteAdapterPosition());
+                    stylesEditor.showEditStyleDialog(originalIndex);
                 } else if (fragment instanceof ThemesEditor themesEditor) {
-                    themesEditor.showEditThemeDialog(getAbsoluteAdapterPosition());
+                    themesEditor.showEditThemeDialog(originalIndex);
                 }
                 return true;
             });

@@ -27,7 +27,7 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
 
     public ColorsAdapter(ColorsEditorManager colorsEditorManager, ArrayList<ColorModel> filteredData, ResourcesEditorActivity activity, HashMap<Integer, String> notesMap) {
         this.colorsEditorManager = colorsEditorManager;
-        originalData = new ArrayList<>(filteredData);
+        this.originalData = filteredData;
         this.filteredData = filteredData;
         this.activity = activity;
         this.notesMap = notesMap;
@@ -45,8 +45,9 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
         ColorModel colorModel = filteredData.get(position);
         String colorName = colorModel.getColorName();
         String colorValue = colorModel.getColorValue();
-        if (notesMap.containsKey(position)) {
-            holder.itemBinding.tvTitle.setText(notesMap.get(position));
+        int originalPosition = originalData.indexOf(colorModel);
+        if (notesMap.containsKey(originalPosition)) {
+            holder.itemBinding.tvTitle.setText(notesMap.get(originalPosition));
             holder.itemBinding.tvTitle.setVisibility(View.VISIBLE);
         } else {
             holder.itemBinding.tvTitle.setVisibility(View.GONE);
@@ -57,7 +58,7 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
 
         holder.itemBinding.color.setBackgroundColor(PropertiesUtil.parseColor(colorsEditorManager.getColorValue(activity.getApplicationContext(), colorValue, 4, activity.variant.contains("night"))));
 
-        holder.itemBinding.backgroundCard.setOnClickListener(v -> activity.colorsEditor.showColorEditDialog(colorModel, position));
+        holder.itemBinding.backgroundCard.setOnClickListener(v -> activity.colorsEditor.showColorEditDialog(colorModel, originalPosition));
     }
 
     @Override
@@ -67,7 +68,7 @@ public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder
 
     public void filter(String newText) {
         if (newText == null || newText.isEmpty()) {
-            filteredData = new ArrayList<>(originalData); // Reset to original data
+            filteredData = originalData; // Reset to original data
         } else {
             String filterText = newText.toLowerCase().trim();
             filteredData = originalData.stream()

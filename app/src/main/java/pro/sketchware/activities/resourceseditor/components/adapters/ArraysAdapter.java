@@ -18,14 +18,14 @@ import pro.sketchware.databinding.PalletCustomviewBinding;
 
 public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewHolder> {
 
-    private final List<ArrayModel> arraysList;
     private final List<ArrayModel> originalList;
+    private List<ArrayModel> filteredList;
     private final HashMap<Integer, String> notesMap;
     private final Fragment fragment;
 
     public ArraysAdapter(ArrayList<ArrayModel> arraysList, Fragment fragment, HashMap<Integer, String> notesMap) {
-        this.arraysList = arraysList;
-        originalList = new ArrayList<>(arraysList);
+        this.originalList = arraysList;
+        this.filteredList = arraysList;
         this.notesMap = notesMap;
         this.fragment = fragment;
     }
@@ -40,21 +40,25 @@ public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewH
 
     @Override
     public void onBindViewHolder(@NonNull ArrayViewHolder holder, int position) {
-        ArrayModel array = arraysList.get(position);
+        ArrayModel array = filteredList.get(position);
         holder.bind(array);
     }
 
     @Override
     public int getItemCount() {
-        return arraysList.size();
+        return filteredList.size();
     }
 
     public void filter(String newText) {
-        arraysList.clear();
-
-        for (ArrayModel array : originalList) {
-            if (array.getArrayName().toLowerCase().contains(newText)) {
-                arraysList.add(array);
+        if (newText == null || newText.isEmpty()) {
+            filteredList = originalList;
+        } else {
+            String query = newText.toLowerCase();
+            filteredList = new ArrayList<>();
+            for (ArrayModel array : originalList) {
+                if (array.getArrayName().toLowerCase().contains(query)) {
+                    filteredList.add(array);
+                }
             }
         }
 
@@ -73,22 +77,23 @@ public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewH
         public void bind(ArrayModel array) {
             binding.title.setText(array.getArrayName());
             binding.sub.setText(array.getArrayType().name());
-            if (notesMap.containsKey(getAbsoluteAdapterPosition())) {
-                binding.tvTitle.setText(notesMap.get(getAbsoluteAdapterPosition()));
+            int originalIndex = originalList.indexOf(array);
+            if (notesMap.containsKey(originalIndex)) {
+                binding.tvTitle.setText(notesMap.get(originalIndex));
                 binding.tvTitle.setVisibility(View.VISIBLE);
             } else {
                 binding.tvTitle.setVisibility(View.GONE);
             }
 
             binding.backgroundCard.setOnClickListener(view -> {
-                if (fragment instanceof ArraysEditor arraysEditor) {
-                    arraysEditor.showArrayAttributesDialog(getAbsoluteAdapterPosition());
+                if (fragment instanceof ArraysEditor arraysEditor && originalIndex != -1) {
+                    arraysEditor.showArrayAttributesDialog(originalIndex);
                 }
             });
 
             binding.backgroundCard.setOnLongClickListener(view -> {
-                if (fragment instanceof ArraysEditor arraysEditor) {
-                    arraysEditor.showEditArrayDialog(getAbsoluteAdapterPosition());
+                if (fragment instanceof ArraysEditor arraysEditor && originalIndex != -1) {
+                    arraysEditor.showEditArrayDialog(originalIndex);
                 }
                 return true;
             });

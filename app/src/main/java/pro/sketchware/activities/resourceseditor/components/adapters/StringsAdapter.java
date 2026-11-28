@@ -41,8 +41,8 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
     private ArrayList<HashMap<String, Object>> filteredData;
 
     public StringsAdapter(ResourcesEditorActivity activity, ArrayList<HashMap<String, Object>> data, HashMap<Integer, String> notesMap) {
-        originalData = new ArrayList<>(data);
-        filteredData = data;
+        this.originalData = data;
+        this.filteredData = data;
         this.activity = activity;
         this.notesMap = notesMap;
     }
@@ -62,8 +62,9 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
         holder.binding.title.setText(key);
         holder.binding.sub.setText(text);
 
-        if (notesMap.containsKey(position)) {
-            holder.binding.tvTitle.setText(notesMap.get(position));
+        int originalPosition = originalData.indexOf(item);
+        if (notesMap.containsKey(originalPosition)) {
+            holder.binding.tvTitle.setText(notesMap.get(originalPosition));
             holder.binding.tvTitle.setVisibility(View.VISIBLE);
         } else {
             holder.binding.tvTitle.setVisibility(View.GONE);
@@ -71,7 +72,9 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
 
         holder.binding.backgroundCard.setOnClickListener(v -> {
             int adapterPosition = holder.getAbsoluteAdapterPosition();
+            if (adapterPosition == RecyclerView.NO_POSITION) return;
             HashMap<String, Object> currentItem = filteredData.get(adapterPosition);
+            int origPos = originalData.indexOf(currentItem);
 
             MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(activity);
             ViewStringEditorAddBinding dialogBinding = ViewStringEditorAddBinding.inflate(activity.getLayoutInflater());
@@ -93,7 +96,7 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
             });
             dialogBinding.stringKeyInput.setText((String) currentItem.get("key"));
             dialogBinding.stringValueInput.setText((String) currentItem.get("text"));
-            dialogBinding.stringHeaderInput.setText(notesMap.getOrDefault(adapterPosition, ""));
+            dialogBinding.stringHeaderInput.setText(notesMap.getOrDefault(origPos, ""));
 
             if ("app_name".equals(currentItem.get("key"))) {
                 dialogBinding.stringKeyInput.setEnabled(false);
@@ -110,10 +113,12 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
                 currentItem.put("key", keyInput);
                 currentItem.put("text", valueInput);
                 String note = Objects.requireNonNull(dialogBinding.stringHeaderInput.getText()).toString().trim();
-                if (note.isEmpty()) {
-                    notesMap.remove(adapterPosition);
-                } else {
-                    notesMap.put(adapterPosition, note);
+                if (origPos != -1) {
+                    if (note.isEmpty()) {
+                        notesMap.remove(origPos);
+                    } else {
+                        notesMap.put(origPos, note);
+                    }
                 }
                 notifyItemChanged(adapterPosition);
                 activity.stringsEditor.hasUnsavedChanges = true;
@@ -126,6 +131,9 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
                         SketchwareUtil.toastError(Helper.getResString(R.string.logic_editor_title_remove_xml_string_error));
                     } else {
                         filteredData.remove(adapterPosition);
+                        if (filteredData != originalData && origPos != -1) {
+                            originalData.remove(origPos);
+                        }
                         notifyItemRemoved(adapterPosition);
                         activity.stringsEditor.updateNoContentLayout();
                         activity.stringsEditor.hasUnsavedChanges = true;
@@ -145,7 +153,7 @@ public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHold
 
     public void filter(String query) {
         if (query == null || query.isEmpty()) {
-            filteredData = new ArrayList<>(originalData);
+            filteredData = originalData;
         } else {
             filteredData = new ArrayList<>();
             for (HashMap<String, Object> item : originalData) {
