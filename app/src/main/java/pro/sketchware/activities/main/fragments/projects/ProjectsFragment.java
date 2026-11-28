@@ -224,11 +224,12 @@ public class ProjectsFragment extends DA {
             return;
         }
 
+        List<HashMap<String, Object>> oldProjectsSnapshot = new ArrayList<>(projectsList);
         executorService.execute(() -> {
             List<HashMap<String, Object>> loadedProjects = lC.a();
             loadedProjects.sort(new ProjectComparator(preference.d("sortBy"),preference.a("pinnedProject", "-1")));
 
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProjectDiffCallback(projectsList, loadedProjects));
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProjectDiffCallback(oldProjectsSnapshot, loadedProjects));
 
             Activity activity = getActivity();
             if (activity != null && !activity.isFinishing()) {
@@ -272,13 +273,18 @@ public class ProjectsFragment extends DA {
         executorService.execute(() -> {
             HashMap<String, Object> updatedProject = lC.b(sc_id);
             if (updatedProject != null) {
-                int index = IntStream.range(0, projectsList.size()).filter(i -> projectsList.get(i).get("sc_id").equals(sc_id)).findFirst().orElse(-1);
-                if (index != -1) {
-                    projectsList.set(index, updatedProject);
-                    Activity activity = getActivity();
-                    if (activity != null && !activity.isFinishing()) {
-                        activity.runOnUiThread(() -> projectsAdapter.notifyDataSetChanged());
-                    }
+                Activity activity = getActivity();
+                if (activity != null && !activity.isFinishing()) {
+                    activity.runOnUiThread(() -> {
+                        int index = IntStream.range(0, projectsList.size())
+                                .filter(i -> sc_id.equals(projectsList.get(i).get("sc_id")))
+                                .findFirst()
+                                .orElse(-1);
+                        if (index != -1) {
+                            projectsList.set(index, updatedProject);
+                            projectsAdapter.notifyDataSetChanged();
+                        }
+                    });
                 }
             }
         });
