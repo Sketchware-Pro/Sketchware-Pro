@@ -141,6 +141,7 @@ public class PropertyAttributesItem extends LinearLayout implements View.OnClick
     }
 
     public void setBeans(ArrayList<ViewBean> beans) {
+        this.beans.clear();
         this.beans.addAll(beans);
     }
 

@@ -289,7 +289,7 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
 
                         if (inputValue >= minLimit) {
                             if (inputValue >= minValue && inputValue <= maxValue) {
-                                binding.slider.setValue(inputValue);
+                                binding.slider.setValue(snapToStep(inputValue, minValue, maxValue, stepSize));
                             }
                             binding.tiInput.setError(null);
                         } else {
@@ -302,14 +302,14 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
                     } else if (key.equals("property_progress") && bean != null) {
                         float maxLimit = bean.max;
                         if (inputValue >= 0 && inputValue <= maxLimit) {
-                            binding.slider.setValue(inputValue);
+                            binding.slider.setValue(snapToStep(inputValue, minValue, maxValue, stepSize));
                             binding.tiInput.setError(null);
                         } else {
                             binding.tiInput.setError(Helper.getResString(R.string.property_value_between_0_and, maxLimit));
                         }
                     } else {
                         if (inputValue >= minValue && inputValue <= maxValue) {
-                            binding.slider.setValue(inputValue);
+                            binding.slider.setValue(snapToStep(inputValue, minValue, maxValue, stepSize));
                             binding.tiInput.setError(null);
                         } else {
                             binding.tiInput.setError(Helper.getResString(R.string.property_value_between, minValue, maxValue));
@@ -364,8 +364,7 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
 
             sliderAnimator.addUpdateListener(animation -> {
                 float animatedValue = (float) animation.getAnimatedValue();
-                float validAnimatedValue = Math.round(animatedValue / stepSize) * stepSize;
-                validAnimatedValue = Math.max(minValue, Math.min(maxValue, validAnimatedValue));
+                float validAnimatedValue = snapToStep(animatedValue, minValue, maxValue, stepSize);
                 binding.slider.setValue(validAnimatedValue);
                 updateValueDisplay(binding.tvCurrentValue, validAnimatedValue, isInteger);
             });
@@ -397,8 +396,7 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
 
                 resetAnimator.addUpdateListener(animation -> {
                     float animatedValue = (float) animation.getAnimatedValue();
-                    float validAnimatedValue = Math.round(animatedValue / stepSize) * stepSize;
-                    validAnimatedValue = Math.max(minValue, Math.min(maxValue, validAnimatedValue));
+                    float validAnimatedValue = snapToStep(animatedValue, minValue, maxValue, stepSize);
                     binding.slider.setValue(validAnimatedValue);
                     updateValueDisplay(binding.tvCurrentValue, validAnimatedValue, isInteger);
                     binding.edInput.setText(isInteger ? String.valueOf((int) validAnimatedValue) :
@@ -594,7 +592,18 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
         }
     }
 
+    private float snapToStep(float value, float minValue, float maxValue, float stepSize) {
+        float clamped = Math.max(minValue, Math.min(maxValue, value));
+        if (stepSize <= 0f) {
+            return clamped;
+        }
+        int steps = Math.round((clamped - minValue) / stepSize);
+        float snapped = minValue + steps * stepSize;
+        return Math.max(minValue, Math.min(maxValue, snapped));
+    }
+
     private void loadStringsListMap() {
+        stringsListMap.clear();
         String filePath = FileUtil.getExternalStorageDir().concat("/.sketchware/data/").concat(sc_id.concat("/files/resource/values/strings.xml"));
         StringsEditorManager stringsEditorManager = new StringsEditorManager();
         stringsEditorManager.convertXmlStringsToListMap(FileUtil.readFileIfExist(filePath), stringsListMap);
