@@ -37,14 +37,17 @@ public class SyntaxScheme {
     private static final String[] mJavaPattern = new String[12];
     private static final String[] mXmlPattern = new String[4];
 
+    static {
+        initializeJavaPattern();
+        initializeXmlPattern();
+    }
+
     public int color;
     public Pattern pattern;
 
     public SyntaxScheme(Pattern pattern, int color) {
         this.pattern = pattern;
         this.color = color;
-        initializeJavaPattern();
-        initializeXmlPattern();
     }
 
     public static ArrayList<SyntaxScheme> JAVA() {
@@ -121,7 +124,7 @@ public class SyntaxScheme {
         });
     }
 
-    private void initializeJavaPattern() {
+    private static void initializeJavaPattern() {
         mJavaPattern[0] = "\\b(out|print|println|valueOf|toString|concat|equals|for|while|switch|getText\\b";
         mJavaPattern[1] = "|println|printf|print|out|parseInt|round|sqrt|charAt|compareTo|compareToIgnoreCase|concat|contains|contentEquals|equals|length|toLowerCase|trim|toUpperCase|toString|valueOf|substring|startsWith|split|replace|replaceAll|lastIndexOf|size)\\b";
         mJavaPattern[2] = "\\b(public|private|protected|void|switch|case|class|import|package|extends|Activity|TextView|EditText|LinearLayout|CharSequence|String|int|onCreate|ArrayList|float|if|else|for|static|Intent|Button|SharedPreferences\\b";
@@ -136,7 +139,7 @@ public class SyntaxScheme {
         mJavaPattern[11] = "(?!\\s)\\W";
     }
 
-    private void initializeXmlPattern() {
+    private static void initializeXmlPattern() {
         mXmlPattern[0] = "\\w+:\\w+";
         mXmlPattern[1] = "<!--(?:.|[\\n\\r])*?-->|//\\*(?:.|[\\n\\r])*?\\*//|//.*";
         mXmlPattern[2] = "<([A-Za-z][A-Za-z0-9]*)\\b[^>]*>|</([A-Za-z][A-Za-z0-9]*)\\b[^>]*>|(.+?):(.+?);";
