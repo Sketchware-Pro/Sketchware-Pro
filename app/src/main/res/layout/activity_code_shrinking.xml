@@ -283,8 +283,6 @@
                     </com.google.android.material.listitem.ListItemCardView>
                 </com.google.android.material.listitem.ListItemLayout>
 
-                
-
                 <com.google.android.material.listitem.ListItemLayout
                     android:id="@+id/obfuscate_row"
                     android:layout_width="match_parent"
@@ -399,7 +397,7 @@
                     </com.google.android.material.listitem.ListItemCardView>
                 </com.google.android.material.listitem.ListItemLayout>
 
-<com.google.android.material.listitem.ListItemLayout
+                <com.google.android.material.listitem.ListItemLayout
                     android:id="@+id/rules_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
