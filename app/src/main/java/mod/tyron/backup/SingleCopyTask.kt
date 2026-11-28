@@ -34,40 +34,50 @@ class SingleCopyTask(private val context: Context, private val callback: CallBac
     }
 
     @SuppressLint("Range")
-    private fun copyFileInBackground(uri: Uri): Triple<String, Boolean, String> {
+    private suspend fun copyFileInBackground(uri: Uri): Triple<String, Boolean, String> {
         var pathPlusName = ""
         var errorReason = ""
         var success = false
 
         try {
             val folder = context.cacheDir
-            val returnCursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
-            val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
-            val size = returnCursor?.use {
-                if (it.moveToFirst()) {
-                    when (uri.scheme) {
-                        "content" -> it.getLong(it.getColumnIndex(OpenableColumns.SIZE)).toInt()
-                        "file" -> File(uri.path!!).length().toInt()
-                        else -> -1
-                    }
-                } else -1
-            } ?: -1
+            val size: Int = when (uri.scheme) {
+                "content" -> {
+                    val returnCursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
+                    returnCursor?.use {
+                        if (it.moveToFirst()) {
+                            val sizeIndex = it.getColumnIndex(OpenableColumns.SIZE)
+                            if (sizeIndex != -1) it.getLong(sizeIndex).toInt() else -1
+                        } else -1
+                    } ?: -1
+                }
+                "file" -> uri.path?.let { File(it).length().toInt() } ?: -1
+                else -> -1
+            }
 
             if (size == 0) throw IOException("Empty file (size = 0)")
 
-            pathPlusName = "${folder}/${getFileName(uri)}"
-            val file = File(pathPlusName)
+            val file = File(folder, getFileName(uri))
+            pathPlusName = file.absolutePath
 
+            val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
             inputStream?.use { input ->
                 BufferedInputStream(input).use { bis ->
                     FileOutputStream(file).use { fos ->
                         val data = ByteArray(1024)
                         var total: Long = 0
                         var count: Int
+                        var lastProgress = -1
                         while (bis.read(data).also { count = it } != -1) {
                             total += count
                             if (size != -1) {
-                                callback.onCopyProgressUpdate((total * 100 / size).toInt())
+                                val progress = (total * 100 / size).toInt()
+                                if (progress != lastProgress) {
+                                    lastProgress = progress
+                                    withContext(Dispatchers.Main) {
+                                        callback.onCopyProgressUpdate(progress)
+                                    }
+                                }
                             }
                             fos.write(data, 0, count)
                         }
@@ -101,6 +111,7 @@ class SingleCopyTask(private val context: Context, private val callback: CallBac
                 result = result?.substring(cut + 1)
             }
         }
-        return result ?: "unknown"
+        val sanitized = File(result ?: "unknown").name
+        return if (sanitized.isEmpty() || sanitized == "." || sanitized == "..") "unknown" else sanitized
     }
 }
