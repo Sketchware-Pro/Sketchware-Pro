@@ -247,6 +247,11 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
             }
         } else if (categoryAdapter.lastSelectedCategory >= 0 && categoryAdapter.lastSelectedCategory < categories.size()) {
             eventAdapter.setEvents(categories.get(categoryAdapter.lastSelectedCategory));
+            if (categoryAdapter.lastSelectedCategory == 4) {
+                binding.moreblockLayout.setVisibility(View.VISIBLE);
+                binding.emptyMessage.setVisibility(View.GONE);
+                binding.eventList.setVisibility(View.GONE);
+            }
         }
         if (eventAdapter != null) {
             eventAdapter.notifyDataSetChanged();
