@@ -49,7 +49,10 @@ public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewH
         return filteredList.size();
     }
 
+    private String lastQuery;
+
     public void filter(String newText) {
+        lastQuery = newText;
         if (newText == null || newText.isEmpty()) {
             filteredList = originalList;
         } else {
@@ -63,6 +66,10 @@ public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewH
         }
 
         notifyDataSetChanged();
+    }
+
+    public void refreshFilter() {
+        filter(lastQuery);
     }
 
     public class ArrayViewHolder extends RecyclerView.ViewHolder {
@@ -86,14 +93,16 @@ public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewH
             }
 
             binding.backgroundCard.setOnClickListener(view -> {
-                if (fragment instanceof ArraysEditor arraysEditor && originalIndex != -1) {
-                    arraysEditor.showArrayAttributesDialog(originalIndex);
+                int currentOriginalIndex = originalList.indexOf(array);
+                if (fragment instanceof ArraysEditor arraysEditor && currentOriginalIndex != -1) {
+                    arraysEditor.showArrayAttributesDialog(currentOriginalIndex);
                 }
             });
 
             binding.backgroundCard.setOnLongClickListener(view -> {
-                if (fragment instanceof ArraysEditor arraysEditor && originalIndex != -1) {
-                    arraysEditor.showEditArrayDialog(originalIndex);
+                int currentOriginalIndex = originalList.indexOf(array);
+                if (fragment instanceof ArraysEditor arraysEditor && currentOriginalIndex != -1) {
+                    arraysEditor.showEditArrayDialog(currentOriginalIndex);
                 }
                 return true;
             });

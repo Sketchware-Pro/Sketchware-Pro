@@ -215,7 +215,7 @@ public class ArraysEditor extends Fragment {
             } else {
                 notesMap.put(position, header);
             }
-            adapter.notifyItemChanged(position);
+            adapter.refreshFilter();
             hasUnsavedChanges = true;
         });
         dialog.setNeutralButton(R.string.common_word_delete, (d, which) -> new MaterialAlertDialogBuilder(requireContext())
@@ -224,7 +224,7 @@ public class ArraysEditor extends Fragment {
                 .setPositiveButton(R.string.common_word_yes, (d2, w) -> {
                     arraysList.remove(position);
                     notesMap.remove(position);
-                    adapter.notifyItemRemoved(position);
+                    adapter.refreshFilter();
                     d.dismiss();
                     updateNoContentLayout();
                     hasUnsavedChanges = true;
