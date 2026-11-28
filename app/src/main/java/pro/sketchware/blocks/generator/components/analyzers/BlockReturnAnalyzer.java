@@ -56,10 +56,17 @@ public class BlockReturnAnalyzer { // Taken from JavaCode2Blocks PR #1641
 
         if (stmt instanceof SwitchStmt switchStmt) {
             boolean hasDefault = false;
+            List<SwitchEntry> entries = switchStmt.getEntries();
 
-            for (SwitchEntry entry : switchStmt.getEntries()) {
+            for (int i = 0; i < entries.size(); i++) {
+                SwitchEntry entry = entries.get(i);
                 if (entry.getLabels().isEmpty()) {
                     hasDefault = true;
+                }
+
+                // Empty case labels fall through to the next entry unless this is the last entry.
+                if (entry.getStatements().isEmpty() && i < entries.size() - 1) {
+                    continue;
                 }
 
                 boolean foundReturn = false;
