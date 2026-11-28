@@ -629,8 +629,8 @@ ACTION_VIEW
     <string name="code_shrinking_mode_hint_disabled">No shrinking or obfuscation; your code is kept exactly as written.</string>
     <string name="code_shrinking_mode_hint_proguard">Shrinks and obfuscates with ProGuard, the classic and widely compatible tool.</string>
     <string name="code_shrinking_mode_hint_r8">Shrinks, renames and optimizes with R8, faster and smarter than ProGuard.</string>
-    <string name="code_shrinking_rules">Shrink rules</string>
-    <string name="code_shrinking_rules_hint">Edit the rules file. A wrong rule can break your app at runtime.</string>
+    <string name="code_shrinking_rules">Rules</string>
+    <string name="code_shrinking_rules_hint">Edit the rules file. Rules apply to both engines and can override the switches.</string>
     <string name="code_shrinking_rules_conflict">Your rules file contains %1$s. Those rules override the corresponding switches.</string>
     <string name="code_shrinking_shrink">Shrink</string>
     <string name="code_shrinking_shrink_hint">Removes classes, methods and fields your app never uses.</string>
