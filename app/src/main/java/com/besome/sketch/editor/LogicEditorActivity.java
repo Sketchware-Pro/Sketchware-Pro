@@ -256,19 +256,26 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
                         runOnUiThread(() -> block.b(nextBlock));
                     }
                     for (int i = 0; i < next2.parameters.size(); i++) {
+                        if (i >= block.V.size()) break;
                         String parameter = next2.parameters.get(i);
                         if (parameter != null && !parameter.isEmpty()) {
                             if (parameter.charAt(0) == '@') {
                                 Rs parameterBlock = blockIdsAndBlocks.get(Integer.valueOf(parameter.substring(1)));
                                 if (parameterBlock != null) {
                                     int finalI = i;
-                                    runOnUiThread(() -> block.a((Ts) block.V.get(finalI), parameterBlock));
+                                    runOnUiThread(() -> {
+                                        if (block.V.get(finalI) instanceof Ts ts) {
+                                            block.a(ts, parameterBlock);
+                                        }
+                                    });
                                 }
                             } else {
                                 int finalI = i;
                                 runOnUiThread(() -> {
-                                    ((Ss) block.V.get(finalI)).setArgValue(parameter);
-                                    block.m();
+                                    if (block.V.get(finalI) instanceof Ss ss) {
+                                        ss.setArgValue(parameter);
+                                        block.m();
+                                    }
                                 });
                             }
                         }
@@ -859,8 +866,8 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
                         int blockId = Integer.parseInt(parameter.substring(1));
                         if (blockId > 0) {
                             Rs parameterBlock = o.a(blockId);
-                            if (parameterBlock != null) {
-                                block.a((Ts) block.V.get(i), parameterBlock);
+                            if (parameterBlock != null && block.V.get(i) instanceof Ts ts) {
+                                block.a(ts, parameterBlock);
                             }
                         }
                     } else {
@@ -882,9 +889,11 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
                                     // Fall back to the other layout for legacy raw-id drawer events.
                                     view = eC.c(id.startsWith(drawerPrefix) ? xmlName : "_drawer_" + xmlName, lookupId);
                                 }
-                                String customView = view.customView;
-                                if (customView != null) {
-                                    xmlName = ProjectFileBean.getXmlName(customView);
+                                if (view != null) {
+                                    String customView = view.customView;
+                                    if (customView != null) {
+                                        xmlName = ProjectFileBean.getXmlName(customView);
+                                    }
                                 }
                             }
 
