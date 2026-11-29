@@ -70,12 +70,37 @@ public class PermissionManager {
         return !addedPermissions().isEmpty();
     }
 
-    public String writePermission(boolean isAppCompat, int var1) {
+    private boolean computed = false;
+    private String computedCode = null;
+
+    /**
+     * Runs the permission analysis up front. Must be called before generated-code
+     * emission starts: the imports and the {@code _savedInstanceStatePending} field
+     * depend on {@link #hasPermission}, which used to be set only when
+     * {@link #writePermission} ran much later - so the field was silently skipped.
+     */
+    public void computePermissions(boolean isAppCompat, int var1) {
+        if (computed) return;
+        computed = true;
         ArrayList<String> checkPerm = new ArrayList<>();
         ArrayList<String> addPerm = new ArrayList<>();
         StringBuilder permissionCode = new StringBuilder();
 
         addReqPermission(isAppCompat, checkPerm, addPerm);
+
+        // Bluetooth 12+ runtime permissions: only requested on API 31+ devices (the
+        // SDK_INT gate keeps the check false elsewhere); on older devices the legacy
+        // BLUETOOTH permission is already granted at install time. The gate lives in
+        // the check expression, not the request array, so granted/denied logic stays
+        // per-device.
+        if ((var1 & jq.PERMISSION_BLUETOOTH_CONNECT) == jq.PERMISSION_BLUETOOTH_CONNECT) {
+            checkPerm.add("android.os.Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_DENIED");
+            addPerm.add("Manifest.permission.BLUETOOTH_CONNECT");
+        }
+        if ((var1 & jq.PERMISSION_BLUETOOTH_SCAN) == jq.PERMISSION_BLUETOOTH_SCAN) {
+            checkPerm.add("android.os.Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_DENIED");
+            addPerm.add("Manifest.permission.BLUETOOTH_SCAN");
+        }
 
         if (isAppCompat) {
             if ((var1 & jq.PERMISSION_CALL_PHONE) == jq.PERMISSION_CALL_PHONE) {
@@ -180,9 +205,17 @@ public class PermissionManager {
         hasPermission = !checkPerm.isEmpty() || !addPerm.isEmpty();
 
         if (permissionCode.toString().trim().isEmpty()) {
-            return "initializeLogic(_savedInstanceState);" + Jx.EOL;
+            computedCode = "initializeLogic(_savedInstanceState);" + Jx.EOL;
         } else {
-            return Jx.EOL + permissionCode;
+            // Retain the savedInstanceState so onRequestPermissionsResult can re-run
+            // initializeLogic with the original bundle (not null) after the grant.
+            permissionCode.insert(0, "_savedInstanceStatePending = _savedInstanceState;" + Jx.EOL);
+            computedCode = Jx.EOL + permissionCode;
         }
+    }
+
+    public String writePermission(boolean isAppCompat, int var1) {
+        computePermissions(isAppCompat, var1);
+        return computedCode;
     }
 }

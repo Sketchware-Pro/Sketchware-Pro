@@ -7,6 +7,7 @@ import android.util.Pair;
 
 import com.besome.sketch.beans.BlockBean;
 import com.besome.sketch.beans.ComponentBean;
+import com.besome.sketch.beans.EventBean;
 import com.besome.sketch.beans.ProjectFileBean;
 import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.editor.manage.library.material3.Material3LibraryManager;
@@ -94,6 +95,10 @@ public class Jx {
         mll = new ManageLocalLibrary(eCVar.a);
         settings = new ProjectSettings(eCVar.a);
         permissionManager = new PermissionManager(eCVar.a, projectFileBean.getJavaName());
+        // Compute runtime-permission state immediately: imports and the
+        // _savedInstanceStatePending field are emitted before writePermission() runs.
+        permissionManager.computePermissions(buildConfig.g,
+                buildConfig.a(projectFileBean.getActivityName()).c);
         ox = new Ox(buildConfig, projectFileBean);
         extraBlocks = getExtraBlockData();
         isViewBindingEnabled = settings.getValue(ProjectSettings.SETTING_ENABLE_VIEWBINDING, BuildSettings.SETTING_GENERIC_VALUE_FALSE)
@@ -250,7 +255,8 @@ public class Jx {
             addImport("android.app.FragmentManager");
             addImport("android.app.DialogFragment");
         }
-        if (permissionManager.hasNewPermission() || buildConfig.a(projectFileBean.getActivityName()).a()) {
+        if (permissionManager.hasNewPermission() || permissionManager.hasPermission
+                || buildConfig.a(projectFileBean.getActivityName()).a()) {
             if (buildConfig.g) {
                 addImport("androidx.core.content.ContextCompat");
                 addImport("androidx.core.app.ActivityCompat");
@@ -318,6 +324,15 @@ public class Jx {
                     sb.append(componentFieldDeclaration);
                 }
             }
+        }
+
+        if (!isFragment && permissionManager.hasPermission) {
+            // Retains the activity's savedInstanceState across the runtime-permission
+            // request: onRequestPermissionsResult re-runs initializeLogic with it.
+            if (activityHasFields) sb.append(EOL);
+            activityHasFields = true;
+            sb.append(EOL);
+            sb.append("private Bundle _savedInstanceStatePending;");
         }
 
         if (!fields.isEmpty()) {
@@ -467,12 +482,28 @@ public class Jx {
         sb.append("}").append(EOL);
 
         if (permissionManager.hasPermission && !isFragment) {
+            boolean hasPermissionResultEvent = false;
+            ArrayList<EventBean> activityEvents = jC.a(projectDataManager.a).g(projectFileBean.getJavaName());
+            for (EventBean eventBean : activityEvents) {
+                if (eventBean.eventType == EventBean.EVENT_TYPE_ACTIVITY
+                        && "onRequestPermissionsResult".equals(eventBean.eventName)) {
+                    hasPermissionResultEvent = true;
+                    break;
+                }
+            }
             sb.append(EOL);
             sb.append("@Override").append(EOL);
             sb.append("public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {").append(EOL);
             sb.append("super.onRequestPermissionsResult(requestCode, permissions, grantResults);").append(EOL);
+            if (hasPermissionResultEvent) {
+                sb.append("onRequestPermissionsResultEvent(requestCode, permissions, grantResults);").append(EOL);
+            }
             sb.append("if (requestCode == 1000) {").append(EOL);
-            sb.append("initializeLogic(null);").append(EOL);
+            // The original _savedInstanceState is retained by the permission-request
+            // path so legacy bodies guarded by "_savedInstanceState != null" still
+            // restore their state after the grant (passing null here skipped it).
+            sb.append("initializeLogic(_savedInstanceStatePending);").append(EOL);
+            sb.append("_savedInstanceStatePending = null;").append(EOL);
             sb.append("}").append(EOL);
             sb.append("}").append(EOL);
         }
@@ -569,7 +600,10 @@ public class Jx {
             sb.append("}").append(EOL);
         }
 
-        if (projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER) && !isViewBindingEnabled) {
+        if (projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER)) {
+            // Hx.addLifecycleEvent translates the id for view binding, and drawer blocks
+            // (e.g. openDrawer) already work with binding.drawer - so emit onBackPressed
+            // in binding mode too instead of silently dropping back-press-closes-drawer.
             eventManager.addLifecycleEvent("onBackPressed", "DrawerLayout", "_drawer");
         }
 
