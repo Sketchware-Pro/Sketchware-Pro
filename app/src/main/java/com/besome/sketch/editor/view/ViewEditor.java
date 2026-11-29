@@ -380,7 +380,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                         arrayList.add(viewBean.clone());
                         String backgroundResource = viewBean.layout.backgroundResource;
                         String resName = viewBean.image.resName;
-                        if (!jC.d(a).l(backgroundResource) && Op.g().b(backgroundResource)) {
+                        if (backgroundResource != null && !backgroundResource.isEmpty()
+                                && !jC.d(a).l(backgroundResource)
+                                && Op.g().b(backgroundResource)) {
                             ProjectResourceBean a2 = Op.g().a(backgroundResource);
                             try {
                                 oBVar.a(wq.a() + File.separator + "image" + File.separator + "data" + File.separator + a2.resFullName, wq.g() + File.separator + a + File.separator + a2.resFullName);
@@ -390,7 +392,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                             jC.d(a).b.add(a2);
                             areImagesAdded = true;
                         }
-                        if (!jC.d(a).l(resName) && Op.g().b(resName)) {
+                        if (resName != null && !resName.isEmpty()
+                                && !jC.d(a).l(resName)
+                                && Op.g().b(resName)) {
                             ProjectResourceBean a3 = Op.g().a(resName);
                             try {
                                 oBVar.a(wq.a() + File.separator + "image" + File.separator + "data" + File.separator + a3.resFullName, wq.g() + File.separator + a + File.separator + a3.resFullName);
