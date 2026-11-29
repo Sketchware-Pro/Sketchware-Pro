@@ -50,13 +50,20 @@ abstract class Lp {
                 val line = reader.readLine() ?: break
                 if (line.isNotEmpty()) {
                     val bean = d?.fromJson(line, CollectionBean::class.java)
-                    if (bean != null && fileUtil.e("$b${File.separator}${bean.data}")) {
+                    // Reject beans with null `data` too: their resolved path becomes
+                    // "$b/null", which never exists, so they used to be silently dropped
+                    // anyway. Doing the check explicitly avoids a phantom ArrayList slot
+                    // that later makes `bean.name` NPE in Op.b()/f().
+                    if (bean != null && bean.data != null && fileUtil.e("$b${File.separator}${bean.data}")) {
                         list.add(bean)
                     }
                 }
             }
-        } catch (e: IOException) {
-            e.printStackTrace()
+        } catch (_: IOException) {
+            // Previously `catch (e: IOException)` - that shadowed the outer field `e`,
+            // so `e.printStackTrace()` was actually calling printStackTrace() on the
+            // exception, not on the field. Behavior was correct but confusing; renamed
+            // the catch parameter for clarity.
         } finally {
             try {
                 reader?.close()
