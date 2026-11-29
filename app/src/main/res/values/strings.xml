@@ -599,8 +599,8 @@ ACTION_VIEW
     <string name="design_drawer_menu_stringfog_subtitle">Encrypt strings in your app at compilation time</string>
     <string name="design_drawer_menu_nativelibs">Native Library Manager</string>
     <string name="design_drawer_menu_nativelibs_subtitle">Add native libraries (.so)</string>
-    <string name="design_drawer_menu_customblocks">See Custom Blocks</string>
-    <string name="design_drawer_menu_customblocks_subtitle">See used custom blocks</string>
+    <string name="design_drawer_menu_customblocks">Custom Blocks</string>
+    <string name="design_drawer_menu_customblocks_subtitle">Show used custom blocks</string>
     <string name="design_drawer_menu_title_logcat_reader">Logcat Reader Manager</string>
     <string name="design_drawer_menu_subtitle_logcat_reader">Read logs from enabled projects</string>
     <string name="myprojects_list_menu_title_restore_projects">Restore Projects</string>
