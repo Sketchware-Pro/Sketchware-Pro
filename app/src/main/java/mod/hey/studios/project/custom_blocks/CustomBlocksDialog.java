@@ -43,75 +43,96 @@ public class CustomBlocksDialog {
 
     private CustomBlocksManager customBlocksManager;
     private ArrayList<BlockBean> customBlocks;
+    private BlocksAdapter blocksAdapter;
 
     public void show(Activity context, String sc_id) {
         this.sc_id = sc_id;
 
-        dialogBinding = ViewUsedCustomBlocksBinding.inflate(context.getLayoutInflater());
-
-        var dialog = new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.used_custom_blocks)
-                .setPositiveButton(R.string.common_word_import, null)
-                .setNegativeButton(R.string.common_word_dismiss, (dialogInterface, which) -> dialogInterface.dismiss())
-                .setView(dialogBinding.getRoot())
-                .show();
-
         Executors.newSingleThreadExecutor().execute(() -> {
+            if (context.isFinishing() || context.isDestroyed()) return;
             customBlocksManager = new CustomBlocksManager(context, sc_id);
             customBlocks = customBlocksManager.getUsedBlocks();
-
+            if (context.isFinishing() || context.isDestroyed()) return;
             int missingBlocks = (int) customBlocks.stream().filter(this::isMissingBlock).count();
 
+            HashMap<Integer, Rs> preloadedBlocks = new HashMap<>();
             if (!customBlocks.isEmpty()) {
-
-                HashMap<Integer, Rs> preloadedBlocks = new HashMap<>();
                 for (int i = 0; i < customBlocks.size(); i++) {
                     BlockBean block = customBlocks.get(i);
                     preloadedBlocks.put(i, createBlock(context, block));
                 }
+            }
 
-                context.runOnUiThread(() -> {
+            context.runOnUiThread(() -> {
+                if (context.isFinishing() || context.isDestroyed()) return;
 
-                    String subtitle = Helper.getResString(R.string.custom_blocks_used_count, customBlocks.size());
+                dialogBinding = ViewUsedCustomBlocksBinding.inflate(context.getLayoutInflater());
+                var dialog = new MaterialAlertDialogBuilder(context)
+                        .setTitle(R.string.used_custom_blocks)
+                        .setPositiveButton(R.string.common_word_import, null)
+                        .setNegativeButton(R.string.common_word_dismiss, (dialogInterface, which) -> dialogInterface.dismiss())
+                        .setView(dialogBinding.getRoot())
+                        .show();
 
-                    if (missingBlocks > 0) {
-                        String errorMsg = (missingBlocks == 1)
-                                ? Helper.getResString(R.string.custom_blocks_one_missing_block)
-                                : Helper.getResString(R.string.custom_blocks_missing_blocks_count, missingBlocks);
-                        SketchwareUtil.toastError(errorMsg);
-                    }
+                if (missingBlocks > 0) {
+                    String errorMsg = (missingBlocks == 1)
+                            ? Helper.getResString(R.string.custom_blocks_one_missing_block)
+                            : Helper.getResString(R.string.custom_blocks_missing_blocks_count, missingBlocks);
+                    SketchwareUtil.toastError(errorMsg);
+                }
 
-                    dialogBinding.subtitle.setText(subtitle);
-                    BlocksAdapter adapter = new BlocksAdapter(customBlocks, preloadedBlocks);
-                    dialogBinding.recyclerView.setAdapter(adapter);
-                    dialogBinding.progressIndicator.setVisibility(View.GONE);
+                if (!customBlocks.isEmpty()) {
+                    dialogBinding.selectionRow.setVisibility(View.VISIBLE);
+                    blocksAdapter = new BlocksAdapter(customBlocks, preloadedBlocks, this::updateSelectionButtons);
+                    dialogBinding.recyclerView.setAdapter(blocksAdapter);
+                    updateSelectionButtons();
+                    dialogBinding.selectAll.setOnClickListener(v -> {
+                        blocksAdapter.selectAll();
+                        updateSelectionButtons();
+                    });
+                    dialogBinding.clearSelection.setOnClickListener(v -> {
+                        blocksAdapter.clear();
+                        updateSelectionButtons();
+                    });
 
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                         ArrayList<BlockBean> selectedBeans = new ArrayList<>();
                         for (BlockBean bean : customBlocks) {
-                            if (bean.isSelected) {
-                                selectedBeans.add(bean);
-                            }
+                            if (bean.isSelected) selectedBeans.add(bean);
                         }
-
                         if (selectedBeans.isEmpty()) {
                             SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_select_at_least_one_block));
                             return;
                         }
-
                         importAll(context, customBlocksManager, selectedBeans);
                         dialog.dismiss();
                     });
-                });
-
-            } else {
-                context.runOnUiThread(() -> {
+                } else {
+                    /* Keep the title panel's height but show no title text. */
+                    View titleView = dialog.findViewById(com.google.android.material.R.id.alertTitle);
+                    if (titleView != null) titleView.setVisibility(View.INVISIBLE);
+                    dialogBinding.emptyState.setVisibility(View.VISIBLE);
                     dialogBinding.subtitle.setText(R.string.custom_blocks_no_custom_blocks_used);
-                    dialogBinding.progressIndicator.setVisibility(View.GONE);
-                });
-            }
-
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
+                }
+            });
         });
+    }
+
+    private void updateSelectionButtons() {
+        if (dialogBinding == null) return;
+        int selectedCount = 0;
+        for (BlockBean bean : customBlocks) {
+            if (bean.isSelected && canImport(bean)) selectedCount++;
+        }
+        dialogBinding.selectionCount.setText(
+                Helper.getResString(R.string.code_shrinking_full_mode_selected_count, selectedCount));
+        dialogBinding.clearSelection.setEnabled(selectedCount > 0);
+    }
+
+    private boolean canImport(BlockBean block) {
+        return BlockLoader.getBlockInfo(block.opCode).isMissing
+                && !BlockLoader.getBlockFromProject(sc_id, block.opCode).isMissing;
     }
 
     private void importAll(Context context, CustomBlocksManager customBlocksManager, ArrayList<BlockBean> list) {
@@ -294,11 +315,28 @@ public class CustomBlocksDialog {
 
         private final ArrayList<BlockBean> blockBeans;
         private final HashMap<Integer, Rs> preloadedBlocks;
+        private final Runnable onSelectionChanged;
 
         public BlocksAdapter(ArrayList<BlockBean> blockBeans,
-                             HashMap<Integer, Rs> preloadedBlocks) {
+                             HashMap<Integer, Rs> preloadedBlocks,
+                             Runnable onSelectionChanged) {
             this.blockBeans = blockBeans;
             this.preloadedBlocks = preloadedBlocks;
+            this.onSelectionChanged = onSelectionChanged;
+        }
+
+        public void selectAll() {
+            for (BlockBean block : blockBeans) {
+                if (canImport(block)) block.isSelected = true;
+            }
+            notifyDataSetChanged();
+        }
+
+        public void clear() {
+            for (BlockBean block : blockBeans) {
+                block.isSelected = false;
+            }
+            notifyDataSetChanged();
         }
 
         @NonNull
@@ -371,6 +409,7 @@ public class CustomBlocksDialog {
                         boolean reversedState = !binding.checkBox.isChecked();
                         binding.checkBox.setChecked(reversedState);
                         block.isSelected = reversedState;
+                        onSelectionChanged.run();
                     } else if (blockInfo.equals("Missing")) {
                         SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_is_missing));
                     } else {

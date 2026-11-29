@@ -220,10 +220,9 @@
     <string name="custom_blocks_invalid_hex_color">Invalid hexadecimal color</string>
     <string name="custom_blocks_missing_blocks_count">There are %1$d missing blocks</string>
     <string name="custom_blocks_name_cannot_be_empty">Name cannot be empty</string>
-    <string name="custom_blocks_no_custom_blocks_used">You haven\'t used any custom blocks in this project</string>
+    <string name="custom_blocks_no_custom_blocks_used">There are no custom blocks available in this project</string>
     <string name="custom_blocks_one_missing_block">There is one missing block</string>
     <string name="custom_blocks_select_at_least_one_block">Please select at least one block to import.</string>
-    <string name="custom_blocks_used_count">You have used %1$d custom block(s) in this project.</string>
     <string name="design_apk_doesnt_exist">APK doesn\'t exist anymore</string>
     <string name="design_app_not_installed_or_no_launcher">App not installed yet or launch activity not found.</string>
     <string name="design_build_notifications">Build Notifications</string>
