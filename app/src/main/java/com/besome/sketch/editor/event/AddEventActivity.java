@@ -121,6 +121,24 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
                 continue;
             }
 
+            // TabLayout's tab-added event only makes sense when the activity's layout
+            // actually contains a TabLayout; hide it otherwise.
+            if (activityEvent.equals("onTabLayoutNewTabAdded")) {
+                boolean hasTabLayout = false;
+                ArrayList<ViewBean> allViews = jC.a(sc_id).d(projectFile.getXmlName());
+                if (allViews != null) {
+                    for (ViewBean candidate : allViews) {
+                        if (candidate.convert != null && candidate.convert.contains("TabLayout")) {
+                            hasTabLayout = true;
+                            break;
+                        }
+                    }
+                }
+                if (!hasTabLayout) {
+                    continue;
+                }
+            }
+
             boolean exists = false;
             for (var existingEvent : jC.a(sc_id).g(projectFile.getJavaName())) {
                 if (existingEvent.eventType == EventBean.EVENT_TYPE_ACTIVITY
@@ -421,7 +439,15 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
             } else {
                 holder.binding.tvTargetId.setText(event.targetId);
             }
-            holder.binding.tvEventName.setText(oq.getEventName(event.eventName));
+            // Activity events have no distinct target: their targetId holds the raw
+            // method name. Show the human-readable name as the title and the raw
+            // method name as the technical subtitle instead.
+            if (eventType == EventBean.EVENT_TYPE_ACTIVITY && event.targetId.equals(event.eventName)) {
+                holder.binding.tvTargetId.setText(oq.getEventName(event.eventName));
+                holder.binding.tvEventName.setText(event.eventName);
+            } else {
+                holder.binding.tvEventName.setText(oq.getEventName(event.eventName));
+            }
             holder.binding.checkbox.setChecked(event.isSelected);
             e = false;
         }

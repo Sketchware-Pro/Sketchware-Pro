@@ -311,6 +311,15 @@ public class ManageEvent {
             case "onQueryTextChanged", "onQueryTextSubmit" -> R.drawable.ic_mtrl_search;
             case "onUpdateEmailComplete" -> R.drawable.ic_mtrl_email_sent;
             case "onRestoreInstanceState" -> R.drawable.ic_mtrl_warning;
+            case "onNewIntent", "onUserLeaveHint", "onKeyDown", "onKeyUp", "onTouchEvent",
+                 "onRequestPermissionsResult",
+                 "onKeyLongPress" ->
+                    R.drawable.ic_mtrl_touch;
+            case "onRestart", "onPostResume", "onAttachedToWindow", "onDetachedFromWindow" ->
+                    R.drawable.bg_event_type_activity;
+            case "onConfigurationChanged" -> R.drawable.ic_mtrl_refresh;
+            case "onWindowFocusChanged" -> R.drawable.ic_mtrl_center;
+            case "onTrimMemory" -> R.drawable.ic_mtrl_loaded;
             case "onError" -> R.drawable.ic_mtrl_vid_error;
             case "onVerificationCompleted" -> R.drawable.ic_mtrl_verified_user;
             case "onSaveInstanceState", "onCreateOptionsMenu", "onCreateContextMenu",
@@ -353,6 +362,20 @@ public class ManageEvent {
             case "onRecyclerScrollChanged", "onScrollChanged" -> "onScrollStateChanged";
             case "onCreateContextMenu" -> "On create context menu";
             case "onRestoreInstanceState" -> "On activity restore instance state";
+            case "onNewIntent" -> "Activity receives a new Intent while already running";
+            case "onRestart" -> "Activity is coming back after being stopped";
+            case "onKeyDown" -> "Hardware or volume key pressed";
+            case "onKeyUp" -> "Hardware or volume key released";
+            case "onTouchEvent" -> "Screen touched by the user";
+            case "onKeyLongPress" -> "Key held down longer than a normal press";
+            case "onPostResume" -> "Runs after resume, when the activity is fully interactive";
+            case "onAttachedToWindow" -> "View is attached to its window";
+            case "onDetachedFromWindow" -> "View is removed from its window";
+            case "onConfigurationChanged" -> "Device configuration changes (rotation, dark mode, keyboard)";
+            case "onWindowFocusChanged" -> "Activity window gains or loses input focus";
+            case "onUserLeaveHint" -> "User is about to leave the app (home button, incoming call)";
+            case "onRequestPermissionsResult" -> "Called after the runtime permission dialog closes";
+            case "onTrimMemory" -> "System asks the app to release memory";
             case "onContextItemSelected" -> "On context menu selected";
             case "onSuccessLink" -> "onSuccess";
             case "onAccountPickerCancelled" -> "onAccountCancelled";
@@ -460,10 +483,82 @@ public class ManageEvent {
                     eventLogic + "\r\n" +
                     "super.onRestoreInstanceState(savedInstanceState);\r\n" +
                     "}";
+            case "onNewIntent" -> "@Override\r\n" +
+                    "protected void onNewIntent(android.content.Intent intent) {\r\n" +
+                    "super.onNewIntent(intent);\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onConfigurationChanged" -> "@Override\r\n" +
+                    "public void onConfigurationChanged(android.content.res.Configuration newConfig) {\r\n" +
+                    "super.onConfigurationChanged(newConfig);\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onWindowFocusChanged" -> "@Override\r\n" +
+                    "public void onWindowFocusChanged(boolean hasFocus) {\r\n" +
+                    "super.onWindowFocusChanged(hasFocus);\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onUserLeaveHint" -> "@Override\r\n" +
+                    "protected void onUserLeaveHint() {\r\n" +
+                    "super.onUserLeaveHint();\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onTrimMemory" -> "@Override\r\n" +
+                    "public void onTrimMemory(int level) {\r\n" +
+                    "super.onTrimMemory(level);\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onRestart" -> "@Override\r\n" +
+                    "protected void onRestart() {\r\n" +
+                    "super.onRestart();\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onKeyDown" -> "@Override\r\n" +
+                    "public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {\r\n" +
+                    eventLogic + "\r\n" +
+                    "return super.onKeyDown(keyCode, event);\r\n" +
+                    "}";
+            case "onKeyUp" -> "@Override\r\n" +
+                    "public boolean onKeyUp(int keyCode, android.view.KeyEvent event) {\r\n" +
+                    eventLogic + "\r\n" +
+                    "return super.onKeyUp(keyCode, event);\r\n" +
+                    "}";
+            case "onTouchEvent" -> "@Override\r\n" +
+                    "public boolean onTouchEvent(android.view.MotionEvent event) {\r\n" +
+                    eventLogic + "\r\n" +
+                    "return super.onTouchEvent(event);\r\n" +
+                    "}";
+            case "onKeyLongPress" -> "@Override\r\n" +
+                    "public boolean onKeyLongPress(int keyCode, android.view.KeyEvent event) {\r\n" +
+                    eventLogic + "\r\n" +
+                    "return super.onKeyLongPress(keyCode, event);\r\n" +
+                    "}";
+            case "onPostResume" -> "@Override\r\n" +
+                    "protected void onPostResume() {\r\n" +
+                    "super.onPostResume();\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onAttachedToWindow" -> "@Override\r\n" +
+                    "public void onAttachedToWindow() {\r\n" +
+                    "super.onAttachedToWindow();\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onDetachedFromWindow" -> "@Override\r\n" +
+                    "public void onDetachedFromWindow() {\r\n" +
+                    eventLogic + "\r\n" +
+                    "super.onDetachedFromWindow();\r\n" +
+                    "}";
             case "onContextItemSelected" -> "@Override\r\n" +
                     "public boolean onContextItemSelected(MenuItem item) {\r\n" +
                     eventLogic + "\r\n" +
                     "return super.onContextItemSelected(item);\r\n" +
+                    "}";
+            case "onRequestPermissionsResult" -> "@Override\r\n" +
+                    "public void onRequestPermissionsResultEvent(int requestCode, String[] permissions, int[] grantResults) {\r\n" +
+                    "int _requestCode = requestCode;\r\n" +
+                    "String _permissions = java.util.Arrays.toString(permissions);\r\n" +
+                    "String _grantResults = java.util.Arrays.toString(grantResults);\r\n" +
+                    eventLogic + "\r\n" +
                     "}";
             case "onRecyclerScrolled" -> "@Override\r\n" +
                     "public void onScrolled(RecyclerView recyclerView, int _offsetX, int _offsetY) {\r\n" +
@@ -853,6 +948,7 @@ public class ManageEvent {
             case "onScrollChanged" -> "%d.scrollState";
             case "onBannerAdFailedToLoad", "onRewardAdFailedToLoad", "onInterstitialAdFailedToLoad",
                  "onAdFailedToShowFullScreenContent" -> "%d.errorCode %d.errorMessage";
+            case "onRequestPermissionsResult" -> "%d.requestCode %s.permissions %s.grantResults";
             default -> EventsHandler.getBlocks(eventName);
         };
     }
@@ -913,6 +1009,12 @@ public class ManageEvent {
                  "onPatternLockStarted" -> "When " + targetId + " " + eventName;
             case "onSaveInstanceState", "onCreateOptionsMenu", "onCreateContextMenu",
                  "onRestoreInstanceState", "onContextItemSelected" -> "When " + eventName;
+            case "onRestart", "onPostResume", "onNewIntent", "onConfigurationChanged",
+                 "onWindowFocusChanged", "onUserLeaveHint", "onTrimMemory",
+                 "onAttachedToWindow", "onDetachedFromWindow", "onKeyDown", "onKeyUp",
+                 "onKeyLongPress", "onTouchEvent" -> "When " + eventName;
+            case "onRequestPermissionsResult" ->
+                    "When request permission result %d.requestCode %s.permissions %s.grantResults";
             case "onQueryTextChanged", "onQueryTextSubmit" ->
                     "When " + targetId + " " + eventName + " %s.charSeq";
             case "onError" -> "When " + targetId + " " + eventName + " %d.what %d.extra";
