@@ -610,6 +610,8 @@ public class yq {
                     case "PatternLockView" -> N.x.isPatternLockViewUsed = true;
                     case "WaveSideBar" -> N.x.isWaveSideBarUsed = true;
                     case "YouTubePlayerView" -> N.x.isYoutubePlayerUsed = true;
+                    case "WebView" -> N.x.isWebViewUsed = true;
+                    case "MapView" -> N.x.isMapViewUsed = true;
                     case "SwipeRefreshLayout" -> N.x.isSwipeRefreshLayoutUsed = true;
                 }
             }
@@ -687,6 +689,8 @@ public class yq {
                     case "PatternLockView" -> N.x.isPatternLockViewUsed = true;
                     case "WaveSideBar" -> N.x.isWaveSideBarUsed = true;
                     case "YouTubePlayerView" -> N.x.isYoutubePlayerUsed = true;
+                    case "WebView" -> N.x.isWebViewUsed = true;
+                    case "MapView" -> N.x.isMapViewUsed = true;
                     case "SwipeRefreshLayout" -> N.x.isSwipeRefreshLayoutUsed = true;
                 }
             }
@@ -749,6 +753,14 @@ public class yq {
                         case "setImageUrl":
                             N.isGlideUsed = true;
                             N.addPermission(jq.PERMISSION_INTERNET);
+                            break;
+
+                        case "YTPVSetListener":
+                        case "YTPVSetListenerAutoplay":
+                            // The YouTube player renders through a WebView that talks to
+                            // youtube.com — without INTERNET it just shows a black page.
+                            N.addPermission(jq.PERMISSION_INTERNET);
+                            N.addPermission(jq.PERMISSION_ACCESS_NETWORK_STATE);
                             break;
 
                         case "webViewLoadUrl":

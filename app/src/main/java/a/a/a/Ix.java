@@ -408,7 +408,13 @@ public class Ix {
             if (c.hasPermission(jq.PERMISSION_CALL_PHONE)) {
                 writePermission(a, Manifest.permission.CALL_PHONE);
             }
-            if (c.hasPermission(jq.PERMISSION_INTERNET)) {
+            // INTERNET is not opt-in: any networked view (WebView, MapView, YouTubePlayerView)
+            // silently fails without it, and users have no reason to know a permission is
+            // required for a view they dragged into the layout.
+            if (c.hasPermission(jq.PERMISSION_INTERNET)
+                    || c.x.isYoutubePlayerUsed
+                    || c.x.isWebViewUsed
+                    || c.x.isMapViewUsed) {
                 writePermission(a, Manifest.permission.INTERNET);
             }
             if (c.hasPermission(jq.PERMISSION_VIBRATE)) {
