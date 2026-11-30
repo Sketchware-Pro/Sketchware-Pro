@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.transition.AutoTransition;
@@ -94,9 +95,14 @@ public class UI {
 
     /** Keeps the keyboard out of the bottom inset when the IME was not requested. */
     private static int nonImeBottomInset(View view, int reportedBottom) {
-        int resourceId = view.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-        int navBarHeight = resourceId > 0
-                ? view.getResources().getDimensionPixelSize(resourceId) : 0;
+        int navBarHeight = 0;
+        try {
+            int resourceId = view.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+            if (resourceId > 0) {
+                navBarHeight = view.getResources().getDimensionPixelSize(resourceId);
+            }
+        } catch (Resources.NotFoundException ignored) {
+        }
         if (navBarHeight > 0 && reportedBottom > navBarHeight * 2) return navBarHeight;
         return reportedBottom;
     }
