@@ -124,7 +124,8 @@ public class Lx {
                 {BuiltInLibraries.ANDROIDX_CUSTOMVIEW, "androidx.customview", "customview"},
                 {BuiltInLibraries.ANDROIDX_CUSTOMVIEW_POOLINGCONTAINER,
                         "androidx.customview", "customview-poolingcontainer"},
-                {BuiltInLibraries.MATERIAL, "com.google.android.material", "material"}
+                {BuiltInLibraries.MATERIAL, "com.google.android.material", "material"},
+                {BuiltInLibraries.ANDROIDX_CORE, "androidx.core", "core"}
         };
         boolean wroteExcludes = false;
         if (localLibraryProvidesListenableFuture(metadata.sc_id)) {
