@@ -185,9 +185,10 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
     }
 
     /**
-     * SK's in-app build links resources with --auto-add-overlay, so a user-defined style can
-     * replace a generated one. Gradle merges every values/*.xml into one table and rejects a style
-     * declared in more than one file, so keep the most complete declaration of each duplicated name.
+     * SK's in-app build links resources with --auto-add-overlay, so style declarations from
+     * imported resources override generated ones item by item. Gradle merges every values/*.xml
+     * into one table and rejects a style declared in more than one file, so declarations of the same
+     * name are merged into one style while keeping the higher-precedence item values.
      */
     private static void deduplicateValuesStyles(File resDirectory) {
         File[] entries = resDirectory.listFiles();
@@ -222,21 +223,23 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
 
                 for (List<StyleDeclaration> declarations : byName.values()) {
                     if (declarations.size() < 2) continue;
+                    /* Merge in descending precedence so imported items always replace generated
+                     * ones, regardless of the order the files were read from disk. */
+                    declarations.sort((a, b) -> {
+                        int priority = Integer.compare(stylePriority(b.file), stylePriority(a.file));
+                        if (priority != 0) return priority;
+                        int items = Integer.compare(b.itemCount(), a.itemCount());
+                        if (items != 0) return items;
+                        return b.file.getName().compareTo(a.file.getName());
+                    });
                     StyleDeclaration winner = declarations.get(0);
-                    for (StyleDeclaration declaration : declarations) {
-                        int items = declaration.itemCount();
-                        int winnerItems = winner.itemCount();
-                        if (items > winnerItems || (items == winnerItems
-                                && declaration.file.getName().compareTo(winner.file.getName()) > 0)) {
-                            winner = declaration;
-                        }
+                    for (int i = 1; i < declarations.size(); i++) {
+                        StyleDeclaration declaration = declarations.get(i);
+                        mergeStyleItems(winner.element, declaration.element);
+                        declaration.element.getParentNode().removeChild(declaration.element);
+                        changed.add(declaration.file);
                     }
-                    for (StyleDeclaration declaration : declarations) {
-                        if (declaration != winner) {
-                            declaration.element.getParentNode().removeChild(declaration.element);
-                            changed.add(declaration.file);
-                        }
-                    }
+                    changed.add(winner.file);
                 }
             }
 
@@ -250,6 +253,38 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         } catch (Exception e) {
             Log.e("ProjectExporter", "Could not deduplicate values styles", e);
         }
+    }
+
+    /** Generated styles live in styles.xml; imported styles in other value files override them. */
+    private static int stylePriority(File file) {
+        return file.getName().equals("styles.xml") ? 0 : 1;
+    }
+
+    private static void mergeStyleItems(Element winner, Element other) {
+        /* An imported partial style may omit parent; keep the inherited parent from the
+         * generated declaration. An explicit parent, including parent="", stays untouched. */
+        if (!winner.hasAttribute("parent") && other.hasAttribute("parent")) {
+            winner.setAttribute("parent", other.getAttribute("parent"));
+        }
+        NodeList items = other.getElementsByTagName("item");
+        for (int i = 0; i < items.getLength(); i++) {
+            Element item = (Element) items.item(i);
+            String name = item.getAttribute("name");
+            if (name.isEmpty() || hasItem(winner, name)) continue;
+            winner.appendChild(winner.getOwnerDocument().importNode(item, true));
+        }
+    }
+
+    private static boolean hasItem(Element style, String name) {
+        NodeList children = style.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child
+                    && child.getTagName().equals("item")
+                    && name.equals(child.getAttribute("name"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static class StyleDeclaration {
