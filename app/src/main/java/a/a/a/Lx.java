@@ -47,6 +47,17 @@ public class Lx {
         return false;
     }
 
+    /** True when a local library already supplies a Maven replacement for a built-in module. */
+    private static boolean localLibraryProvidesMavenDependency(String scId, String coordinatePrefix) {
+        for (HashMap<String, Object> library : new ManageLocalLibrary(scId).list) {
+            Object dependency = library.get("dependency");
+            if (dependency instanceof String coordinate && coordinate.startsWith(coordinatePrefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * @return Content of a <code>settings.gradle</code> file, with indentation
      */
@@ -135,6 +146,10 @@ public class Lx {
         }
         for (String[] module : replacedModules) {
             if (isLibraryNotExcluded(module[0], excludedLibraries)) continue;
+            /* A Maven replacement resolves the coordinate itself; a configuration-wide
+             * exclusion would remove that direct dependency too. */
+            if (localLibraryProvidesMavenDependency(metadata.sc_id,
+                    module[1] + ":" + module[2] + ":")) continue;
             if (!wroteExcludes) {
                 content.append("configurations.all {\r\n");
                 wroteExcludes = true;
