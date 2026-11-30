@@ -317,6 +317,8 @@ public class yq {
         File libsDir = new File(projectMyscPath + File.separator + "app" + File.separator + "libs");
         if (!libsDir.exists() && !libsDir.mkdirs()) return;
         for (HashMap<String, Object> library : new ManageLocalLibrary(sc_id).list) {
+            Object dependency = library.get("dependency");
+            if (dependency instanceof String coordinate && !coordinate.isEmpty()) continue;
             Object name = library.get("name");
             Object jarPath = library.get("jarPath");
             if (!(name instanceof String libraryName) || !(jarPath instanceof String path)) continue;
@@ -327,13 +329,21 @@ public class yq {
                     addToZip(extracted, extracted, out);
                 } else {
                     addFileToZip(new File(path), "classes.jar", out);
+                    /* Use the saved namespace when available; plain Java libraries only provide
+                     * a name, so derive a stable package for their synthetic manifest. */
+                    Object savedPackage = library.get("packageName");
+                    String packageName = savedPackage instanceof String value && !value.isEmpty()
+                            ? value : getLocalLibraryPackageName(libraryName);
                     /* AGP requires a manifest in every AAR, even when the library is plain Java. */
                     addBytesToZip("AndroidManifest.xml",
                             ("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\""
-                                    + getLocalLibraryPackageName(libraryName) + "\"/>")
+                                    + packageName + "\"/>")
                                     .getBytes(StandardCharsets.UTF_8), out);
                 }
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                FileUtil.deleteFile(aar.getAbsolutePath());
+                throw new IllegalStateException(
+                        "Could not package local library " + libraryName + " as an AAR", e);
             }
         }
     }
