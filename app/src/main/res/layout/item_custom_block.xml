@@ -8,6 +8,7 @@
     app:cardBackgroundColor="?colorSurfaceContainerHigh"
     app:cardCornerRadius="8dp"
     app:cardElevation="0dp"
+    app:strokeColor="?attr/colorOutlineVariant"
     app:strokeWidth="0.5dp">
 
     <RelativeLayout
@@ -18,7 +19,9 @@
             android:id="@+id/checkBox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true" />
+            android:layout_centerVertical="true"
+            android:layout_marginStart="12dp"
+            android:layout_marginLeft="12dp" />
 
         <TextView
             android:id="@+id/tv_block_id"

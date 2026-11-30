@@ -1,7 +1,7 @@
 package mod.hey.studios.project.custom_blocks;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.view.Gravity;
@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.beans.BlockBean;
 import com.besome.sketch.lib.ui.ColorPickerDialog;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
@@ -42,6 +43,7 @@ import pro.sketchware.utility.SketchwareUtil;
 public class CustomBlocksDialog {
 
     private ViewUsedCustomBlocksBinding dialogBinding;
+    private AlertDialog dialog;
     private String sc_id;
 
     private CustomBlocksManager customBlocksManager;
@@ -89,7 +91,7 @@ public class CustomBlocksDialog {
                 if (context.isFinishing() || context.isDestroyed()) return;
 
                 dialogBinding = ViewUsedCustomBlocksBinding.inflate(context.getLayoutInflater());
-                var dialog = new MaterialAlertDialogBuilder(context)
+                dialog = new MaterialAlertDialogBuilder(context)
                         .setTitle(R.string.used_custom_blocks)
                         .setPositiveButton(R.string.common_word_import, null)
                         .setNegativeButton(R.string.common_word_dismiss, (dialogInterface, which) -> dialogInterface.dismiss())
@@ -130,9 +132,8 @@ public class CustomBlocksDialog {
                         dialog.dismiss();
                     });
                 } else {
-                    /* Keep the title panel's height but show no title text. */
                     View titleView = dialog.findViewById(R.id.alertTitle);
-                    if (titleView != null) titleView.setVisibility(View.INVISIBLE);
+                    if (titleView != null) titleView.setVisibility(View.GONE);
                     dialogBinding.emptyState.setVisibility(View.VISIBLE);
                     dialogBinding.subtitle.setText(R.string.custom_blocks_no_custom_blocks_used);
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
@@ -151,6 +152,12 @@ public class CustomBlocksDialog {
         dialogBinding.selectionCount.setText(
                 Helper.getResString(R.string.code_shrinking_full_mode_selected_count, selectedCount));
         dialogBinding.clearSelection.setEnabled(selectedCount > 0);
+        if (dialog != null) {
+            var positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (positiveButton != null) {
+                positiveButton.setEnabled(selectedCount > 0);
+            }
+        }
     }
 
     private boolean canImport(BlockBean block) {
@@ -394,6 +401,14 @@ public class CustomBlocksDialog {
                 addCustomBlockView(binding.customBlocksContainer, itemView.getContext(), block, position);
                 setupCheckBox(block);
                 setupClickListener(block);
+
+                boolean isImportable = canImport(block);
+                itemView.setAlpha(isImportable ? 1.0f : 0.6f);
+                if (isMissingBlock(block)) {
+                    binding.tvBlockId.setTextColor(MaterialColors.getColor(binding.tvBlockId, R.attr.colorError));
+                } else {
+                    binding.tvBlockId.setTextColor(MaterialColors.getColor(binding.tvBlockId, R.attr.colorOnSurface));
+                }
             }
 
             private void addCustomBlockView(ViewGroup container, Context context, BlockBean block, int position) {
