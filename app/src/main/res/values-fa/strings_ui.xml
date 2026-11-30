@@ -223,7 +223,6 @@
     <string name="custom_blocks_no_custom_blocks_used">در این پروژه هیچ بلوک سفارشی استفاده نکرده‌اید</string>
     <string name="custom_blocks_one_missing_block">یک بلوک گم‌شده وجود دارد</string>
     <string name="custom_blocks_select_at_least_one_block">لطفاً حداقل یک بلوک برای وارد کردن انتخاب کنید.</string>
-    <string name="custom_blocks_used_count">شما %1$d بلوک سفارشی در این پروژه استفاده کرده‌اید.</string>
     <string name="design_apk_doesnt_exist">APK دیگر وجود ندارد</string>
     <string name="design_app_not_installed_or_no_launcher">اپلیکیشن هنوز نصب نشده یا Activity لانچر یافت نشد.</string>
     <string name="design_build_notifications">اعلان‌های ساخت</string>

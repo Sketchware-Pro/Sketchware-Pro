@@ -60,7 +60,7 @@
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/code_shrinking_full_mode_select_all"
+            android:contentDescription="@string/common_word_select_all"
             app:icon="@drawable/ic_double_check_24" />
 
         <com.google.android.material.button.MaterialButton
@@ -68,7 +68,7 @@
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/code_shrinking_full_mode_clear"
+            android:contentDescription="@string/common_word_clear"
             android:enabled="false"
             app:icon="@drawable/ic_mtrl_close" />
     </LinearLayout>
