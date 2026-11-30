@@ -418,25 +418,42 @@ public class CustomBlocksDialog {
                 if (isImportable) {
                     binding.checkBox.setChecked(block.isSelected);
                 } else {
-                    binding.checkBox.setOnCheckedChangeListener(null);
                     binding.checkBox.setChecked(false);
                 }
+
+                binding.checkBox.setOnClickListener(v -> {
+                    if (isImportable) {
+                        block.isSelected = binding.checkBox.isChecked();
+                        onSelectionChanged.run();
+                    } else {
+                        binding.checkBox.setChecked(false);
+                        handleNonImportableClick(block);
+                    }
+                });
             }
 
             private void setupClickListener(@NonNull BlockBean block) {
                 boolean isImportable = canImport(block);
-                binding.transparentOverlay.setOnClickListener(view -> {
+                View.OnClickListener toggleListener = view -> {
                     if (isImportable) {
                         boolean reversedState = !binding.checkBox.isChecked();
                         binding.checkBox.setChecked(reversedState);
                         block.isSelected = reversedState;
                         onSelectionChanged.run();
-                    } else if (isMissingBlock(block)) {
-                        SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_is_missing));
                     } else {
-                        SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_already_in_collection));
+                        handleNonImportableClick(block);
                     }
-                });
+                };
+                binding.transparentOverlay.setOnClickListener(toggleListener);
+                itemView.setOnClickListener(toggleListener);
+            }
+
+            private void handleNonImportableClick(@NonNull BlockBean block) {
+                if (isMissingBlock(block)) {
+                    SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_is_missing));
+                } else {
+                    SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_already_in_collection));
+                }
             }
 
             private String getBlockInfo(@NonNull BlockBean block) {
