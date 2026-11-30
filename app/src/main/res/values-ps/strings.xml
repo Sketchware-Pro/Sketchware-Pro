@@ -598,8 +598,8 @@ ACTION_VIEW
     <string name="design_drawer_menu_stringfog_subtitle">د کمپایل پر مهال په خپل اپلیکیشن کې متنونه کوډ کړئ</string>
     <string name="design_drawer_menu_nativelibs">د اصلي کتابتون مدیر</string>
     <string name="design_drawer_menu_nativelibs_subtitle">اصلي کتابتونونه (.so) اضافه کړئ</string>
-    <string name="design_drawer_menu_customblocks">دودیز بلاکونه وګورئ</string>
-    <string name="design_drawer_menu_customblocks_subtitle">کارول شوي دودیز بلاکونه وګورئ</string>
+    <string name="design_drawer_menu_customblocks">دودیز بلاکونه</string>
+    <string name="design_drawer_menu_customblocks_subtitle">کارول شوي دودیز بلاکونه وښایاست</string>
     <string name="design_drawer_menu_title_logcat_reader">د لوګکت لوستونکي مدیر</string>
     <string name="design_drawer_menu_subtitle_logcat_reader">له فعالو پروژو څخه لاګونه ولولئ</string>
     <string name="myprojects_list_menu_title_restore_projects">پروژې بېرته راګرځول</string>
