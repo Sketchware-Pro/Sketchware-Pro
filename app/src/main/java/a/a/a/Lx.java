@@ -7,6 +7,7 @@ import com.besome.sketch.beans.ViewBean;
 import com.google.gson.Gson;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -58,7 +59,9 @@ public class Lx {
      */
     public static String getBuildGradleString(int compileSdkVersion, int minSdkVersion, String targetSdkVersion, jq metadata, boolean isViewBindingEnabled) {
         List<BuiltInLibraries.BuiltInLibrary> excludedLibraries =
-                ExcludeBuiltInLibrariesActivity.getExcludedLibraries(metadata.sc_id);
+                ExcludeBuiltInLibrariesActivity.isExcludingEnabled(metadata.sc_id)
+                        ? ExcludeBuiltInLibrariesActivity.getExcludedLibraries(metadata.sc_id)
+                        : Collections.emptyList();
         StringBuilder content = new StringBuilder("plugins {\r\n" +
                 "id 'com.android.application'\r\n" +
                 "}\r\n" +
