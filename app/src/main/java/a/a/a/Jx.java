@@ -137,13 +137,11 @@ public class Jx {
                 }
             }
             if (!legacyReturns) {
-                // Block scope: keeps variable declarations (e.g. _intent) from the legacy body
-                // from clashing with declarations emitted from the canonical event below.
-                sb.append("{").append(EOL).append(legacyDuplicate).append(EOL).append("}").append(EOL);
+                sb.append(legacyDuplicate).append(EOL);
             }
         }
         if (!onCreateEventCode.isEmpty()) {
-            sb.append("{").append(EOL).append(onCreateEventCode).append(EOL).append("}").append(EOL);
+            sb.append(onCreateEventCode);
         }
         return sb.toString();
     }
