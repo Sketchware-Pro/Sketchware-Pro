@@ -210,7 +210,7 @@ internal class Fat32BootSector private constructor() {
                 val b = buffer.get(VOLUME_LABEL_OFF + i)
                 if (b.toInt() == 0)
                     break
-                builder.append(b.toChar())
+                builder.append(b.toInt().toChar())
             }
 
             result.volumeLabel = builder.toString()

@@ -91,7 +91,7 @@ jobs:
           if gradle assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
             exit 0
           else
-            python3 -c 'import os; from pathlib import Path; s="\n".join(Path(os.environ["RUNNER_TEMP"], "gradle-build.log").read_text(errors="replace").splitlines()[-60:]); print("::error::" + s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            python3 -c 'import os; from pathlib import Path; lines=Path(os.environ["RUNNER_TEMP"], "gradle-build.log").read_text(errors="replace").splitlines(); errors=[s for s in lines if s.startswith("e: ")]; chunks=[errors[i:i+8] for i in range(0, len(errors), 8)] or [lines[-30:]]; [print("::error::" + "\n".join(c).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")) for c in chunks[:30]]'
             exit 1
           fi
 
@@ -102,7 +102,7 @@ jobs:
           if gradle assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
             exit 0
           else
-            python3 -c 'import os; from pathlib import Path; s="\n".join(Path(os.environ["RUNNER_TEMP"], "gradle-build.log").read_text(errors="replace").splitlines()[-60:]); print("::error::" + s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            python3 -c 'import os; from pathlib import Path; lines=Path(os.environ["RUNNER_TEMP"], "gradle-build.log").read_text(errors="replace").splitlines(); errors=[s for s in lines if s.startswith("e: ")]; chunks=[errors[i:i+8] for i in range(0, len(errors), 8)] or [lines[-30:]]; [print("::error::" + "\n".join(c).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")) for c in chunks[:30]]'
             exit 1
           fi
 

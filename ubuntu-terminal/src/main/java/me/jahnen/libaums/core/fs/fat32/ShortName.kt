@@ -52,18 +52,18 @@ internal class ShortName {
             val extension = CharArray(3)
 
             for (i in 0..7) {
-                name[i] = (data.get(i) and 0xFF.toByte()).toChar()
+                name[i] = (data.get(i) and 0xFF.toByte()).toInt().toChar()
             }
 
             // if first byte is 0x05 it is actually 0xe5 (KANJI lead byte, see Fat32
             // specification)
             if (data.get(0).toInt() == 0x05) {
                 // this has to be done because 0xe5 is the magic for an deleted entry
-                name[0] = 0xe5.toChar()
+                name[0] = 0xe5.toInt().toChar()
             }
 
             for (i in 0..2) {
-                extension[i] = (data.get(i + 8) and 0xFF.toByte()).toChar()
+                extension[i] = (data.get(i + 8) and 0xFF.toByte()).toInt().toChar()
             }
 
             val strName = String(name).trim { it <= ' ' }

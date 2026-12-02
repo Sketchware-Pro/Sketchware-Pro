@@ -7,6 +7,7 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Path
+import java.nio.file.Files
 import java.util.zip.GZIPInputStream
 import kotlin.io.path.isDirectory
 import kotlin.io.path.exists
@@ -121,10 +122,13 @@ object TarGzExtractor {
             if (targetPath != root && !targetPath.startsWith(root)) {
                 throw TarException("Refusing unsafe path in archive: $entryName")
             }
+            // Never traverse a link created by an earlier entry into the host app's files.
+            requireSafeAncestors(root, targetPath.parent)
             val target = targetPath.toFile()
 
             when (type) {
                 '5', '/' -> { // directory
+                    if (Files.isSymbolicLink(targetPath)) throw TarException("Directory is a symlink: $entryName")
                     target.mkdirs()
                     applyMode(target, mode or 0x1C0L /* ensure rwx for owner */)
                 }
@@ -140,7 +144,11 @@ object TarGzExtractor {
                 }
 
                 '1' -> { // hardlink (its target always appears earlier in the stream)
-                    val source = root.resolve(linkName.removePrefix("./").trimStart('/')).toFile()
+                    val sourcePath = root.resolve(linkName.removePrefix("./").trimStart('/')).normalize()
+                    if (!sourcePath.startsWith(root) || sourcePath == root) throw TarException("Unsafe hardlink target: $linkName")
+                    requireSafeAncestors(root, sourcePath.parent)
+                    if (Files.isSymbolicLink(sourcePath)) throw TarException("Hardlink target is a symlink: $linkName")
+                    val source = sourcePath.toFile()
                     target.parentFile?.mkdirs()
                     deleteIfExists(target)
                     try {
@@ -303,9 +311,24 @@ object TarGzExtractor {
         return map
     }
 
+    private fun requireSafeAncestors(root: Path, parent: Path?) {
+        if (parent == null || !parent.startsWith(root)) throw TarException("Unsafe archive path")
+        var part = root
+        for (component in root.relativize(parent)) {
+            part = part.resolve(component)
+            if (Files.isSymbolicLink(part)) throw TarException("Archive entry traverses a symlink: $part")
+        }
+    }
+
     private fun deleteIfExists(file: File) {
-        if (file.isDirectory) file.deleteRecursively()
-        else if (file.exists()) file.delete()
+        val path = file.toPath()
+        if (Files.isSymbolicLink(path)) {
+            Files.delete(path)
+        } else if (file.isDirectory) {
+            throw TarException("Archive entry would replace a directory: $file")
+        } else {
+            Files.deleteIfExists(path)
+        }
     }
 
     /** Applies tar permission bits (mode is an octal value like 0o644 = 420). */

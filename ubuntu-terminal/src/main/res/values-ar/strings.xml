@@ -83,4 +83,5 @@
     <string name="ut_mouse_mode_off">وضع الفأرة متوقف — اللمس يمرّر شاشة الطرفية</string>
     <string name="ut_app_version_fmt">الإصدار %1$s</string>
     <string name="ut_diag_bridge_fmt">اختبار جسر dapi: %1$s</string>
+    <string name="ut_bridge_disabled">تم تعطيل جسر أندرويد وميزات USB وتليجرام لأسباب أمنية.</string>
 </resources>

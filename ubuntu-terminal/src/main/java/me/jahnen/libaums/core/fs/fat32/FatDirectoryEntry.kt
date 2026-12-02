@@ -253,7 +253,7 @@ internal class FatDirectoryEntry
                 val b = data.get(i)
                 if (b.toInt() == 0)
                     break
-                builder.append(b.toChar())
+                builder.append(b.toInt().toChar())
             }
 
             return builder.toString()
@@ -384,19 +384,19 @@ internal class FatDirectoryEntry
      */
     fun extractLfnPart(builder: StringBuilder) {
         val name = CharArray(13)
-        name[0] = data.getShort(1).toChar()
-        name[1] = data.getShort(3).toChar()
-        name[2] = data.getShort(5).toChar()
-        name[3] = data.getShort(7).toChar()
-        name[4] = data.getShort(9).toChar()
-        name[5] = data.getShort(14).toChar()
-        name[6] = data.getShort(16).toChar()
-        name[7] = data.getShort(18).toChar()
-        name[8] = data.getShort(20).toChar()
-        name[9] = data.getShort(22).toChar()
-        name[10] = data.getShort(24).toChar()
-        name[11] = data.getShort(28).toChar()
-        name[12] = data.getShort(30).toChar()
+        name[0] = data.getShort(1).toInt().toChar()
+        name[1] = data.getShort(3).toInt().toChar()
+        name[2] = data.getShort(5).toInt().toChar()
+        name[3] = data.getShort(7).toInt().toChar()
+        name[4] = data.getShort(9).toInt().toChar()
+        name[5] = data.getShort(14).toInt().toChar()
+        name[6] = data.getShort(16).toInt().toChar()
+        name[7] = data.getShort(18).toInt().toChar()
+        name[8] = data.getShort(20).toInt().toChar()
+        name[9] = data.getShort(22).toInt().toChar()
+        name[10] = data.getShort(24).toInt().toChar()
+        name[11] = data.getShort(28).toInt().toChar()
+        name[12] = data.getShort(30).toInt().toChar()
 
         var len = 0
         while (len < 13 && name[len] != '\u0000')
@@ -545,7 +545,7 @@ internal class FatDirectoryEntry
 
                     // fill with 0xffff
                     for (i in 0 until 13 - diff) {
-                        builder.append(0xffff.toChar())
+                        builder.append(0xffff.toInt().toChar())
                     }
 
                     offset = 0

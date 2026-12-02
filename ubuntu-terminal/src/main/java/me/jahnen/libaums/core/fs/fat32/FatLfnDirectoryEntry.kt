@@ -100,9 +100,9 @@ internal class FatLfnDirectoryEntry
             }
 
             if (actualEntry.isShortNameLowerCase)
-                name = name.toLowerCase()
+                name = name.lowercase(java.util.Locale.getDefault())
             if (actualEntry.isShortNameExtLowerCase)
-                ext = ext.toLowerCase()
+                ext = ext.lowercase(java.util.Locale.getDefault())
 
             if (ext.isNotEmpty())
                 name = "$name.$ext"

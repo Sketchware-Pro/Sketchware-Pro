@@ -83,4 +83,5 @@
     <string name="ut_mouse_mode_off">Mouse mode OFF – touch scrolls the terminal screen</string>
     <string name="ut_app_version_fmt">Version %1$s</string>
     <string name="ut_diag_bridge_fmt">dapi bridge self-test: %1$s</string>
+    <string name="ut_bridge_disabled">Android API, USB and Telegram bridge functions are disabled for security.</string>
 </resources>

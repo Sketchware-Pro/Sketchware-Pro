@@ -690,20 +690,7 @@ class MainActivity : AppCompatActivity() {
      * so the diagnostics can tell a broken bridge apart from a broken
      * script/network path inside the container.
      */
-    private fun bridgeSelfTest(): String = try {
-        java.net.Socket().use { s ->
-            s.connect(java.net.InetSocketAddress("127.0.0.1", 8037), 1000)
-            s.soTimeout = 2000
-            s.getOutputStream().apply {
-                write("ping\n".toByteArray(Charsets.UTF_8))
-                flush()
-            }
-            val reply = s.getInputStream().bufferedReader().readLine() ?: ""
-            if (reply.startsWith("pong")) "OK - $reply" else reply.ifEmpty { "(no reply)" }
-        }
-    } catch (e: Exception) {
-        "FAIL - " + (e.message ?: e.javaClass.simpleName)
-    }
+    private fun bridgeSelfTest(): String = getString(R.string.ut_bridge_disabled)
 
     private fun confirmScreenFix() {
         AlertDialog.Builder(this)

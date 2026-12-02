@@ -112,33 +112,8 @@ class SettingsActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(6) })
 
-        // -------------------------------------------------- command-done notify
-        root.addView(label("🔔 إشعار انتهاء الأوامر الطويلة (30 ثانية+)", 15f, "#FFFFFF", top = 26))
-        val nsw = Switch(this).apply {
-            isChecked = readSetting("cmd_notify", "1") == "1"
-            text = "إشعار على الموبايل + رسالة تليجرام عند انتهاء أمر طويل"
-            setTextColor(Color.WHITE)
-            setOnCheckedChangeListener { _, checked ->
-                saveSetting("cmd_notify", if (checked) "1" else "0")
-            }
-        }
-        root.addView(nsw, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6) })
-
-        // ---------------------------------------------- package-install notify (v1.30)
-        root.addView(label("📦 إشعارات تثبيت الحزم", 15f, "#FFFFFF", top = 26))
-        val psw = Switch(this).apply {
-            isChecked = readSetting("pkg_notify", "0") == "1"
-            text = "إشعار «⏳ جاري تثبيت الحزمة» عند تثبيت أدوات الفورمات تلقائياً (apt) — مطفي افتراضياً"
-            setTextColor(Color.WHITE)
-            setOnCheckedChangeListener { _, checked ->
-                saveSetting("pkg_notify", if (checked) "1" else "0")
-            }
-        }
-        root.addView(psw, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6) })
+        // Android API bridge notifications are unavailable in the embedded build.
+        root.addView(label(getString(R.string.ut_bridge_disabled), 13f, "#9E9E9E", top = 26))
 
         fun field(key: String, default: String, hint: String): EditText = EditText(this).apply {
             setText(readSetting(key, default))
@@ -157,16 +132,6 @@ class SettingsActivity : Activity() {
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             })
         }
-        root.addView(label("توكن بوت تليجرام (لرسائل انتهاء الأوامر)", 12f, "#9E9E9E", top = 12))
-        root.addView(field("tg_token", AndroidApiBridge.DEFAULT_TG_TOKEN, "123456:ABC-DEF..."), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(4) })
-        root.addView(label("معرّف الشات (chat_id)", 12f, "#9E9E9E", top = 10))
-        root.addView(field("tg_chat", AndroidApiBridge.DEFAULT_TG_CHAT, ""), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(4) })
-        root.addView(label("شغّل البوت الأول بـ /start من تليجرام عشان يقدر يبعتلك", 11f, "#7A7A7A", top = 8))
-
         // -------------------------------------------------- app lock
         root.addView(label("🔐 قفل التطبيق بالبصمة", 15f, "#FFFFFF", top = 26))
         val lsw = Switch(this).apply {
@@ -186,7 +151,6 @@ class SettingsActivity : Activity() {
         ).apply { topMargin = dp(4) })
         root.addView(label("مهم: لو نسيت الرمز وعندك بصمة مسجلة مش مشكلة — لو نسيته وملوش بصمة هتحتاج مسح بيانات التطبيق", 11f, "#7A7A7A", top = 8))
 
-        root.addView(label("💡 لا تنس: dapi keepalive on يحمي البوت من النوم العميق", 12f, "#7A7A7A", top = 30))
     }
 
     // ------------------------------------------------------------------ helpers
