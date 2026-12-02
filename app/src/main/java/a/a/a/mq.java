@@ -89,6 +89,9 @@ public class mq {
                     "PhoneAuthProvider.OnVerificationStateChangedCallbacks";
             case ComponentBean.COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> "FirebaseCloudMessage";
             case ComponentBean.COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> "GoogleSignInClient";
+            case ComponentBean.COMPONENT_TYPE_COUNT_DOWN_TIMER -> "CountDownTimer";
+            case ComponentBean.COMPONENT_TYPE_DOWNLOAD_MANAGER -> "DownloadManager";
+            case ComponentBean.COMPONENT_TYPE_ACCELEROMETER -> "Accelerometer";
             default -> ComponentsHandler.getTypeName(componentId);
         };
     }
@@ -359,6 +362,24 @@ public class mq {
             case "Vibrator":
                 importList.add("android.content.Context");
                 importList.add("android.os.Vibrator");
+                return importList;
+
+            case "CountDownTimer":
+                importList.add("android.os.CountDownTimer");
+                return importList;
+
+            case "DownloadManager":
+                importList.add("android.app.DownloadManager");
+                importList.add("android.net.Uri");
+                importList.add("android.os.Environment");
+                return importList;
+
+            case "Accelerometer":
+                importList.add("android.content.Context");
+                importList.add("android.hardware.Sensor");
+                importList.add("android.hardware.SensorManager");
+                importList.add("android.hardware.SensorEvent");
+                importList.add("android.hardware.SensorEventListener");
                 return importList;
 
             case "Timer":
@@ -762,6 +783,9 @@ public class mq {
             case "ListMap" -> "ArrayList<HashMap<String, Object>>";
             case "Timer" -> "TimerTask";
             case "Gyroscope" -> "SensorManager";
+            case "CountDownTimer" -> "CountDownTimer";
+            case "DownloadManager" -> "DownloadManager";
+            case "Accelerometer" -> "SensorManager";
             case "Dialog" -> "AlertDialog.Builder";
             case "FirebaseDB" -> "DatabaseReference";
             case "FirebaseStorage" -> "StorageReference";

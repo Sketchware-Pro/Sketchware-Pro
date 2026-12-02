@@ -556,6 +556,17 @@ public class Lx {
                     "public void onAccuracyChanged(Sensor _param1, int _param2) {\r\n" +
                     eventLogic + "\r\n" +
                     "}";
+            case "onAccelerometerChanged" -> "@Override\r\n" +
+                    "public void onSensorChanged(SensorEvent _param1) {\r\n" +
+                    "final double _x = _param1.values[0];\r\n" +
+                    "final double _y = _param1.values[1];\r\n" +
+                    "final double _z = _param1.values[2];\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
+            case "onAccelerometerAccuracyChanged" -> "@Override\r\n" +
+                    "public void onAccuracyChanged(Sensor _param1, int _param2) {\r\n" +
+                    eventLogic + "\r\n" +
+                    "}";
             case "onCreateUserComplete", "onSignInUserComplete" -> "@Override\r\n" +
                     "public void onComplete(Task<AuthResult> _param1) {\r\n" +
                     "final boolean _success = _param1.isSuccessful();\r\n" +
@@ -751,6 +762,10 @@ public class Lx {
 
                 case "Gyroscope":
                     fieldDeclaration += "\r\nprivate SensorEventListener _" + typeInstanceName + "_sensor_listener;";
+                    break;
+
+                case "Accelerometer":
+                    fieldDeclaration += "\r\nprivate SensorEventListener _" + typeInstanceName + "_accelerometer_listener;";
                     break;
 
                 case "FirebaseAuth":
@@ -1258,6 +1273,18 @@ public class Lx {
 
             case "Vibrator":
                 return componentName + " = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);";
+
+            case "CountDownTimer":
+                return componentName + " = null;";
+
+            case "DownloadManager":
+                return componentName + " = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);";
+
+            case "Accelerometer":
+                return componentName + " = (SensorManager) getSystemService(Context.SENSOR_SERVICE);\r\n" +
+                        "if (" + componentName + ".getDefaultSensor(Sensor.TYPE_ACCELEROMETER) == null) {\r\n" +
+                        "SketchwareUtil.showMessage(getApplicationContext(), \"Accelerometer is not supported on this device\");\r\n" +
+                        "}";
 
             case "Dialog":
                 return componentName + " = new AlertDialog.Builder(this);";
@@ -1769,6 +1796,14 @@ public class Lx {
                         + "};\r\n"
                         + componentName + ".registerListener(" + sensorEventListenerName + ", " + componentName
                         + ".getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR), SensorManager.SENSOR_DELAY_NORMAL);";
+            }
+            case "accelerometerEventListener" -> {
+                String accelerometerListenerName = "_" + componentName + "_accelerometer_listener";
+                yield accelerometerListenerName + " = new SensorEventListener() {\r\n"
+                        + eventLogic + "\r\n"
+                        + "};\r\n"
+                        + componentName + ".registerListener(" + accelerometerListenerName + ", " + componentName
+                        + ".getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_NORMAL);";
             }
             case "onTextChangedListener" ->
                     componentName + ".addTextChangedListener(new TextWatcher() {\r\n"

@@ -1023,6 +1023,25 @@ public class ExtraPaletteBlock {
                     logicEditor.a("c", "timerEvery");
                     logicEditor.a(" ", "timerCancel");
                 }
+                if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_COUNT_DOWN_TIMER)
+                        || extraBlocks.isCustomVarUsed("CountDownTimer")) {
+                    logicEditor.a("CountDownTimer", getTitleBgColor());
+                    logicEditor.a("c", "countDownTimerStart");
+                    logicEditor.a("c", "countDownTimerStartTick");
+                    logicEditor.a(" ", "countDownTimerCancel");
+                }
+                if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DOWNLOAD_MANAGER)
+                        || extraBlocks.isCustomVarUsed("DownloadManager")) {
+                    logicEditor.a("DownloadManager", getTitleBgColor());
+                    logicEditor.a(" ", "downloadManagerStart");
+                    logicEditor.a(" ", "downloadManagerCancel");
+                }
+                if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_ACCELEROMETER)
+                        || extraBlocks.isCustomVarUsed("Accelerometer")) {
+                    logicEditor.a("Accelerometer", getTitleBgColor());
+                    logicEditor.a(" ", "accelerometerStartListen");
+                    logicEditor.a(" ", "accelerometerStopListen");
+                }
                 if (extraBlocks.isComponentUsed(36)) {
                     logicEditor.a("AsyncTask", getTitleBgColor());
                     logicEditor.a(" ", "AsyncTaskExecute");

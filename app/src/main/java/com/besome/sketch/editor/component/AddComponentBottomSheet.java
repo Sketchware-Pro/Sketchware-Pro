@@ -65,6 +65,9 @@ public class AddComponentBottomSheet extends BottomSheetDialogFragment {
         componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_CALENDAR));
         componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_VIBRATOR));
         componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_TIMERTASK));
+        componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_COUNT_DOWN_TIMER));
+        componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_DOWNLOAD_MANAGER));
+        componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_ACCELEROMETER));
         componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_DIALOG));
         componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_MEDIAPLAYER));
         componentList.add(new ComponentBean(ComponentBean.COMPONENT_TYPE_SOUNDPOOL));

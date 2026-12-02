@@ -2093,6 +2093,78 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "pasteFromClipboard");
+        hashMap.put("type", "s");
+        hashMap.put("code", "String.valueOf((((ClipboardManager) getSystemService(getApplicationContext().CLIPBOARD_SERVICE)).getPrimaryClip() != null && ((ClipboardManager) getSystemService(getApplicationContext().CLIPBOARD_SERVICE)).getPrimaryClip().getItemCount() > 0) ? ((ClipboardManager) getSystemService(getApplicationContext().CLIPBOARD_SERVICE)).getPrimaryClip().getItemAt(0).coerceToText(getApplicationContext()) : \"\")");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "get clipboard text");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "countDownTimerStart");
+        hashMap.put("type", "c");
+        hashMap.put("code", "if (%1$s != null) {\r\n  %1$s.cancel();\r\n}\r\n%1$s = new CountDownTimer((long)(%2$s), (long)(%3$s)) {\r\n  @Override\r\n  public void onTick(long _millisUntilFinished) {\r\n  }\r\n  @Override\r\n  public void onFinish() {\r\n    %4$s\r\n  }\r\n}.start();");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.countdowntimer start countdown duration (ms) %d tick every (ms) %d when finished");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "countDownTimerStartTick");
+        hashMap.put("type", "c");
+        hashMap.put("code", "if (%1$s != null) {\r\n  %1$s.cancel();\r\n}\r\n%1$s = new CountDownTimer((long)(%2$s), (long)(%3$s)) {\r\n  @Override\r\n  public void onTick(long _millisUntilFinished) {\r\n    %4$s\r\n  }\r\n  @Override\r\n  public void onFinish() {\r\n  }\r\n}.start();");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.countdowntimer start countdown duration (ms) %d tick every (ms) %d on each tick");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "countDownTimerCancel");
+        hashMap.put("type", " ");
+        hashMap.put("code", "if (%1$s != null) {\r\n  %1$s.cancel();\r\n}");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.countdowntimer stop countdown");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "downloadManagerStart");
+        hashMap.put("type", " ");
+        hashMap.put("code", "try {\r\n  DownloadManager.Request _dm_request = new DownloadManager.Request(Uri.parse(%2$s));\r\n  _dm_request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, %3$s);\r\n  _dm_request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);\r\n  %4$s = (double) %1$s.enqueue(_dm_request);\r\n} catch (Exception _e) {\r\n}");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.downloadmanager download %s url to Downloads as %s store id in %m.varInt");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "downloadManagerCancel");
+        hashMap.put("type", " ");
+        hashMap.put("code", "if (%1$s != null) {\r\n  %1$s.remove((long)(%2$s));\r\n}");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.downloadmanager cancel download with id %d");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "accelerometerStartListen");
+        hashMap.put("type", " ");
+        hashMap.put("code", "%1$s.registerListener(_%1$s_accelerometer_listener, %1$s.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_NORMAL);");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.accelerometer start listening");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "accelerometerStopListen");
+        hashMap.put("type", " ");
+        hashMap.put("code", "%1$s.unregisterListener(_%1$s_accelerometer_listener);");
+        hashMap.put("color", "#2CA5E2");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "%m.accelerometer stop listening");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "changeStatebarColour");
         hashMap.put("type", " ");
         hashMap.put(

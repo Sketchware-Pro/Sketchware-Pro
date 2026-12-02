@@ -376,6 +376,12 @@ Please try again after removing the blocks with this variable"</string>
     <string name="logic_editor_title_select_component_speech_to_text">Select SpeechToText component</string>
     <string name="logic_editor_title_select_component_text_to_speech">Select TextToSpeech component</string>
     <string name="logic_editor_title_select_component_timer">Select timer component</string>
+    <string name="logic_editor_title_select_component_countdowntimer">Select countdown timer component</string>
+    <string name="logic_editor_title_select_component_downloadmanager">Select download manager component</string>
+    <string name="logic_editor_title_select_component_accelerometer">Select accelerometer component</string>
+    <string name="component_description_accelerometer">Listen to the device accelerometer sensor and react to motion</string>
+    <string name="component_description_countdown_timer">Run code after a countdown or on each tick</string>
+    <string name="component_description_download_manager">Download files to the device Downloads folder</string>
     <string name="logic_editor_title_select_component_vibrator">Select vibrator component</string>
     <string name="logic_editor_title_select_directory_type">Select directory type</string>
     <string name="logic_editor_title_select_font">Select font</string>

@@ -66,8 +66,8 @@ public class oq {
             case "onCreateUserComplete" -> R.drawable.ic_mtrl_user_create;
             case "onSignInUserComplete" -> R.drawable.ic_mtrl_signin;
             case "onResetPasswordEmailSent" -> R.drawable.ic_mtrl_reset;
-            case "onSensorChanged", "onResponse" -> R.drawable.ic_mtrl_sensor;
-            case "onAccuracyChanged" -> R.drawable.ic_mtrl_center;
+            case "onSensorChanged", "onResponse", "onAccelerometerAccuracyChanged" -> R.drawable.ic_mtrl_sensor;
+            case "onAccuracyChanged", "onAccelerometerChanged" -> R.drawable.ic_mtrl_center;
             case "onInterstitialAdLoaded", "onBannerAdLoaded", "onRewardAdLoaded" ->
                     R.drawable.ic_mtrl_loaded;
             case "onBannerAdFailedToLoad", "onInterstitialAdFailedToLoad",
@@ -195,6 +195,11 @@ public class oq {
             eventList.add("onSensorChanged");
         }
 
+        if (classInfo.a("Accelerometer")) {
+            eventList.add("onAccelerometerChanged");
+            eventList.add("onAccelerometerAccuracyChanged");
+        }
+
         if (classInfo.a("InterstitialAd")) {
             eventList.add("onInterstitialAdLoaded");
             eventList.add("onInterstitialAdFailedToLoad");
@@ -307,6 +312,10 @@ public class oq {
             eventList.add("sensorEventListener");
         }
 
+        if (classInfo.a("Accelerometer")) {
+            eventList.add("accelerometerEventListener");
+        }
+
         if (classInfo.a("InterstitialAd")) {
             eventList.add("interstitialAdLoadCallback");
             eventList.add("fullScreenContentCallback");
@@ -388,6 +397,10 @@ public class oq {
             case "sensorEventListener" -> {
                 eventList.add("onSensorChanged");
                 eventList.add("onAccuracyChanged");
+            }
+            case "accelerometerEventListener" -> {
+                eventList.add("onAccelerometerChanged");
+                eventList.add("onAccelerometerAccuracyChanged");
             }
             case "authCreateUserComplete" -> eventList.add("onCreateUserComplete");
             case "authSignInUserComplete" -> eventList.add("onSignInUserComplete");

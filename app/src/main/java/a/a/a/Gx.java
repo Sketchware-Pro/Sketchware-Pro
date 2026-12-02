@@ -359,6 +359,14 @@ public class Gx {
                 classInfos = "Component.Timer";
                 break;
 
+            case "CountDownTimer":
+                classInfos = "Component.CountDownTimer";
+                break;
+
+            case "DownloadManager":
+                classInfos = "Component.DownloadManager";
+                break;
+
             case "Dialog":
                 classInfos = "Component.Dialog";
                 break;
@@ -385,6 +393,10 @@ public class Gx {
 
             case "Gyroscope":
                 classInfos = "Component.Gyroscope";
+                break;
+
+            case "Accelerometer":
+                classInfos = "Component.Accelerometer";
                 break;
 
             case "FirebaseStorage":

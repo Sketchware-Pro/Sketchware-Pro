@@ -983,6 +983,14 @@ public class Fx {
             case "gyroscopeStopListen":
                 opcode = String.format("%s.unregisterListener(_%s_sensor_listener);", params.get(0), params.get(0));
                 break;
+
+            case "accelerometerStartListen":
+                opcode = String.format("%s.registerListener(_%s_accelerometer_listener, %s.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_NORMAL);", params.get(0), params.get(0), params.get(0));
+                break;
+
+            case "accelerometerStopListen":
+                opcode = String.format("%s.unregisterListener(_%s_accelerometer_listener);", params.get(0), params.get(0));
+                break;
             case "dialogSetTitle":
                 opcode = String.format("%s.setTitle(%s);", params.get(0), params.get(1));
                 break;

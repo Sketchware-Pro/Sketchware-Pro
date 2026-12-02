@@ -353,6 +353,22 @@ public class ManageEvent {
             case "onRecyclerScrollChanged", "onScrollChanged" -> "onScrollStateChanged";
             case "onCreateContextMenu" -> "On create context menu";
             case "onRestoreInstanceState" -> "On activity restore instance state";
+            case "onNewIntent" -> "Activity receives a new Intent while already running";
+            case "onRestart" -> "Activity is coming back after being stopped";
+            case "onKeyDown" -> "Hardware or volume key pressed";
+            case "onKeyUp" -> "Hardware or volume key released";
+            case "onTouchEvent" -> "Screen touched by the user";
+            case "onKeyLongPress" -> "Key held down longer than a normal press";
+            case "onPostResume" -> "Runs after resume, when the activity is fully interactive";
+            case "onAttachedToWindow" -> "View is attached to its window";
+            case "onDetachedFromWindow" -> "View is removed from its window";
+            case "onConfigurationChanged" -> "Device configuration changes (rotation, dark mode, keyboard)";
+            case "onWindowFocusChanged" -> "Activity window gains or loses input focus";
+            case "onUserLeaveHint" -> "User is about to leave the app (home button, incoming call)";
+            case "onRequestPermissionsResult" -> "Called after the runtime permission dialog closes";
+            case "onAccelerometerChanged" -> "Called when the accelerometer sensor reports new motion values";
+            case "onAccelerometerAccuracyChanged" -> "Called when the accelerometer sensor accuracy changes";
+            case "onTrimMemory" -> "System asks the app to release memory";
             case "onContextItemSelected" -> "On context menu selected";
             case "onSuccessLink" -> "onSuccess";
             case "onAccountPickerCancelled" -> "onAccountCancelled";
@@ -853,6 +869,9 @@ public class ManageEvent {
             case "onScrollChanged" -> "%d.scrollState";
             case "onBannerAdFailedToLoad", "onRewardAdFailedToLoad", "onInterstitialAdFailedToLoad",
                  "onAdFailedToShowFullScreenContent" -> "%d.errorCode %d.errorMessage";
+            case "onRequestPermissionsResult" -> "%d.requestCode %s.permissions %s.grantResults";
+            case "onAccelerometerChanged" -> "%d.x %d.y %d.z";
+            case "onAccelerometerAccuracyChanged" -> "";
             default -> EventsHandler.getBlocks(eventName);
         };
     }
@@ -913,6 +932,16 @@ public class ManageEvent {
                  "onPatternLockStarted" -> "When " + targetId + " " + eventName;
             case "onSaveInstanceState", "onCreateOptionsMenu", "onCreateContextMenu",
                  "onRestoreInstanceState", "onContextItemSelected" -> "When " + eventName;
+            case "onRestart", "onPostResume", "onNewIntent", "onConfigurationChanged",
+                 "onWindowFocusChanged", "onUserLeaveHint", "onTrimMemory",
+                 "onAttachedToWindow", "onDetachedFromWindow", "onKeyDown", "onKeyUp",
+                 "onKeyLongPress", "onTouchEvent" -> "When " + eventName;
+            case "onRequestPermissionsResult" ->
+                    "When request permission result %d.requestCode %s.permissions %s.grantResults";
+            case "onAccelerometerChanged" ->
+                    "accelerometer changed %d.x %d.y %d.z";
+            case "onAccelerometerAccuracyChanged" ->
+                    "accuracy changed";
             case "onQueryTextChanged", "onQueryTextSubmit" ->
                     "When " + targetId + " " + eventName + " %s.charSeq";
             case "onError" -> "When " + targetId + " " + eventName + " %d.what %d.extra";

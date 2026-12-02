@@ -370,6 +370,21 @@ public class ExtraMenuBean {
                 menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_TIMERTASK);
                 break;
 
+            case "countdowntimer":
+                title = logicEditor.getString(R.string.logic_editor_title_select_component_countdowntimer);
+                menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_COUNT_DOWN_TIMER);
+                break;
+
+            case "downloadmanager":
+                title = logicEditor.getString(R.string.logic_editor_title_select_component_downloadmanager);
+                menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_DOWNLOAD_MANAGER);
+                break;
+
+            case "accelerometer":
+                title = logicEditor.getString(R.string.logic_editor_title_select_component_accelerometer);
+                menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_ACCELEROMETER);
+                break;
+
             case "firebase":
                 title = logicEditor.getString(R.string.logic_editor_title_select_component_firebase);
                 menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_FIREBASE);

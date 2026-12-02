@@ -53,6 +53,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
     public static final int COMPONENT_TYPE_FIREBASE_AUTH_PHONE = 28;
     public static final int COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE = 30;
     public static final int COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN = 31;
+    public static final int COMPONENT_TYPE_COUNT_DOWN_TIMER = 32;
+    public static final int COMPONENT_TYPE_DOWNLOAD_MANAGER = 33;
+    public static final int COMPONENT_TYPE_ACCELEROMETER = 34;
 
     public Gx classInfo;
     @Expose
@@ -185,6 +188,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
             case COMPONENT_TYPE_FIREBASE_AUTH_PHONE -> "PhoneAuth";
             case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> "Cloud Message";
             case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> "Google Login";
+            case COMPONENT_TYPE_COUNT_DOWN_TIMER -> "Countdown Timer";
+            case COMPONENT_TYPE_DOWNLOAD_MANAGER -> "Download Manager";
+            case COMPONENT_TYPE_ACCELEROMETER -> "Accelerometer";
             default -> ComponentsHandler.name(type);
         };
     }
@@ -221,6 +227,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
             case "FirebasePhoneAuth" -> COMPONENT_TYPE_FIREBASE_AUTH_PHONE;
             case "FirebaseCloudMessage" -> COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE;
             case "FirebaseGoogleLogin" -> COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN;
+            case "CountDownTimer" -> COMPONENT_TYPE_COUNT_DOWN_TIMER;
+            case "DownloadManager" -> COMPONENT_TYPE_DOWNLOAD_MANAGER;
+            case "Accelerometer" -> COMPONENT_TYPE_ACCELEROMETER;
             default -> ComponentsHandler.id(typeName);
         };
     }
@@ -257,6 +266,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
             case COMPONENT_TYPE_FIREBASE_AUTH_PHONE -> "FirebasePhoneAuth";
             case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> "FirebaseCloudMessage";
             case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> "FirebaseGoogleLogin";
+            case COMPONENT_TYPE_COUNT_DOWN_TIMER -> "CountDownTimer";
+            case COMPONENT_TYPE_DOWNLOAD_MANAGER -> "DownloadManager";
+            case COMPONENT_TYPE_ACCELEROMETER -> "Accelerometer";
             default -> ComponentsHandler.typeName(type);
         };
     }
@@ -302,6 +314,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
             case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> R.string.component_description_fb_fcm;
             case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN ->
                     R.string.component_description_fb_google;
+            case COMPONENT_TYPE_COUNT_DOWN_TIMER -> R.string.component_description_countdown_timer;
+            case COMPONENT_TYPE_DOWNLOAD_MANAGER -> R.string.component_description_download_manager;
+            case COMPONENT_TYPE_ACCELEROMETER -> R.string.component_description_accelerometer;
             default -> 0;
         };
     }
@@ -338,6 +353,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
             case COMPONENT_TYPE_FIREBASE_AUTH_PHONE -> R.drawable.ic_mtrl_firebase_sms;
             case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> R.drawable.ic_mtrl_firebase_cloud;
             case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> R.drawable.ic_mtrl_firebase_google;
+            case COMPONENT_TYPE_COUNT_DOWN_TIMER -> R.drawable.ic_mtrl_timer;
+            case COMPONENT_TYPE_DOWNLOAD_MANAGER -> R.drawable.ic_mtrl_download;
+            case COMPONENT_TYPE_ACCELEROMETER -> R.drawable.ic_mtrl_sensors;
             case 36 -> R.drawable.ic_mtrl_sync;
 
             default -> ComponentsHandler.icon(type);
@@ -376,6 +394,9 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
             case COMPONENT_TYPE_FIREBASE_AUTH_PHONE -> "FirebasePhoneAuth";
             case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> "FirebaseCloudMessage";
             case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> "FirebaseGoogleLogin";
+            case COMPONENT_TYPE_COUNT_DOWN_TIMER -> "CountDownTimer";
+            case COMPONENT_TYPE_DOWNLOAD_MANAGER -> "DownloadManager";
+            case COMPONENT_TYPE_ACCELEROMETER -> "Accelerometer";
             default -> ComponentsHandler.getBuildClassById(type);
         };
         classInfo = new Gx(typeName);

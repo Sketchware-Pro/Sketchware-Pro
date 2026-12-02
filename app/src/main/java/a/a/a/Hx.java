@@ -369,6 +369,7 @@ public class Hx {
                     case "FirebaseStorage":
                     case "FirebaseAuth":
                     case "Gyroscope":
+                    case "Accelerometer":
                     case "FragmentAdapter":
                     case "WebView":
                     case "MapView":
