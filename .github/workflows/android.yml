@@ -84,7 +84,14 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           SKETCHUB_API_KEY: ${{ secrets.SKETCHUB_API_KEY }}
-        run: gradle assembleRelease
+        run: |
+          set -o pipefail
+          gradle assembleRelease --console=plain 2>&1 | tee /tmp/gradle.log || {
+            grep -E "ERROR:|error:|FAILURE:|What went wrong:|> " /tmp/gradle.log | tail -n 35 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          }
 
       - name: Build Debug APK
         if: github.event_name == 'pull_request'
