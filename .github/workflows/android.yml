@@ -87,9 +87,8 @@ jobs:
         run: |
           set -o pipefail
           gradle assembleRelease --console=plain 2>&1 | tee /tmp/gradle.log || {
-            grep -E "ERROR:|error:|FAILURE:|What went wrong:|> " /tmp/gradle.log | tail -n 35 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
+            MSG=$(tail -n 45 /tmp/gradle.log | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::$MSG"
             exit 1
           }
 
