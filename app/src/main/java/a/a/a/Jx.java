@@ -1,5 +1,6 @@
 package a.a.a;
 
+import static com.besome.sketch.Config.VAR_DEFAULT_TARGET_SDK_VERSION;
 import static dev.aldi.sayuti.block.ExtraBlockFile.getExtraBlockData;
 
 import android.text.TextUtils;
@@ -214,6 +215,14 @@ public class Jx {
         addFieldsDeclaration();
         addDrawerComponentInitializer();
         initializeEventsCodeGenerator();
+        int targetSdk = VAR_DEFAULT_TARGET_SDK_VERSION;
+        try {
+            targetSdk = Integer.parseInt(settings.getValue(
+                    ProjectSettings.SETTING_TARGET_SDK_VERSION,
+                    String.valueOf(VAR_DEFAULT_TARGET_SDK_VERSION)));
+        } catch (NumberFormatException ignored) {
+        }
+        boolean applyWindowInsets = targetSdk >= 35;
         addMoreBlockCodes();
         addAdapterCode();
         addRequestCodeConstants();
@@ -497,6 +506,27 @@ public class Jx {
                 sb.append(EOL);
                 sb.append(componentInitializer);
             }
+        }
+
+        // Edge-to-edge enforcement only applies from API 35. On older runtimes there is
+        // no bar overlap to correct, so leave their layout untouched.
+        if (applyWindowInsets && !isFragment) {
+            sb.append(EOL);
+            sb.append("if (android.os.Build.VERSION.SDK_INT >= 35) {").append(EOL);
+            sb.append("final View _insetsRoot = ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);").append(EOL);
+            sb.append("if (_insetsRoot != null) {").append(EOL);
+            sb.append("final int _insetLeft = _insetsRoot.getPaddingLeft();").append(EOL);
+            sb.append("final int _insetTop = _insetsRoot.getPaddingTop();").append(EOL);
+            sb.append("final int _insetRight = _insetsRoot.getPaddingRight();").append(EOL);
+            sb.append("final int _insetBottom = _insetsRoot.getPaddingBottom();").append(EOL);
+            sb.append("_insetsRoot.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {").append(EOL);
+            sb.append("public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {").append(EOL);
+            sb.append("v.setPadding(_insetLeft + insets.getSystemWindowInsetLeft(), _insetTop + insets.getSystemWindowInsetTop(), _insetRight + insets.getSystemWindowInsetRight(), _insetBottom + insets.getSystemWindowInsetBottom());").append(EOL);
+            sb.append("return insets;").append(EOL);
+            sb.append("}").append(EOL);
+            sb.append("});").append(EOL);
+            sb.append("}").append(EOL);
+            sb.append("}").append(EOL);
         }
 
         String hxG = eventManager.generateViewEvents();
