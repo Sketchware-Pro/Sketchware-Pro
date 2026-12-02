@@ -104,7 +104,7 @@ public class AiAgentActivity extends BaseAppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         refreshStatusBar();
     }

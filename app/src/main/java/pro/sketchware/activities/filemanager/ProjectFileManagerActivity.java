@@ -130,7 +130,7 @@ public class ProjectFileManagerActivity extends BaseAppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         if (currentRootDir != null) {
             refreshTree();
@@ -149,7 +149,7 @@ public class ProjectFileManagerActivity extends BaseAppCompatActivity {
         menu.add(Menu.NONE, MENU_REFRESH, Menu.NONE, R.string.code_mode_refresh)
                 .setIcon(R.drawable.ic_mtrl_refresh)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
-        menu.add(Menu.NONE, MENU_SYNC_GRADLE, MenuItem.NONE, R.string.file_manager_sync_gradle)
+        menu.add(Menu.NONE, MENU_SYNC_GRADLE, Menu.NONE, R.string.file_manager_sync_gradle)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
 
         binding.toolbar.setOnMenuItemClickListener(item -> {
