@@ -81,7 +81,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Build Release APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push'
         env:
           SKETCHUB_API_KEY: ${{ secrets.SKETCHUB_API_KEY }}
         run: |
@@ -94,34 +94,41 @@ jobs:
           fi
 
       - name: Build Debug APK
-        if: github.event_name == 'pull_request'
-        run: gradle assembleDebug
+        if: github.event_name != 'push'
+        run: |
+          set -o pipefail
+          if gradle assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+            exit 0
+          else
+            python3 -c 'import os; from pathlib import Path; s="\n".join(Path(os.environ["RUNNER_TEMP"], "gradle-build.log").read_text(errors="replace").splitlines()[-60:]); print("::error::" + s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit 1
+          fi
 
       - name: Set short SHA
         id: set_sha
         run: echo "short_sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
       - name: Rename Release APK with commit hash
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push'
         run: |
           mv app/build/outputs/apk/release/app-release.apk \
              app/build/outputs/apk/release/app-release-${{ steps.set_sha.outputs.short_sha }}.apk
 
       - name: Rename Debug APK with commit hash
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
         run: |
           mv app/build/outputs/apk/debug/app-debug.apk \
              app/build/outputs/apk/debug/app-debug-${{ steps.set_sha.outputs.short_sha }}.apk
 
       - name: Upload Release APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
           name: apk-release-${{ steps.set_sha.outputs.short_sha }}
           path: app/build/outputs/apk/release/app-release-${{ steps.set_sha.outputs.short_sha }}.apk
 
       - name: Upload Debug APK
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
         with:
           name: apk-debug-${{ steps.set_sha.outputs.short_sha }}
