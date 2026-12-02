@@ -16,10 +16,7 @@ tasks.register('createMockGoogleServices') {
         if (rootMockFile.exists() && rootMockFile.length() == 0) {
             rootMockFile.delete()
         }
-        def mockFile = file("src/debug/google-services.json")
-        if (!mockFile.exists()) {
-            mockFile.parentFile.mkdirs()
-            def mockContent = """{
+        def mockContent = """{
   "project_info": {
     "project_number": "123456789000",
     "firebase_url": "https://mock-project-default-rtdb.firebaseio.com",
@@ -49,12 +46,26 @@ tasks.register('createMockGoogleServices') {
   ],
   "configuration_version": "1"
 }"""
-            mockFile.text = mockContent
+        ["src/debug", "src/release"].each { dir ->
+            def mockFile = file("$dir/google-services.json")
+            if (!mockFile.exists()) {
+                mockFile.parentFile.mkdirs()
+                mockFile.text = mockContent
+            }
         }
     }
 }
 
 preBuild.dependsOn createMockGoogleServices
+
+def googleServicesSecret = System.getenv("GOOGLE_SERVICES_JSON")
+if (googleServicesSecret == null || googleServicesSecret.trim().isEmpty()) {
+    tasks.configureEach { task ->
+        if (task.name.startsWith("uploadCrashlyticsMappingFile")) {
+            task.enabled = false
+        }
+    }
+}
 
 /**
  * Strips embedded .dex entries from bundletool.jar to prevent R8 bytecode collision errors.
