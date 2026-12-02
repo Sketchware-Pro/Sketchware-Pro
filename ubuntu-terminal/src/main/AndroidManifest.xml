@@ -12,7 +12,7 @@
         <activity android:name="com.example.ubuntuterminal.FileManagerActivity" android:exported="false" android:theme="@style/UT.Theme.UbuntuTerminal" />
         <activity android:name="com.example.ubuntuterminal.VncActivity" android:exported="false" android:theme="@style/UT.Theme.UbuntuTerminal" />
         <service android:name="com.example.ubuntuterminal.TerminalService" android:exported="false" />
-        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.ubuntu.fileprovider"
+        <provider android:name="com.example.ubuntuterminal.UbuntuFileProvider" android:authorities="${applicationId}.ubuntu.fileprovider"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ut_file_paths" />
         </provider>
