@@ -1036,6 +1036,10 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
     /**
      * Opens {@link ManageAssetsActivity}.
      */
+    void toFileManager() {
+        launchActivity(pro.sketchware.activities.filemanager.FileManagerActivity.class, null);
+    }
+
     void toAssetManager() {
         launchActivity(ManageAssetsActivity.class, null);
     }

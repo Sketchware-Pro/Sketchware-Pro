@@ -1,0 +1,23 @@
+<resources>
+    <string name="file_manager_title">File Manager</string>
+    <string name="file_manager_description">Browse and manage project assets</string>
+    <string name="file_manager_root">Project assets</string>
+    <string name="file_manager_search">Search files and folders</string>
+    <string name="file_manager_empty">No files or folders found</string>
+    <string name="file_manager_add">Add file or folder</string>
+    <string name="file_manager_import_file">Import file from phone</string>
+    <string name="file_manager_create_file">Create file</string>
+    <string name="file_manager_import_folder">Import folder from phone</string>
+    <string name="file_manager_create_folder">Create folder</string>
+    <string name="file_manager_name">Name</string>
+    <string name="file_manager_rename">Rename</string>
+    <string name="file_manager_delete">Delete</string>
+    <string name="file_manager_delete_confirm">Delete “%1$s”? Folders and their contents will be permanently deleted.</string>
+    <string name="file_manager_invalid_name">Enter a valid name without slashes.</string>
+    <string name="file_manager_exists">An item with this name already exists.</string>
+    <string name="file_manager_error">Operation failed: %1$s</string>
+    <string name="file_manager_loading">Importing…</string>
+    <string name="file_manager_no_viewer">No app can open this file.</string>
+    <string name="file_manager_up">Go to parent folder</string>
+    <string name="file_manager_item_options">Options for %1$s</string>
+</resources>

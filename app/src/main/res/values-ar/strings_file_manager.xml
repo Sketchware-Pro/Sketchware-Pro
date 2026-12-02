@@ -1,0 +1,23 @@
+<resources>
+    <string name="file_manager_title">مدير الملفات</string>
+    <string name="file_manager_description">تصفح وإدارة ملفات المشروع</string>
+    <string name="file_manager_root">ملفات المشروع (Assets)</string>
+    <string name="file_manager_search">البحث عن الملفات والمجلدات</string>
+    <string name="file_manager_empty">لا توجد ملفات أو مجلدات</string>
+    <string name="file_manager_add">إضافة ملف أو مجلد</string>
+    <string name="file_manager_import_file">استيراد ملف من الهاتف</string>
+    <string name="file_manager_create_file">إنشاء ملف</string>
+    <string name="file_manager_import_folder">استيراد مجلد من الهاتف</string>
+    <string name="file_manager_create_folder">إنشاء مجلد</string>
+    <string name="file_manager_name">الاسم</string>
+    <string name="file_manager_rename">تعديل الاسم</string>
+    <string name="file_manager_delete">حذف</string>
+    <string name="file_manager_delete_confirm">حذف «%1$s»؟ سيتم حذف المجلدات ومحتوياتها نهائيًا.</string>
+    <string name="file_manager_invalid_name">أدخل اسمًا صالحًا بدون شرطات مائلة.</string>
+    <string name="file_manager_exists">يوجد عنصر بهذا الاسم بالفعل.</string>
+    <string name="file_manager_error">فشلت العملية: %1$s</string>
+    <string name="file_manager_loading">جارٍ الاستيراد…</string>
+    <string name="file_manager_no_viewer">لا يوجد تطبيق لفتح هذا الملف.</string>
+    <string name="file_manager_up">الانتقال إلى المجلد السابق</string>
+    <string name="file_manager_item_options">خيارات %1$s</string>
+</resources>

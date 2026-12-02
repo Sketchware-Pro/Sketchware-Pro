@@ -84,6 +84,7 @@
         <activity
             android:name="com.besome.sketch.export.ExportProjectActivity"
             android:configChanges="orientation|screenSize" />
+        <activity android:name="pro.sketchware.activities.filemanager.FileManagerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="com.besome.sketch.design.DesignActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard"
