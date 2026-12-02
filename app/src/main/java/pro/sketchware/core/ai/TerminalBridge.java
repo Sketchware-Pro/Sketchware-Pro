@@ -208,15 +208,16 @@ public final class TerminalBridge {
                     .readTimeout(60, TimeUnit.SECONDS)
                     .build();
 
-            String baseUrl = settings.getOpenCodeUrl();
-            String sessionId = OpenCodePairProvider.ensureSession(client, baseUrl, scId, settings, workingDir);
+            String baseUrl = settings.getOpenCodeBaseUrl();
+            String prefix = settings.getOpenCodeApiPrefix();
+            String sessionId = OpenCodePairProvider.ensureSession(client, baseUrl, prefix, scId, settings, workingDir);
 
             JsonObject body = new JsonObject();
             body.addProperty("command", command);
             body.addProperty("agent", "build");
 
             Request.Builder reqBuilder = new Request.Builder()
-                    .url(baseUrl + "/session/" + sessionId + "/shell")
+                    .url(baseUrl + prefix + "/session/" + sessionId + "/shell")
                     .post(RequestBody.create(GSON.toJson(body), JSON_TYPE))
                     .addHeader("x-opencode-directory", workingDir.getAbsolutePath());
 

@@ -18,8 +18,7 @@ public final class AiProviderRegistry {
 
     private AiProviderRegistry() {
         registerProvider(new OpenCodePairProvider());
-        registerProvider(new TerminalCliProvider());
-        registerProvider(new OpenAiCompatibleProvider());
+        registerProvider(new ArenaApiProvider());
     }
 
     public static AiProviderRegistry getInstance() {

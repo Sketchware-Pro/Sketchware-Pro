@@ -31,6 +31,7 @@ import pro.sketchware.core.ai.AiChatMessage;
 import pro.sketchware.core.ai.AiChatProvider;
 import pro.sketchware.core.ai.AiChatRepository;
 import pro.sketchware.core.ai.AiProviderRegistry;
+import pro.sketchware.core.ai.OpenCodePairProvider;
 import pro.sketchware.core.ai.ProjectContextBuilder;
 import pro.sketchware.core.ai.TerminalBridge;
 import pro.sketchware.databinding.ActivityAiAgentBinding;
@@ -55,7 +56,15 @@ public class AiAgentActivity extends BaseAppCompatActivity {
 
     private final ActivityResultLauncher<Intent> settingsLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
-            result -> refreshStatusBar()
+            result -> {
+                refreshStatusBar();
+                if (result.getResultCode() == RESULT_OK && result.getData() != null
+                        && result.getData().getBooleanExtra(AiAgentSettingsActivity.EXTRA_NEW_SESSION_STARTED, false)) {
+                    String sessionId = result.getData().getStringExtra(AiAgentSettingsActivity.EXTRA_SESSION_ID);
+                    startFreshUiSession("Connected to OpenCode! Fresh session ready"
+                            + (sessionId != null && !sessionId.isEmpty() ? ": `" + sessionId + "`" : "."));
+                }
+            }
     );
 
     @Override
@@ -260,10 +269,54 @@ public class AiAgentActivity extends BaseAppCompatActivity {
         binding.tvTerminalCwd.setText("cwd: " + workingDir.getAbsolutePath());
     }
 
+    private void startFreshUiSession(String systemBanner) {
+        repository.clearMessages(scId);
+        messages.clear();
+        messages.add(new AiChatMessage(
+                AiChatMessage.Role.SYSTEM,
+                systemBanner + "\n\n" + getString(R.string.ai_agent_welcome_message, projectName, scId),
+                "Ai Agent"
+        ));
+        adapter.setMessages(messages);
+        repository.saveMessages(scId, messages);
+        scrollToBottom();
+    }
+
     private void sendCurrentMessage() {
         if (isSending) return;
         String text = Helper.getText(binding.etMessage).trim();
         if (text.isEmpty()) return;
+
+        // If user pastes an OpenCode /auth/connect/<code > URL directly in chat, connect & start a new session immediately
+        if ((text.startsWith("http://") || text.startsWith("https://")) && text.contains("/auth/connect/") && !text.contains("\n") && !text.contains(" ")) {
+            binding.etMessage.setText("");
+            settings.setProviderId(AiAgentSettings.PROVIDER_OPENCODE_PAIR);
+            refreshStatusBar();
+            setSendingState(true);
+            OpenCodePairProvider oc = (OpenCodePairProvider) AiProviderRegistry.getInstance()
+                    .getProvider(AiAgentSettings.PROVIDER_OPENCODE_PAIR);
+            oc.connectAndStartFreshSession(this, scId, settings, text, new OpenCodePairProvider.ConnectCallback() {
+                @Override
+                public void onConnected(String sessionId, String statusMessage) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        setSendingState(false);
+                        refreshStatusBar();
+                        startFreshUiSession(statusMessage);
+                    });
+                }
+
+                @Override
+                public void onError(String errorMessage) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        setSendingState(false);
+                        appendMessage(new AiChatMessage(AiChatMessage.Role.SYSTEM, errorMessage, "OpenCode Link"));
+                    });
+                }
+            });
+            return;
+        }
 
         AiChatProvider provider = AiProviderRegistry.getInstance().getProvider(settings.getProviderId());
         if (!provider.isConfigured(settings)) {

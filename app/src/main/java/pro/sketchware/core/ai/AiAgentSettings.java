@@ -2,6 +2,7 @@ package pro.sketchware.core.ai;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 
 import java.io.File;
 
@@ -11,10 +12,14 @@ public class AiAgentSettings {
     private static final String PREFS_NAME = "ai_agent_settings";
 
     private static final String KEY_PROVIDER_ID = "provider_id";
-    private static final String KEY_OPENCODE_URL = "opencode_url";
-    private static final String KEY_OPENCODE_PAIR_CODE = "opencode_pair_code";
-    private static final String KEY_OPENCODE_MODEL = "opencode_model";
+    private static final String KEY_OPENCODE_CONNECT_URL = "opencode_connect_url";
+    private static final String KEY_OPENCODE_BASE_URL = "opencode_base_url";
+    private static final String KEY_OPENCODE_TOKEN = "opencode_token";
+    private static final String KEY_OPENCODE_API_PREFIX = "opencode_api_prefix";
     private static final String KEY_OPENCODE_SESSION_PREFIX = "opencode_session_";
+
+    private static final String KEY_ARENA_API_KEY = "arena_api_key";
+    private static final String KEY_ARENA_MODEL = "arena_model";
 
     private static final String KEY_TERMINAL_ENABLED = "terminal_enabled";
     private static final String KEY_TERMINAL_MODE = "terminal_mode";
@@ -22,13 +27,8 @@ public class AiAgentSettings {
     private static final String KEY_WORKSPACE_MODE = "workspace_mode";
     private static final String KEY_AUTO_EXECUTE = "auto_execute_terminal";
 
-    private static final String KEY_CUSTOM_API_URL = "custom_api_url";
-    private static final String KEY_CUSTOM_API_KEY = "custom_api_key";
-    private static final String KEY_CUSTOM_API_MODEL = "custom_api_model";
-
     public static final String PROVIDER_OPENCODE_PAIR = "opencode_pair";
-    public static final String PROVIDER_TERMINAL_CLI = "terminal_cli";
-    public static final String PROVIDER_OPENAI_COMPATIBLE = "openai_compatible";
+    public static final String PROVIDER_ARENA_API = "arena_api";
 
     public static final String TERMINAL_MODE_LOCAL_SHELL = "local_shell";
     public static final String TERMINAL_MODE_TERMUX = "termux";
@@ -44,43 +44,51 @@ public class AiAgentSettings {
     }
 
     public String getProviderId() {
-        return prefs.getString(KEY_PROVIDER_ID, PROVIDER_OPENCODE_PAIR);
+        String id = prefs.getString(KEY_PROVIDER_ID, PROVIDER_OPENCODE_PAIR);
+        if (!PROVIDER_OPENCODE_PAIR.equals(id) && !PROVIDER_ARENA_API.equals(id)) {
+            return PROVIDER_OPENCODE_PAIR;
+        }
+        return id;
     }
 
     public void setProviderId(String providerId) {
         prefs.edit().putString(KEY_PROVIDER_ID, providerId).apply();
     }
 
-    public String getOpenCodeUrl() {
-        String raw = prefs.getString(KEY_OPENCODE_URL, "http://127.0.0.1:4096").trim();
-        if (raw.isEmpty()) return "http://127.0.0.1:4096";
-        if (!raw.startsWith("http://") && !raw.startsWith("https://")) {
-            raw = "http://" + raw;
+    public String getOpenCodeConnectUrl() {
+        return prefs.getString(KEY_OPENCODE_CONNECT_URL, "").trim();
+    }
+
+    public void setOpenCodeConnectUrl(String url) {
+        prefs.edit().putString(KEY_OPENCODE_CONNECT_URL, url == null ? "" : url.trim()).apply();
+    }
+
+    public String getOpenCodeBaseUrl() {
+        String saved = prefs.getString(KEY_OPENCODE_BASE_URL, "").trim();
+        if (!saved.isEmpty()) {
+            return saved;
         }
-        while (raw.endsWith("/")) {
-            raw = raw.substring(0, raw.length() - 1);
-        }
-        return raw;
+        return extractOrigin(getOpenCodeConnectUrl());
     }
 
-    public void setOpenCodeUrl(String url) {
-        prefs.edit().putString(KEY_OPENCODE_URL, url == null ? "" : url.trim()).apply();
+    public void setOpenCodeBaseUrl(String baseUrl) {
+        prefs.edit().putString(KEY_OPENCODE_BASE_URL, normalizeBaseUrl(baseUrl)).apply();
     }
 
-    public String getOpenCodePairCode() {
-        return prefs.getString(KEY_OPENCODE_PAIR_CODE, "").trim();
+    public String getOpenCodeToken() {
+        return prefs.getString(KEY_OPENCODE_TOKEN, "").trim();
     }
 
-    public void setOpenCodePairCode(String code) {
-        prefs.edit().putString(KEY_OPENCODE_PAIR_CODE, code == null ? "" : code.trim()).apply();
+    public void setOpenCodeToken(String token) {
+        prefs.edit().putString(KEY_OPENCODE_TOKEN, token == null ? "" : token.trim()).apply();
     }
 
-    public String getOpenCodeModel() {
-        return prefs.getString(KEY_OPENCODE_MODEL, "").trim();
+    public String getOpenCodeApiPrefix() {
+        return prefs.getString(KEY_OPENCODE_API_PREFIX, "/api");
     }
 
-    public void setOpenCodeModel(String model) {
-        prefs.edit().putString(KEY_OPENCODE_MODEL, model == null ? "" : model.trim()).apply();
+    public void setOpenCodeApiPrefix(String prefix) {
+        prefs.edit().putString(KEY_OPENCODE_API_PREFIX, prefix == null ? "" : prefix).apply();
     }
 
     public String getOpenCodeSessionId(String scId) {
@@ -89,6 +97,23 @@ public class AiAgentSettings {
 
     public void setOpenCodeSessionId(String scId, String sessionId) {
         prefs.edit().putString(KEY_OPENCODE_SESSION_PREFIX + scId, sessionId == null ? "" : sessionId).apply();
+    }
+
+    public String getArenaApiKey() {
+        return prefs.getString(KEY_ARENA_API_KEY, "").trim();
+    }
+
+    public void setArenaApiKey(String key) {
+        prefs.edit().putString(KEY_ARENA_API_KEY, key == null ? "" : key.trim()).apply();
+    }
+
+    public String getArenaModel() {
+        String model = prefs.getString(KEY_ARENA_MODEL, ArenaApiProvider.DEFAULT_MODEL).trim();
+        return model.isEmpty() ? ArenaApiProvider.DEFAULT_MODEL : model;
+    }
+
+    public void setArenaModel(String model) {
+        prefs.edit().putString(KEY_ARENA_MODEL, model == null ? "" : model.trim()).apply();
     }
 
     public boolean isTerminalEnabled() {
@@ -132,35 +157,6 @@ public class AiAgentSettings {
         prefs.edit().putBoolean(KEY_AUTO_EXECUTE, autoExecute).apply();
     }
 
-    public String getCustomApiUrl() {
-        String raw = prefs.getString(KEY_CUSTOM_API_URL, "https://api.openai.com/v1").trim();
-        while (raw.endsWith("/")) {
-            raw = raw.substring(0, raw.length() - 1);
-        }
-        return raw;
-    }
-
-    public void setCustomApiUrl(String url) {
-        prefs.edit().putString(KEY_CUSTOM_API_URL, url == null ? "" : url.trim()).apply();
-    }
-
-    public String getCustomApiKey() {
-        return prefs.getString(KEY_CUSTOM_API_KEY, "").trim();
-    }
-
-    public void setCustomApiKey(String key) {
-        prefs.edit().putString(KEY_CUSTOM_API_KEY, key == null ? "" : key.trim()).apply();
-    }
-
-    public String getCustomApiModel() {
-        String model = prefs.getString(KEY_CUSTOM_API_MODEL, "gpt-4o-mini").trim();
-        return model.isEmpty() ? "gpt-4o-mini" : model;
-    }
-
-    public void setCustomApiModel(String model) {
-        prefs.edit().putString(KEY_CUSTOM_API_MODEL, model == null ? "" : model.trim()).apply();
-    }
-
     public File resolveProjectDir(String scId) {
         String path = WORKSPACE_SKETCHWARE.equals(getWorkspaceMode())
                 ? wq.b(scId)
@@ -178,8 +174,37 @@ public class AiAgentSettings {
         if (TERMINAL_MODE_LOCAL_SHELL.equals(mode)) {
             return new File(getShellPath()).exists();
         } else if (TERMINAL_MODE_OPENCODE_SHELL.equals(mode)) {
-            return !getOpenCodeUrl().isEmpty();
+            return !getOpenCodeBaseUrl().isEmpty();
         }
         return true;
+    }
+
+    public static String extractOrigin(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return "";
+        String normalized = rawUrl.trim();
+        if (!normalized.startsWith("http://") && !normalized.startsWith("https://")) {
+            normalized = "http://" + normalized;
+        }
+        try {
+            Uri uri = Uri.parse(normalized);
+            if (uri.getScheme() != null && uri.getAuthority() != null) {
+                return uri.getScheme() + "://" + uri.getAuthority();
+            }
+        } catch (Exception ignored) {
+        }
+        return normalizeBaseUrl(normalized);
+    }
+
+    public static String normalizeBaseUrl(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.isEmpty()) return "";
+        if (!s.startsWith("http://") && !s.startsWith("https://")) {
+            s = "http://" + s;
+        }
+        while (s.endsWith("/")) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s;
     }
 }

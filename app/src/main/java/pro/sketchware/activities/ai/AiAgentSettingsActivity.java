@@ -1,6 +1,6 @@
 package pro.sketchware.activities.ai;
 
-import android.net.Uri;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RadioGroup;
@@ -8,7 +8,6 @@ import android.widget.RadioGroup;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 
-import java.io.File;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,12 +17,16 @@ import pro.sketchware.R;
 import pro.sketchware.core.ai.AiAgentSettings;
 import pro.sketchware.core.ai.AiChatProvider;
 import pro.sketchware.core.ai.AiProviderRegistry;
+import pro.sketchware.core.ai.OpenCodePairProvider;
 import pro.sketchware.core.ai.TerminalBridge;
 import pro.sketchware.databinding.ActivityAiAgentSettingsBinding;
 import pro.sketchware.utility.SketchwareUtil;
 import pro.sketchware.utility.UI;
 
 public class AiAgentSettingsActivity extends BaseAppCompatActivity {
+    public static final String EXTRA_NEW_SESSION_STARTED = "new_session_started";
+    public static final String EXTRA_SESSION_ID = "session_id";
+
     private ActivityAiAgentSettingsBinding binding;
     private AiAgentSettings settings;
     private String scId;
@@ -79,10 +82,24 @@ public class AiAgentSettingsActivity extends BaseAppCompatActivity {
         }
     }
 
+    private void selectProviderRadio(String providerId) {
+        for (int i = 0; i < binding.rgProviders.getChildCount(); i++) {
+            View child = binding.rgProviders.getChildAt(i);
+            if (providerId.equals(child.getTag())) {
+                binding.rgProviders.check(child.getId());
+                break;
+            }
+        }
+    }
+
     private void loadSettingsIntoViews() {
-        binding.etOpencodeUrl.setText(settings.getOpenCodeUrl());
-        binding.etOpencodePairCode.setText(settings.getOpenCodePairCode());
-        binding.etOpencodeModel.setText(settings.getOpenCodeModel());
+        String existingLink = !settings.getOpenCodeConnectUrl().isEmpty()
+                ? settings.getOpenCodeConnectUrl()
+                : settings.getOpenCodeBaseUrl();
+        binding.etOpencodeLink.setText(existingLink);
+
+        binding.etArenaApiKey.setText(settings.getArenaApiKey());
+        binding.etArenaModel.setText(settings.getArenaModel());
 
         binding.switchTerminalEnabled.setChecked(settings.isTerminalEnabled());
         String termMode = settings.getTerminalMode();
@@ -101,10 +118,6 @@ public class AiAgentSettingsActivity extends BaseAppCompatActivity {
             binding.rgWorkspaceMode.check(R.id.rb_workspace_gradle);
         }
         binding.switchAutoExecute.setChecked(settings.isAutoExecuteTerminal());
-
-        binding.etCustomApiUrl.setText(settings.getCustomApiUrl());
-        binding.etCustomApiKey.setText(settings.getCustomApiKey());
-        binding.etCustomApiModel.setText(settings.getCustomApiModel());
     }
 
     private void saveViewsToSettings() {
@@ -116,9 +129,15 @@ public class AiAgentSettingsActivity extends BaseAppCompatActivity {
             }
         }
 
-        settings.setOpenCodeUrl(Helper.getText(binding.etOpencodeUrl));
-        settings.setOpenCodePairCode(Helper.getText(binding.etOpencodePairCode));
-        settings.setOpenCodeModel(Helper.getText(binding.etOpencodeModel));
+        String rawLink = Helper.getText(binding.etOpencodeLink).trim();
+        if (!rawLink.isEmpty()) {
+            String normalized = AiAgentSettings.normalizeBaseUrl(rawLink);
+            settings.setOpenCodeConnectUrl(normalized);
+            settings.setOpenCodeBaseUrl(AiAgentSettings.extractOrigin(normalized));
+        }
+
+        settings.setArenaApiKey(Helper.getText(binding.etArenaApiKey));
+        settings.setArenaModel(Helper.getText(binding.etArenaModel));
 
         settings.setTerminalEnabled(binding.switchTerminalEnabled.isChecked());
         int termModeId = binding.rgTerminalMode.getCheckedRadioButtonId();
@@ -136,34 +155,60 @@ public class AiAgentSettingsActivity extends BaseAppCompatActivity {
                 ? AiAgentSettings.WORKSPACE_SKETCHWARE
                 : AiAgentSettings.WORKSPACE_GRADLE);
         settings.setAutoExecuteTerminal(binding.switchAutoExecute.isChecked());
-
-        settings.setCustomApiUrl(Helper.getText(binding.etCustomApiUrl));
-        settings.setCustomApiKey(Helper.getText(binding.etCustomApiKey));
-        settings.setCustomApiModel(Helper.getText(binding.etCustomApiModel));
     }
 
     private void wireActions() {
-        binding.btnTestOpencode.setOnClickListener(v -> {
+        binding.btnConnectOpencode.setOnClickListener(v -> {
+            selectProviderRadio(AiAgentSettings.PROVIDER_OPENCODE_PAIR);
             saveViewsToSettings();
-            showTestOutput("Testing OpenCode Pair connection…");
-            AiChatProvider openCode = AiProviderRegistry.getInstance()
+
+            String link = Helper.getText(binding.etOpencodeLink).trim();
+            if (link.isEmpty()) {
+                SketchwareUtil.toastError("Please paste the OpenCode link first.");
+                return;
+            }
+
+            binding.btnConnectOpencode.setEnabled(false);
+            showTestOutput(getString(R.string.ai_agent_opencode_connecting));
+
+            OpenCodePairProvider provider = (OpenCodePairProvider) AiProviderRegistry.getInstance()
                     .getProvider(AiAgentSettings.PROVIDER_OPENCODE_PAIR);
-            openCode.testConnection(this, scId, settings, (success, statusMessage) ->
-                    runOnUiThread(() -> showTestOutput((success ? "[OK] " : "[ERROR] ") + statusMessage)));
+            provider.connectAndStartFreshSession(this, scId, settings, link, new OpenCodePairProvider.ConnectCallback() {
+                @Override
+                public void onConnected(String sessionId, String statusMessage) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.btnConnectOpencode.setEnabled(true);
+                        showTestOutput("[OK] " + statusMessage);
+                        SketchwareUtil.toast("Connected! Starting new session…");
+
+                        Intent data = new Intent();
+                        data.putExtra(EXTRA_NEW_SESSION_STARTED, true);
+                        data.putExtra(EXTRA_SESSION_ID, sessionId);
+                        setResult(RESULT_OK, data);
+                        finish();
+                    });
+                }
+
+                @Override
+                public void onError(String errorMessage) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.btnConnectOpencode.setEnabled(true);
+                        showTestOutput("[ERROR] " + errorMessage);
+                    });
+                }
+            });
         });
 
-        binding.btnStartOpencodeTermux.setOnClickListener(v -> {
+        binding.btnTestArena.setOnClickListener(v -> {
+            selectProviderRadio(AiAgentSettings.PROVIDER_ARENA_API);
             saveViewsToSettings();
-            File workingDir = settings.resolveProjectDir(scId);
-            int port = extractPort(settings.getOpenCodeUrl());
-            executor.execute(() -> {
-                TerminalBridge.TerminalResult result = TerminalBridge.launchOpenCodePairInTermux(
-                        this,
-                        workingDir,
-                        port
-                );
-                runOnUiThread(() -> showTestOutput(result.output));
-            });
+            showTestOutput("Testing Arena API (https://api.arena.ai/v1)…");
+            AiChatProvider arena = AiProviderRegistry.getInstance()
+                    .getProvider(AiAgentSettings.PROVIDER_ARENA_API);
+            arena.testConnection(this, scId, settings, (success, statusMessage) ->
+                    runOnUiThread(() -> showTestOutput((success ? "[OK] " : "[ERROR] ") + statusMessage)));
         });
 
         binding.btnTestTerminal.setOnClickListener(v -> {
@@ -182,15 +227,6 @@ public class AiAgentSettingsActivity extends BaseAppCompatActivity {
             });
         });
 
-        binding.btnTestCustomApi.setOnClickListener(v -> {
-            saveViewsToSettings();
-            showTestOutput("Testing OpenAI-compatible endpoint…");
-            AiChatProvider custom = AiProviderRegistry.getInstance()
-                    .getProvider(AiAgentSettings.PROVIDER_OPENAI_COMPATIBLE);
-            custom.testConnection(this, scId, settings, (success, statusMessage) ->
-                    runOnUiThread(() -> showTestOutput((success ? "[OK] " : "[ERROR] ") + statusMessage)));
-        });
-
         binding.btnSaveSettings.setOnClickListener(v -> {
             saveViewsToSettings();
             SketchwareUtil.toast(getString(R.string.common_word_saved));
@@ -203,14 +239,5 @@ public class AiAgentSettingsActivity extends BaseAppCompatActivity {
         if (isFinishing() || isDestroyed()) return;
         binding.tvTestResult.setVisibility(View.VISIBLE);
         binding.tvTestResult.setText(text);
-    }
-
-    private int extractPort(String url) {
-        try {
-            int p = Uri.parse(url).getPort();
-            return p > 0 ? p : 4096;
-        } catch (Exception ignored) {
-            return 4096;
-        }
     }
 }

@@ -24,6 +24,11 @@ public class OpenCodePairProvider implements AiChatProvider {
     private static final MediaType JSON_TYPE = MediaType.get("application/json; charset=utf-8");
     private static final Gson GSON = new Gson();
 
+    public interface ConnectCallback {
+        void onConnected(String sessionId, String statusMessage);
+        void onError(String errorMessage);
+    }
+
     private final OkHttpClient client = new OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(120, TimeUnit.SECONDS)
@@ -42,7 +47,55 @@ public class OpenCodePairProvider implements AiChatProvider {
 
     @Override
     public boolean isConfigured(AiAgentSettings settings) {
-        return !settings.getOpenCodeUrl().isEmpty();
+        return !settings.getOpenCodeBaseUrl().isEmpty() || !settings.getOpenCodeConnectUrl().isEmpty();
+    }
+
+    /**
+     * Redeems an OpenCode connect link (e.g. http://127.0.0.1:49374/auth/connect/<code >),
+     * detects the API surface (/api for OpenCode v2 or root for v1), and immediately creates
+     * a fresh session scoped to the active project.
+     */
+    public void connectAndStartFreshSession(
+            Context context,
+            String scId,
+            AiAgentSettings settings,
+            String rawLink,
+            ConnectCallback callback
+    ) {
+        new Thread(() -> {
+            try {
+                String normalized = AiAgentSettings.normalizeBaseUrl(rawLink);
+                if (normalized.isEmpty()) {
+                    callback.onError("Please enter the OpenCode connection link.");
+                    return;
+                }
+
+                settings.setOpenCodeConnectUrl(normalized);
+                String origin = AiAgentSettings.extractOrigin(normalized);
+                settings.setOpenCodeBaseUrl(origin);
+
+                File projectDir = settings.resolveProjectDir(scId);
+
+                if (normalized.contains("/auth/connect/")) {
+                    redeemConnectLink(client, normalized, settings, projectDir);
+                }
+
+                String prefix = detectApiPrefix(client, origin, settings, projectDir);
+                settings.setOpenCodeApiPrefix(prefix);
+
+                // Always create a fresh session right after connecting
+                settings.setOpenCodeSessionId(scId, "");
+                String sessionId = createSession(client, origin, prefix, scId, settings, projectDir);
+                settings.setOpenCodeSessionId(scId, sessionId);
+
+                callback.onConnected(
+                        sessionId,
+                        "Connected to " + origin + " (" + (prefix.isEmpty() ? "v1" : "v2") + ")\nNew session ready: " + sessionId
+                );
+            } catch (Exception e) {
+                callback.onError("Connection failed: " + e.getMessage());
+            }
+        }).start();
     }
 
     @Override
@@ -57,24 +110,36 @@ public class OpenCodePairProvider implements AiChatProvider {
     ) {
         new Thread(() -> {
             try {
-                String baseUrl = settings.getOpenCodeUrl();
-                File projectDir = settings.resolveProjectDir(scId);
-                String pairCode = settings.getOpenCodePairCode();
-                if (!pairCode.isEmpty()) {
-                    tryPairIfSupported(client, baseUrl, pairCode, projectDir);
+                String baseUrl = settings.getOpenCodeBaseUrl();
+                if (baseUrl.isEmpty()) {
+                    callback.onError("Please paste your OpenCode connect link first.");
+                    return;
                 }
 
-                String sessionId = ensureSession(client, baseUrl, scId, settings, projectDir);
-                String reply = postMessage(baseUrl, sessionId, settings, projectDir, userMessage, projectContext, history.size() <= 1);
-                if (reply == null) {
-                    // Session might have been reset on the OpenCode server; recreate once.
-                    settings.setOpenCodeSessionId(scId, "");
-                    sessionId = ensureSession(client, baseUrl, scId, settings, projectDir);
-                    reply = postMessage(baseUrl, sessionId, settings, projectDir, userMessage, projectContext, true);
+                File projectDir = settings.resolveProjectDir(scId);
+
+                // If the user saved a /auth/connect/ URL without tapping Connect first, redeem it once now
+                String connectUrl = settings.getOpenCodeConnectUrl();
+                if (settings.getOpenCodeToken().isEmpty() && connectUrl.contains("/auth/connect/")) {
+                    redeemConnectLink(client, connectUrl, settings, projectDir);
+                    String detected = detectApiPrefix(client, baseUrl, settings, projectDir);
+                    settings.setOpenCodeApiPrefix(detected);
                 }
-                callback.onSuccess(reply != null ? reply : "(empty response from opencode pair)");
+
+                String prefix = settings.getOpenCodeApiPrefix();
+                String sessionId = ensureSession(client, baseUrl, prefix, scId, settings, projectDir);
+
+                String reply = postMessage(baseUrl, prefix, sessionId, settings, projectDir, userMessage, projectContext, history.size() <= 1);
+                if (reply == null) {
+                    // Session missing/expired on server; create a fresh one automatically
+                    settings.setOpenCodeSessionId(scId, "");
+                    sessionId = createSession(client, baseUrl, prefix, scId, settings, projectDir);
+                    settings.setOpenCodeSessionId(scId, sessionId);
+                    reply = postMessage(baseUrl, prefix, sessionId, settings, projectDir, userMessage, projectContext, true);
+                }
+                callback.onSuccess(reply != null ? reply : "(empty response from OpenCode)");
             } catch (Exception e) {
-                callback.onError("OpenCode Pair error: " + e.getMessage());
+                callback.onError("OpenCode error: " + e.getMessage());
             }
         }).start();
     }
@@ -86,69 +151,125 @@ public class OpenCodePairProvider implements AiChatProvider {
             AiAgentSettings settings,
             TestCallback callback
     ) {
-        new Thread(() -> {
-            try {
-                String baseUrl = settings.getOpenCodeUrl();
-                File projectDir = settings.resolveProjectDir(scId);
-                String pairCode = settings.getOpenCodePairCode();
-                String pairNote = "";
-                if (!pairCode.isEmpty()) {
-                    pairNote = tryPairIfSupported(client, baseUrl, pairCode, projectDir);
-                }
-
-                Request.Builder healthReq = new Request.Builder()
-                        .url(baseUrl + "/global/health")
-                        .get()
-                        .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
-
-                try (Response resp = executeWithAuth(client, healthReq, settings)) {
-                    if (resp.isSuccessful()) {
-                        String body = resp.body() != null ? resp.body().string() : "";
-                        callback.onResult(true, "Connected to OpenCode (" + baseUrl + ")"
-                                + (pairNote.isEmpty() ? "" : "\n" + pairNote)
-                                + (body.isEmpty() ? "" : "\n" + body));
-                        return;
-                    }
-                }
-
-                // Fallback probe to /session for servers without /global/health
-                Request.Builder sessReq = new Request.Builder()
-                        .url(baseUrl + "/session")
-                        .get()
-                        .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
-
-                try (Response resp = executeWithAuth(client, sessReq, settings)) {
-                    if (resp.isSuccessful()) {
-                        callback.onResult(true, "Connected to OpenCode (" + baseUrl + ")");
-                    } else {
-                        callback.onResult(false, "HTTP " + resp.code() + " from " + baseUrl);
-                    }
-                }
-            } catch (Exception e) {
-                callback.onResult(false, "Connection failed: " + e.getMessage()
-                        + "\nTip: Run 'opencode pair --port 4096' or 'opencode serve --port 4096' in Terminal/Termux.");
+        String link = !settings.getOpenCodeConnectUrl().isEmpty()
+                ? settings.getOpenCodeConnectUrl()
+                : settings.getOpenCodeBaseUrl();
+        connectAndStartFreshSession(context, scId, settings, link, new ConnectCallback() {
+            @Override
+            public void onConnected(String sessionId, String statusMessage) {
+                callback.onResult(true, statusMessage);
             }
-        }).start();
+
+            @Override
+            public void onError(String errorMessage) {
+                callback.onResult(false, errorMessage);
+            }
+        });
+    }
+
+    private static void redeemConnectLink(
+            OkHttpClient client,
+            String connectUrl,
+            AiAgentSettings settings,
+            File projectDir
+    ) throws IOException {
+        Request req = new Request.Builder()
+                .url(connectUrl)
+                .get()
+                .addHeader("Accept", "application/json")
+                .addHeader("x-opencode-directory", projectDir.getAbsolutePath())
+                .build();
+
+        try (Response resp = client.newCall(req).execute()) {
+            String body = resp.body() != null ? resp.body().string() : "";
+            if (!resp.isSuccessful()) {
+                throw new IOException("Connect link failed (HTTP " + resp.code() + "): " + body);
+            }
+            JsonObject obj = GSON.fromJson(body, JsonObject.class);
+            String token = "";
+            if (obj != null) {
+                if (obj.has("token") && obj.get("token").isJsonPrimitive()) {
+                    token = obj.get("token").getAsString();
+                } else if (obj.has("sessionToken") && obj.get("sessionToken").isJsonPrimitive()) {
+                    token = obj.get("sessionToken").getAsString();
+                } else if (obj.has("password") && obj.get("password").isJsonPrimitive()) {
+                    token = obj.get("password").getAsString();
+                } else if (obj.has("access_token") && obj.get("access_token").isJsonPrimitive()) {
+                    token = obj.get("access_token").getAsString();
+                }
+            }
+            if (token.isEmpty()) {
+                throw new IOException("No token returned from /auth/connect endpoint: " + body);
+            }
+            settings.setOpenCodeToken(token);
+            // Clear the single-use connect path from connectUrl? Keep origin only so retries never re-redeem an expired code.
+            settings.setOpenCodeConnectUrl(settings.getOpenCodeBaseUrl());
+        }
+    }
+
+    static String detectApiPrefix(
+            OkHttpClient client,
+            String baseUrl,
+            AiAgentSettings settings,
+            File projectDir
+    ) {
+        // OpenCode v2 exposes /api/info and /api/health returning JSON; v1 returns HTML for SPA routes
+        String[] v2Probes = {"/api/info", "/api/health", "/api/session"};
+        for (String path : v2Probes) {
+            if (isJsonSuccess(client, baseUrl + path, settings, projectDir)) {
+                return "/api";
+            }
+        }
+        String[] v1Probes = {"/global/health", "/session"};
+        for (String path : v1Probes) {
+            if (isJsonSuccess(client, baseUrl + path, settings, projectDir)) {
+                return "";
+            }
+        }
+        return "/api";
+    }
+
+    private static boolean isJsonSuccess(
+            OkHttpClient client,
+            String url,
+            AiAgentSettings settings,
+            File projectDir
+    ) {
+        Request.Builder builder = new Request.Builder()
+                .url(url)
+                .get()
+                .addHeader("Accept", "application/json")
+                .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
+        try (Response resp = executeWithAuth(client, builder, settings)) {
+            if (!resp.isSuccessful()) return false;
+            String contentType = resp.header("Content-Type", "");
+            if (contentType != null && contentType.toLowerCase().contains("text/html")) {
+                return false;
+            }
+            String body = resp.body() != null ? resp.body().string().trim() : "";
+            return body.startsWith("{") || body.startsWith("[");
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     static Response executeWithAuth(OkHttpClient client, Request.Builder baseBuilder, AiAgentSettings settings) throws IOException {
-        String code = settings.getOpenCodePairCode();
-        if (code.isEmpty()) {
+        String token = settings.getOpenCodeToken();
+        if (token.isEmpty()) {
             return client.newCall(baseBuilder.build()).execute();
         }
 
         String basicHeader;
-        if (code.contains(":") && !code.startsWith("Bearer ")) {
-            String[] parts = code.split(":", 2);
+        if (token.contains(":") && !token.startsWith("Bearer ")) {
+            String[] parts = token.split(":", 2);
             basicHeader = Credentials.basic(parts[0], parts[1]);
         } else {
-            basicHeader = Credentials.basic("opencode", code);
+            basicHeader = Credentials.basic("opencode", token);
         }
 
-        // First try HTTP Basic Auth (used by `opencode serve` server password)
         Request basicReq = baseBuilder.build().newBuilder()
                 .header("Authorization", basicHeader)
-                .header("X-OpenCode-Pair-Code", code)
+                .header("Accept", "application/json")
                 .build();
         Response resp = client.newCall(basicReq).execute();
         if (resp.code() != 401) {
@@ -156,40 +277,18 @@ public class OpenCodePairProvider implements AiChatProvider {
         }
         resp.close();
 
-        // Fallback to Bearer token (used by `opencode pair` / proxy tokens)
-        String bearer = code.startsWith("Bearer ") ? code : "Bearer " + code;
+        String bearer = token.startsWith("Bearer ") ? token : "Bearer " + token;
         Request bearerReq = baseBuilder.build().newBuilder()
                 .header("Authorization", bearer)
-                .header("X-OpenCode-Pair-Code", code)
+                .header("Accept", "application/json")
                 .build();
         return client.newCall(bearerReq).execute();
-    }
-
-    private static String tryPairIfSupported(OkHttpClient client, String baseUrl, String pairCode, File projectDir) {
-        try {
-            JsonObject payload = new JsonObject();
-            payload.addProperty("code", pairCode);
-            payload.addProperty("token", pairCode);
-            Request req = new Request.Builder()
-                    .url(baseUrl + "/pair")
-                    .post(RequestBody.create(GSON.toJson(payload), JSON_TYPE))
-                    .addHeader("x-opencode-directory", projectDir.getAbsolutePath())
-                    .addHeader("Authorization", "Bearer " + pairCode)
-                    .addHeader("X-OpenCode-Pair-Code", pairCode)
-                    .build();
-            try (Response resp = client.newCall(req).execute()) {
-                if (resp.isSuccessful()) {
-                    return "Paired with code.";
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        return "";
     }
 
     static String ensureSession(
             OkHttpClient client,
             String baseUrl,
+            String apiPrefix,
             String scId,
             AiAgentSettings settings,
             File projectDir
@@ -198,11 +297,24 @@ public class OpenCodePairProvider implements AiChatProvider {
         if (!existing.isEmpty()) {
             return existing;
         }
+        String created = createSession(client, baseUrl, apiPrefix, scId, settings, projectDir);
+        settings.setOpenCodeSessionId(scId, created);
+        return created;
+    }
+
+    static String createSession(
+            OkHttpClient client,
+            String baseUrl,
+            String apiPrefix,
+            String scId,
+            AiAgentSettings settings,
+            File projectDir
+    ) throws IOException {
         JsonObject payload = new JsonObject();
         payload.addProperty("title", "Sketchware Project " + scId);
 
         Request.Builder builder = new Request.Builder()
-                .url(baseUrl + "/session")
+                .url(baseUrl + apiPrefix + "/session")
                 .post(RequestBody.create(GSON.toJson(payload), JSON_TYPE))
                 .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
 
@@ -215,14 +327,13 @@ public class OpenCodePairProvider implements AiChatProvider {
             if (obj == null || !obj.has("id")) {
                 throw new IOException("Invalid session response: " + body);
             }
-            String id = obj.get("id").getAsString();
-            settings.setOpenCodeSessionId(scId, id);
-            return id;
+            return obj.get("id").getAsString();
         }
     }
 
     private String postMessage(
             String baseUrl,
+            String apiPrefix,
             String sessionId,
             AiAgentSettings settings,
             File projectDir,
@@ -242,19 +353,8 @@ public class OpenCodePairProvider implements AiChatProvider {
         parts.add(textPart);
         payload.add("parts", parts);
 
-        String modelSpec = settings.getOpenCodeModel();
-        if (!modelSpec.isEmpty()) {
-            String[] split = modelSpec.split("/", 2);
-            if (split.length == 2) {
-                JsonObject modelObj = new JsonObject();
-                modelObj.addProperty("providerID", split[0].trim());
-                modelObj.addProperty("modelID", split[1].trim());
-                payload.add("model", modelObj);
-            }
-        }
-
         Request.Builder builder = new Request.Builder()
-                .url(baseUrl + "/session/" + sessionId + "/message")
+                .url(baseUrl + apiPrefix + "/session/" + sessionId + "/message")
                 .post(RequestBody.create(GSON.toJson(payload), JSON_TYPE))
                 .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
 
@@ -270,7 +370,6 @@ public class OpenCodePairProvider implements AiChatProvider {
             if (!parsed.isEmpty()) {
                 return parsed;
             }
-            // Fallback check for { info, parts } or array
             JsonElement el = GSON.fromJson(body, JsonElement.class);
             if (el != null && el.isJsonObject()) {
                 JsonObject obj = el.getAsJsonObject();
