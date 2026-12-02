@@ -84,7 +84,14 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           SKETCHUB_API_KEY: ${{ secrets.SKETCHUB_API_KEY }}
-        run: gradle assembleRelease
+        run: |
+          set -o pipefail
+          if gradle assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+            exit 0
+          else
+            python3 -c 'import os; from pathlib import Path; s="\n".join(Path(os.environ["RUNNER_TEMP"], "gradle-build.log").read_text(errors="replace").splitlines()[-60:]); print("::error::" + s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit 1
+          fi
 
       - name: Build Debug APK
         if: github.event_name == 'pull_request'
