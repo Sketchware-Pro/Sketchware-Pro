@@ -568,6 +568,13 @@ public class Ix {
                 }
                 if (!AndroidManifestInjector.isActivityKeyboardUsed(activityTag, c.sc_id, projectFileBean.getJavaName())) {
                     String keyboardSetting = vq.a(projectFileBean.keyboardSetting);
+                    if (targetSdkVersion >= 35) {
+                        if (keyboardSetting.isEmpty()) {
+                            keyboardSetting = "adjustResize";
+                        } else if (!keyboardSetting.contains("adjustResize") && !keyboardSetting.contains("adjustPan")) {
+                            keyboardSetting = keyboardSetting + "|adjustResize";
+                        }
+                    }
                     if (!keyboardSetting.isEmpty()) {
                         activityTag.addAttribute("android", "windowSoftInputMode", keyboardSetting);
                     }
