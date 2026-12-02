@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="27" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <application>
+        <activity android:name="com.example.ubuntuterminal.MainActivity" android:exported="false"
+            android:theme="@style/UT.Theme.UbuntuTerminal"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.example.ubuntuterminal.SettingsActivity" android:exported="false" android:theme="@style/UT.Theme.UbuntuTerminal" />
+        <activity android:name="com.example.ubuntuterminal.MonitorActivity" android:exported="false" android:theme="@style/UT.Theme.UbuntuTerminal" />
+        <activity android:name="com.example.ubuntuterminal.FileManagerActivity" android:exported="false" android:theme="@style/UT.Theme.UbuntuTerminal" />
+        <activity android:name="com.example.ubuntuterminal.VncActivity" android:exported="false" android:theme="@style/UT.Theme.UbuntuTerminal" />
+        <service android:name="com.example.ubuntuterminal.TerminalService" android:exported="false" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.ubuntu.fileprovider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ut_file_paths" />
+        </provider>
+    </application>
+</manifest>

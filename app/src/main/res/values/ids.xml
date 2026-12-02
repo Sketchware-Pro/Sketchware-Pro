@@ -11,6 +11,7 @@
     <item name="item_java_manager" type="id" />
     <item name="item_resource_manager" type="id" />
     <item name="item_resource_editor" type="id" />
+    <item name="item_android_terminal" type="id" />
     <item name="item_file_manager" type="id" />
     <item name="item_assets_manager" type="id" />
     <item name="item_permission_manager" type="id" />

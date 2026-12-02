@@ -20,4 +20,6 @@
     <string name="file_manager_no_viewer">لا يوجد تطبيق لفتح هذا الملف.</string>
     <string name="file_manager_up">الانتقال إلى المجلد السابق</string>
     <string name="file_manager_item_options">خيارات %1$s</string>
+    <string name="android_terminal_title">Terminal Android</string>
+    <string name="android_terminal_description">تشغيل أوبونتو في الطرفية</string>
 </resources>

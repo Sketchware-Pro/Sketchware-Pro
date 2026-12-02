@@ -54,6 +54,8 @@ public class DesignDrawer extends LinearLayout {
             designActivity.toResourceManager();
         } else if (id == R.id.item_resource_editor) {
             designActivity.toResourceEditor();
+        } else if (id == R.id.item_android_terminal) {
+            designActivity.toAndroidTerminal();
         } else if (id == R.id.item_file_manager) {
             designActivity.toFileManager();
         } else if (id == R.id.item_assets_manager) {
@@ -131,6 +133,7 @@ public class DesignDrawer extends LinearLayout {
         addDrawerItem(R.id.item_java_manager, R.drawable.ic_mtrl_java, R.string.text_title_menu_java, R.string.text_subtitle_menu_java, content);
         addDrawerItem(R.id.item_resource_manager, R.drawable.ic_mtrl_folder, R.string.text_title_menu_resource, R.string.text_subtitle_menu_resource, content);
         addDrawerItem(R.id.item_resource_editor, R.drawable.ic_mtrl_folder_code, R.string.text_title_menu_resource_editor, R.string.text_subtitle_menu_resource_editor, content);
+        addDrawerItem(R.id.item_android_terminal, R.drawable.ic_mtrl_terminal, R.string.android_terminal_title, R.string.android_terminal_description, content);
         addDrawerItem(R.id.item_file_manager, R.drawable.ic_mtrl_folder, R.string.file_manager_title, R.string.file_manager_description, content);
         addDrawerItem(R.id.item_assets_manager, R.drawable.ic_mtrl_file_present, R.string.text_title_menu_assets, R.string.text_subtitle_menu_assets, content);
         addDrawerItem(R.id.item_permission_manager, R.drawable.ic_mtrl_shield_check, R.string.text_title_menu_permission, R.string.text_subtitle_menu_permission, content);

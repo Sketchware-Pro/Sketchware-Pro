@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Sketchware Pro"
 include(":app")
+
+include(":ubuntu-terminal")

@@ -20,4 +20,6 @@
     <string name="file_manager_no_viewer">No app can open this file.</string>
     <string name="file_manager_up">Go to parent folder</string>
     <string name="file_manager_item_options">Options for %1$s</string>
+    <string name="android_terminal_title">Terminal Android</string>
+    <string name="android_terminal_description">Run Ubuntu in a terminal</string>
 </resources>

@@ -33,6 +33,7 @@ android {
     }
 
     packagingOptions {
+        jniLibs.useLegacyPackaging = true
         resources.excludes += "license/*"
         resources.excludes += "META-INF/DEPENDENCIES"
         resources.pickFirsts += "api_database/*"
@@ -81,6 +82,7 @@ configurations.configureEach { configuration ->
 }
 
 dependencies {
+    implementation project(":ubuntu-terminal")
     implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
 
     implementation libs.bundles.ui
