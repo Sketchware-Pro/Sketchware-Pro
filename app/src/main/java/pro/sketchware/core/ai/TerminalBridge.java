@@ -219,9 +219,8 @@ public final class TerminalBridge {
                     .url(baseUrl + "/session/" + sessionId + "/shell")
                     .post(RequestBody.create(GSON.toJson(body), JSON_TYPE))
                     .addHeader("x-opencode-directory", workingDir.getAbsolutePath());
-            OpenCodePairProvider.applyAuthHeaders(reqBuilder, settings);
 
-            try (Response response = client.newCall(reqBuilder.build()).execute()) {
+            try (Response response = OpenCodePairProvider.executeWithAuth(client, reqBuilder, settings)) {
                 String respBody = response.body() != null ? response.body().string() : "";
                 if (!response.isSuccessful()) {
                     return new TerminalResult(response.code(), "OpenCode shell HTTP " + response.code() + ": " + respBody,

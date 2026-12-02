@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Credentials;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -99,12 +100,11 @@ public class OpenCodePairProvider implements AiChatProvider {
                         .url(baseUrl + "/global/health")
                         .get()
                         .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
-                applyAuthHeaders(healthReq, settings);
 
-                try (Response resp = client.newCall(healthReq.build()).execute()) {
+                try (Response resp = executeWithAuth(client, healthReq, settings)) {
                     if (resp.isSuccessful()) {
                         String body = resp.body() != null ? resp.body().string() : "";
-                        callback.onResult(true, "Connected to OpenCode Pair (" + baseUrl + ")"
+                        callback.onResult(true, "Connected to OpenCode (" + baseUrl + ")"
                                 + (pairNote.isEmpty() ? "" : "\n" + pairNote)
                                 + (body.isEmpty() ? "" : "\n" + body));
                         return;
@@ -116,11 +116,10 @@ public class OpenCodePairProvider implements AiChatProvider {
                         .url(baseUrl + "/session")
                         .get()
                         .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
-                applyAuthHeaders(sessReq, settings);
 
-                try (Response resp = client.newCall(sessReq.build()).execute()) {
+                try (Response resp = executeWithAuth(client, sessReq, settings)) {
                     if (resp.isSuccessful()) {
-                        callback.onResult(true, "Connected to OpenCode Pair (" + baseUrl + ")");
+                        callback.onResult(true, "Connected to OpenCode (" + baseUrl + ")");
                     } else {
                         callback.onResult(false, "HTTP " + resp.code() + " from " + baseUrl);
                     }
@@ -132,12 +131,38 @@ public class OpenCodePairProvider implements AiChatProvider {
         }).start();
     }
 
-    static void applyAuthHeaders(Request.Builder builder, AiAgentSettings settings) {
+    static Response executeWithAuth(OkHttpClient client, Request.Builder baseBuilder, AiAgentSettings settings) throws IOException {
         String code = settings.getOpenCodePairCode();
-        if (!code.isEmpty()) {
-            builder.addHeader("Authorization", "Bearer " + code);
-            builder.addHeader("X-OpenCode-Pair-Code", code);
+        if (code.isEmpty()) {
+            return client.newCall(baseBuilder.build()).execute();
         }
+
+        String basicHeader;
+        if (code.contains(":") && !code.startsWith("Bearer ")) {
+            String[] parts = code.split(":", 2);
+            basicHeader = Credentials.basic(parts[0], parts[1]);
+        } else {
+            basicHeader = Credentials.basic("opencode", code);
+        }
+
+        // First try HTTP Basic Auth (used by `opencode serve` server password)
+        Request basicReq = baseBuilder.build().newBuilder()
+                .header("Authorization", basicHeader)
+                .header("X-OpenCode-Pair-Code", code)
+                .build();
+        Response resp = client.newCall(basicReq).execute();
+        if (resp.code() != 401) {
+            return resp;
+        }
+        resp.close();
+
+        // Fallback to Bearer token (used by `opencode pair` / proxy tokens)
+        String bearer = code.startsWith("Bearer ") ? code : "Bearer " + code;
+        Request bearerReq = baseBuilder.build().newBuilder()
+                .header("Authorization", bearer)
+                .header("X-OpenCode-Pair-Code", code)
+                .build();
+        return client.newCall(bearerReq).execute();
     }
 
     private static String tryPairIfSupported(OkHttpClient client, String baseUrl, String pairCode, File projectDir) {
@@ -180,9 +205,8 @@ public class OpenCodePairProvider implements AiChatProvider {
                 .url(baseUrl + "/session")
                 .post(RequestBody.create(GSON.toJson(payload), JSON_TYPE))
                 .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
-        applyAuthHeaders(builder, settings);
 
-        try (Response resp = client.newCall(builder.build()).execute()) {
+        try (Response resp = executeWithAuth(client, builder, settings)) {
             String body = resp.body() != null ? resp.body().string() : "";
             if (!resp.isSuccessful()) {
                 throw new IOException("Create session HTTP " + resp.code() + ": " + body);
@@ -233,9 +257,8 @@ public class OpenCodePairProvider implements AiChatProvider {
                 .url(baseUrl + "/session/" + sessionId + "/message")
                 .post(RequestBody.create(GSON.toJson(payload), JSON_TYPE))
                 .addHeader("x-opencode-directory", projectDir.getAbsolutePath());
-        applyAuthHeaders(builder, settings);
 
-        try (Response resp = client.newCall(builder.build()).execute()) {
+        try (Response resp = executeWithAuth(client, builder, settings)) {
             if (resp.code() == 404) {
                 return null;
             }
