@@ -72,6 +72,10 @@ public class DesignDrawer extends LinearLayout {
             designActivity.toXMLCommandManager();
         } else if (id == R.id.item_logcat_reader) {
             designActivity.toLogReader();
+        } else if (id == R.id.item_file_manager) {
+            designActivity.toFileManager();
+        } else if (id == R.id.item_ai_agent) {
+            designActivity.toAiAgent();
         } else if (id == R.id.item_collection_manager) {
             designActivity.toCollectionManager();
         } else {
@@ -138,6 +142,8 @@ public class DesignDrawer extends LinearLayout {
         addDrawerItem(R.id.item_show_src, R.drawable.ic_mtrl_frame_source, R.string.design_drawer_menu_title_source_code, R.string.design_drawer_menu_description_source_code, content);
         addDrawerItem(R.id.item_xml_command_manager, R.drawable.ic_mtrl_code, R.string.design_drawer_menu_title_xml_command, R.string.design_drawer_menu_description_xml_command, content);
         addDrawerItem(R.id.item_logcat_reader, R.drawable.ic_mtrl_article, R.string.design_drawer_menu_title_logcat_reader, R.string.design_drawer_menu_subtitle_logcat_reader, content);
+        addDrawerItem(R.id.item_file_manager, R.drawable.ic_mtrl_folder, R.string.design_drawer_menu_title_file_manager, R.string.design_drawer_menu_description_file_manager, content);
+        addDrawerItem(R.id.item_ai_agent, R.drawable.ic_mtrl_chat, R.string.design_drawer_menu_title_ai_agent, R.string.design_drawer_menu_description_ai_agent, content);
 
         // if you want to show text "Global", uncomment next line
         // addDrawerSubheaderItem(R.string.design_drawer_menu_bottom_title, this);

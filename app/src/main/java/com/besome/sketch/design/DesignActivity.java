@@ -49,7 +49,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
 import com.besome.sketch.adapters.JavaFileAdapter;
+import com.besome.sketch.beans.HistoryViewBean;
 import com.besome.sketch.beans.ProjectFileBean;
+import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.common.SrcViewerActivity;
 import com.besome.sketch.editor.manage.ManageCollectionActivity;
 import com.besome.sketch.editor.manage.ViewSelectorActivity;
@@ -118,7 +120,9 @@ import mod.jbk.diagnostic.MissingFileException;
 import mod.jbk.util.LogUtil;
 import mod.khaled.logcat.LogReaderActivity;
 import pro.sketchware.R;
+import pro.sketchware.activities.ai.AiAgentActivity;
 import pro.sketchware.activities.debug.RemoteDebugActivity;
+import pro.sketchware.activities.filemanager.ProjectFileManagerActivity;
 import pro.sketchware.core.debug.RemoteDebugManager;
 import pro.sketchware.core.debug.RemoteDebugSettings;
 import pro.sketchware.core.debug.RemoteDeviceTarget;
@@ -130,10 +134,14 @@ import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
 import pro.sketchware.databinding.DesignBinding;
 import pro.sketchware.databinding.FileSelectorPopupSelectJavaBinding;
 import pro.sketchware.dialogs.BuildSettingsBottomSheet;
+import pro.sketchware.managers.inject.InjectRootLayoutManager;
+import pro.sketchware.tools.ViewBeanParser;
+import pro.sketchware.utility.EditorUtils;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 import pro.sketchware.utility.ThemeUtils;
 import pro.sketchware.utility.apk.ApkSignatures;
+import pro.sketchware.utility.relativelayout.CircularDependencyDetector;
 
 public class DesignActivity extends BaseAppCompatActivity implements View.OnClickListener {
     public static String sc_id;
@@ -143,6 +151,8 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
     private ImageView xmlLayoutOrientation;
     private boolean B;
     private int currentTabNumber;
+    private boolean isCodeMode = false;
+    private String codeModeXmlBaseline = "";
     private CustomViewPager viewPager;
     private CoordinatorLayout coordinatorLayout;
     private DrawerLayout drawer;
@@ -312,6 +322,9 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         } else {
             refreshEventTabAdapter();
             refreshComponentTabAdapter();
+        }
+        if (isCodeMode) {
+            loadInlineCodeMode();
         }
     }
 
@@ -493,6 +506,8 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             public void handleOnBackPressed() {
                 if (drawer.isDrawerOpen(GravityCompat.END)) {
                     drawer.closeDrawer(GravityCompat.END);
+                } else if (isCodeMode) {
+                    setCodeMode(false);
                 } else if (viewTabAdapter.isPropertyViewVisible()) {
                     hideViewPropertyView();
                 } else {
@@ -651,6 +666,18 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         });
         viewPager.getAdapter().notifyDataSetChanged();
         binding.tabLayout.setupWithViewPager(viewPager);
+
+        binding.designCodeEditor.setTypefaceText(EditorUtils.getTypeface(this));
+        binding.designCodeEditor.setTextSize(13);
+        binding.btnCodeBlockToggle.setOnClickListener(v -> setCodeMode(!isCodeMode));
+        binding.btnCodeModeSave.setOnClickListener(v -> saveInlineCodeXml());
+        binding.btnCodeModeFull.setOnClickListener(v -> {
+            if (viewPager.getCurrentItem() == 0) {
+                toViewCodeEditor();
+            } else {
+                showCurrentActivitySrcCode();
+            }
+        });
 
         IntentFilter filter = new IntentFilter(BuildTask.ACTION_CANCEL_BUILD);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -1129,6 +1156,126 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
      */
     void toXMLCommandManager() {
         launchActivity(ManageXMLCommandActivity.class, null);
+    }
+
+    /**
+     * Opens {@link ProjectFileManagerActivity}.
+     */
+    void toFileManager() {
+        launchActivity(ProjectFileManagerActivity.class, null);
+    }
+
+    /**
+     * Opens {@link AiAgentActivity}.
+     */
+    void toAiAgent() {
+        launchActivity(AiAgentActivity.class, null);
+    }
+
+    private void setCodeMode(boolean enable) {
+        isCodeMode = enable;
+        if (enable) {
+            if (viewTabAdapter != null && viewTabAdapter.isPropertyViewVisible()) {
+                hideViewPropertyView();
+            }
+            binding.btnCodeBlockToggle.setText(R.string.code_block_toggle_block);
+            binding.btnCodeBlockToggle.setIconResource(R.drawable.ic_mtrl_block);
+            viewPager.setVisibility(View.GONE);
+            binding.codeModeContainer.setVisibility(View.VISIBLE);
+            loadInlineCodeMode();
+        } else {
+            binding.btnCodeBlockToggle.setText(R.string.code_block_toggle_code);
+            binding.btnCodeBlockToggle.setIconResource(R.drawable.ic_mtrl_code);
+            binding.codeModeContainer.setVisibility(View.GONE);
+            viewPager.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void loadInlineCodeMode() {
+        if (projectFile == null) return;
+        boolean isXmlTab = viewPager.getCurrentItem() == 0;
+        String targetFile = isXmlTab ? projectFile.getXmlName() : currentJavaFileName;
+        if (targetFile == null || targetFile.isEmpty()) {
+            targetFile = Helper.getText(fileName);
+        }
+        final String displayFile = targetFile;
+        binding.tvCodeModeFile.setText(displayFile);
+        binding.btnCodeModeSave.setVisibility(isXmlTab ? View.VISIBLE : View.GONE);
+        binding.designCodeEditor.setEditable(isXmlTab);
+
+        new Thread(() -> {
+            String code = "";
+            try {
+                if (isXmlTab) {
+                    Ox xmlGenerator = new Ox(q.N, projectFile);
+                    var projectDataManager = jC.a(sc_id);
+                    var viewBeans = projectDataManager.d(displayFile);
+                    var viewFab = projectDataManager.h(displayFile);
+                    xmlGenerator.setExcludeAppCompat(true);
+                    xmlGenerator.a(eC.a(viewBeans), viewFab);
+                    code = xmlGenerator.b();
+                } else {
+                    code = new yq(getApplicationContext(), sc_id)
+                            .getFileSrc(displayFile, jC.b(sc_id), jC.a(sc_id), jC.c(sc_id));
+                }
+            } catch (Exception e) {
+                LogUtil.e("DesignActivity", "Failed to load inline code for " + displayFile, e);
+            }
+            final String finalCode = code != null ? code : "";
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || !isCodeMode) return;
+                codeModeXmlBaseline = finalCode;
+                if (isXmlTab) {
+                    EditorUtils.loadXmlConfig(binding.designCodeEditor);
+                } else {
+                    EditorUtils.loadJavaConfig(binding.designCodeEditor);
+                }
+                binding.designCodeEditor.setText(finalCode);
+            });
+        }).start();
+    }
+
+    private void saveInlineCodeXml() {
+        if (projectFile == null || viewPager.getCurrentItem() != 0) return;
+        String filename = projectFile.getXmlName();
+        String updated = binding.designCodeEditor.getText().toString();
+        if (updated.equals(codeModeXmlBaseline)) {
+            SketchwareUtil.toast(Helper.getResString(R.string.view_code_editor_no_changes_to_save));
+            return;
+        }
+        try {
+            ViewBeanParser parser = new ViewBeanParser(updated);
+            parser.setSkipRoot(true);
+            var parsedLayout = parser.parse();
+            for (ViewBean viewBean : parsedLayout) {
+                CircularDependencyDetector detector = new CircularDependencyDetector(parsedLayout, viewBean);
+                for (String attr : viewBean.parentAttributes.keySet()) {
+                    String targetId = viewBean.parentAttributes.get(attr);
+                    if (!detector.isLegalAttribute(targetId, attr)) {
+                        SketchwareUtil.toastError(Helper.getResString(R.string.view_code_editor_circular_dependency_found, viewBean.name));
+                        return;
+                    }
+                }
+            }
+            var root = parser.getRootAttributes();
+            new InjectRootLayoutManager(sc_id).set(filename, InjectRootLayoutManager.toRoot(root));
+            HistoryViewBean bean = new HistoryViewBean();
+            bean.actionOverride(parsedLayout, jC.a(sc_id).d(filename));
+            var cc = cC.c(sc_id);
+            if (!cc.c.containsKey(filename)) {
+                cc.e(filename);
+            }
+            cc.a(filename);
+            cc.a(filename, bean);
+            jC.a(sc_id).c.put(filename, parsedLayout);
+            codeModeXmlBaseline = updated;
+            if (viewTabAdapter != null) {
+                viewTabAdapter.i();
+            }
+            SketchwareUtil.toast(Helper.getResString(R.string.common_word_saved));
+        } catch (Exception e) {
+            SketchwareUtil.toastError(String.valueOf(e.getMessage()));
+        }
     }
 
     @SafeVarargs

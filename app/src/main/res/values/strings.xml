@@ -950,4 +950,85 @@ ACTION_VIEW
     <string name="property_enabled">Enabled</string>
     <string name="property_image">Image</string>
     <string name="property_custom_view_listview">Custom view</string>
+
+    <!-- Drawer: File Manager & AI Agent -->
+    <string name="design_drawer_menu_title_file_manager">File Manager</string>
+    <string name="design_drawer_menu_description_file_manager">Browse &amp; edit Sketchware or Gradle project files</string>
+    <string name="design_drawer_menu_title_ai_agent">Ai Agent</string>
+    <string name="design_drawer_menu_description_ai_agent">Chat with your project &amp; execute edits via Terminal</string>
+
+    <!-- Code / Block toggle -->
+    <string name="code_block_toggle_code">Code</string>
+    <string name="code_block_toggle_block">Block</string>
+    <string name="code_mode_refresh">Refresh</string>
+    <string name="code_mode_open_full">Full Editor</string>
+
+    <!-- File Manager -->
+    <string name="file_manager_title">File Manager</string>
+    <string name="file_manager_search_hint">Search files or folders…</string>
+    <string name="file_manager_switch_gradle">Gradle</string>
+    <string name="file_manager_mode_gradle">Gradle Folder</string>
+    <string name="file_manager_mode_sketchware">Sketchware Folder</string>
+    <string name="file_manager_target_folder">Target: %1$s</string>
+    <string name="file_manager_empty">No files or folders found</string>
+    <string name="file_manager_create_folder">Create Folder</string>
+    <string name="file_manager_import_folder">Import Folder</string>
+    <string name="file_manager_create_file">Create File</string>
+    <string name="file_manager_import_file">Import File</string>
+    <string name="file_manager_rename">Rename</string>
+    <string name="file_manager_delete">Delete</string>
+    <string name="file_manager_enter_folder_name">Enter folder name</string>
+    <string name="file_manager_enter_file_name">Enter file name (e.g. Helper.java)</string>
+    <string name="file_manager_enter_new_name">Enter new name</string>
+    <string name="file_manager_invalid_name">Please enter a valid name</string>
+    <string name="file_manager_already_exists">An item with this name already exists</string>
+    <string name="file_manager_created_successfully">Created successfully</string>
+    <string name="file_manager_imported_successfully">Imported successfully</string>
+    <string name="file_manager_select_folder_to_import">Select folder to import</string>
+    <string name="file_manager_select_files_to_import">Select file(s) to import</string>
+    <string name="file_manager_no_folder_selected">Please select a folder</string>
+    <string name="file_manager_preparing_gradle">Preparing Gradle project files…</string>
+    <string name="file_manager_sync_gradle">Sync Gradle Project</string>
+    <string name="file_manager_gradle_synced">Gradle project folder synced</string>
+    <string name="file_manager_set_target_folder">Set as target folder</string>
+
+    <!-- AI Agent -->
+    <string name="ai_agent_title">Ai Agent</string>
+    <string name="ai_agent_settings_title">Ai Agent Settings</string>
+    <string name="ai_agent_settings">Settings</string>
+    <string name="ai_agent_terminal_console">Terminal</string>
+    <string name="ai_agent_clear_chat">Clear Chat</string>
+    <string name="ai_agent_input_hint">Ask Ai Agent about this project…</string>
+    <string name="ai_agent_send">Send</string>
+    <string name="ai_agent_terminal_ready">Terminal: Ready</string>
+    <string name="ai_agent_terminal_not_ready">Terminal: Not configured</string>
+    <string name="ai_agent_provider_opencode_pair">OpenCode Pair</string>
+    <string name="ai_agent_provider_terminal_cli">Terminal CLI (opencode)</string>
+    <string name="ai_agent_provider_openai_compatible">OpenAI-Compatible API</string>
+    <string name="ai_agent_chat_method">Chat Method</string>
+    <string name="ai_agent_opencode_section">OpenCode Pair</string>
+    <string name="ai_agent_opencode_url_hint">OpenCode Pair / Server URL (e.g. http://127.0.0.1:4096)</string>
+    <string name="ai_agent_opencode_code_hint">Pairing Code / Token (optional)</string>
+    <string name="ai_agent_opencode_model_hint">Model ID (optional, e.g. anthropic/claude-sonnet-4)</string>
+    <string name="ai_agent_opencode_pair_test">Pair &amp; Test Connection</string>
+    <string name="ai_agent_opencode_start_terminal">Start opencode in Terminal</string>
+    <string name="ai_agent_terminal_section">Terminal Integration</string>
+    <string name="ai_agent_terminal_enable">Enable Terminal Execution</string>
+    <string name="ai_agent_terminal_mode">Terminal Mode</string>
+    <string name="ai_agent_terminal_mode_local">Local Shell</string>
+    <string name="ai_agent_terminal_mode_termux">Termux (RUN_COMMAND)</string>
+    <string name="ai_agent_terminal_mode_opencode">OpenCode Server Shell</string>
+    <string name="ai_agent_shell_path_hint">Shell binary path (e.g. /system/bin/sh)</string>
+    <string name="ai_agent_workspace_mode">Project Workspace</string>
+    <string name="ai_agent_auto_execute">Auto-execute terminal commands from AI</string>
+    <string name="ai_agent_test_terminal">Test Terminal</string>
+    <string name="ai_agent_custom_api_section">OpenAI-Compatible API</string>
+    <string name="ai_agent_custom_api_url_hint">API Base URL (e.g. https://api.openai.com/v1)</string>
+    <string name="ai_agent_custom_api_key_hint">API Key</string>
+    <string name="ai_agent_custom_api_model_hint">Model (e.g. gpt-4o-mini)</string>
+    <string name="ai_agent_run_in_terminal">Run in Terminal</string>
+    <string name="ai_agent_apply_file_edit">Apply File Edit</string>
+    <string name="ai_agent_send_output_to_ai">Send Output to AI</string>
+    <string name="ai_agent_not_configured_banner">Configure OpenCode Pair or another chat method in Settings to start chatting with your project.</string>
+    <string name="ai_agent_welcome_message">Welcome! I am connected to project %1$s (%2$s).\nAsk me to inspect files, explain code, or generate edits to apply via Terminal.</string>
 </resources>
