@@ -122,6 +122,11 @@ object TarGzExtractor {
             if (targetPath != root && !targetPath.startsWith(root)) {
                 throw TarException("Refusing unsafe path in archive: $entryName")
             }
+            if (targetPath == root) {
+                if (type != '5' && type != '/') throw TarException("Invalid archive root entry")
+                if (size > 0) skipData(input, size, scratch)
+                continue
+            }
             // Never traverse a link created by an earlier entry into the host app's files.
             requireSafeAncestors(root, targetPath.parent)
             val target = targetPath.toFile()

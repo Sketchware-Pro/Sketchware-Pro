@@ -115,42 +115,6 @@ class SettingsActivity : Activity() {
         // Android API bridge notifications are unavailable in the embedded build.
         root.addView(label(getString(R.string.ut_bridge_disabled), 13f, "#9E9E9E", top = 26))
 
-        fun field(key: String, default: String, hint: String): EditText = EditText(this).apply {
-            setText(readSetting(key, default))
-            this.hint = hint
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#7A7A7A"))
-            textSize = 13f
-            background = GradientDrawable().apply {
-                cornerRadius = dp(8).toFloat()
-                setColor(Color.parseColor("#1A1A1A"))
-            }
-            setPadding(dp(10), dp(12), dp(10), dp(12))
-            addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) { saveSetting(key, s?.toString() ?: "") }
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            })
-        }
-        // -------------------------------------------------- app lock
-        root.addView(label("🔐 قفل التطبيق بالبصمة", 15f, "#FFFFFF", top = 26))
-        val lsw = Switch(this).apply {
-            isChecked = readSetting("lock_on", "0") == "1"
-            text = "طلب الفتح (بصمة أو رمز) عند تشغيل التطبيق"
-            setTextColor(Color.WHITE)
-            setOnCheckedChangeListener { _, checked ->
-                saveSetting("lock_on", if (checked) "1" else "0")
-            }
-        }
-        root.addView(lsw, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6) })
-        root.addView(label("رمز PIN الاحتياطي (لو البصمة فشلت أو غير متاحة)", 12f, "#9E9E9E", top = 12))
-        root.addView(field("lock_pin", "", "1234"), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(4) })
-        root.addView(label("مهم: لو نسيت الرمز وعندك بصمة مسجلة مش مشكلة — لو نسيته وملوش بصمة هتحتاج مسح بيانات التطبيق", 11f, "#7A7A7A", top = 8))
-
     }
 
     // ------------------------------------------------------------------ helpers

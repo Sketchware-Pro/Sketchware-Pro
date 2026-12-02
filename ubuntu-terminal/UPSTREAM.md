@@ -13,4 +13,5 @@ existing source-available license is not automatically changed by this module.
 Resources are prefixed to avoid host conflicts. The upstream unauthenticated
 localhost Android API/USB bridge and its default Telegram credentials are
 removed/disabled in this integration; `dapi` reports that it is disabled.
+The upstream PIN/fingerprint lock is also omitted in this integration.
 The Ubuntu root filesystem is downloaded on the device on first use.

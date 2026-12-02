@@ -5,7 +5,7 @@
     <string name="ut_setup_title">Ubuntu 26.04 LTS</string>
     <string name="ut_setup_subtitle">Resolute Raccoon • عبر PRoot • بدون صلاحيات رووت</string>
     <string name="ut_setup_desc">يقوم هذا التطبيق بتنزيل نظام ملفات أوبونتو الرسمي المصغّر (حوالي 34 ميغابايت) عند أول تشغيل، ثم يشغّله محلياً على جهازك عبر PRoot مع طرفية حقيقية (bash وapt وأي حزمة تثبّتها بنفسك).</string>
-    <string name="ut_setup_note">تحتاج اتصالاً بالإنترنت عند التنزيل الأول فقط.</string>
+    <string name="ut_setup_note">تحتاج اتصالاً بالإنترنت عند التنزيل الأول فقط. تم تعطيل جسر أندرويد وميزات USB وتليجرام لأسباب أمنية.</string>
     <string name="ut_btn_install">تنزيل وتثبيت أوبونتو</string>
     <string name="ut_btn_retry">إعادة المحاولة</string>
     <string name="ut_stage_downloading">جارٍ تنزيل أوبونتو…</string>

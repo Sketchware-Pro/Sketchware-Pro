@@ -87,9 +87,6 @@ class MainActivity : AppCompatActivity() {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 4701)
         }
 
-        // app lock (fingerprint + PIN) when enabled in settings
-        AppLock.maybeLock(this)
-
         setupPane = findViewById(R.id.ut_setupPane)
         btnInstall = findViewById(R.id.ut_btnInstall)
         progressBar = findViewById(R.id.ut_progressBar)

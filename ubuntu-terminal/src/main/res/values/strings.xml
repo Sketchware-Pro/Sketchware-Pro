@@ -5,7 +5,7 @@
     <string name="ut_setup_title">Ubuntu 26.04 LTS</string>
     <string name="ut_setup_subtitle">Resolute Raccoon • PRoot • No root required</string>
     <string name="ut_setup_desc">This app downloads the official minimal Ubuntu root filesystem (about 34 MB) on first launch and runs it locally on your device using PRoot, with a real terminal (bash, apt, and any package you install).</string>
-    <string name="ut_setup_note">An internet connection is required only for the first download.</string>
+    <string name="ut_setup_note">An internet connection is required for the first download. The Android API, USB and Telegram bridge functions are disabled for security.</string>
     <string name="ut_btn_install">Download &amp; install Ubuntu</string>
     <string name="ut_btn_retry">Retry</string>
     <string name="ut_stage_downloading">Downloading Ubuntu…</string>
