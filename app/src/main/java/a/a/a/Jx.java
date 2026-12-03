@@ -223,6 +223,14 @@ public class Jx {
         } catch (NumberFormatException ignored) {
         }
         boolean applyWindowInsets = targetSdk >= 35;
+        boolean hasDrawer = projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER);
+        boolean hasBottomNavigation = false;
+        for (ViewBean viewBean : projectDataManager.f(projectFileBean.getXmlName())) {
+            if (viewBean.type == ViewBeans.VIEW_TYPE_LAYOUT_BOTTOMNAVIGATIONVIEW) {
+                hasBottomNavigation = true;
+                break;
+            }
+        }
         addMoreBlockCodes();
         addAdapterCode();
         addRequestCodeConstants();
@@ -510,18 +518,37 @@ public class Jx {
 
         // Edge-to-edge enforcement only applies from API 35. On older runtimes there is
         // no bar overlap to correct, so leave their layout untouched.
+        // A DrawerLayout ignores its own padding when placing its content child, so the
+        // content child owns the insets. A BottomNavigationView already applies the
+        // navigation-bar inset itself, so the root must not apply it a second time.
         if (applyWindowInsets && !isFragment) {
             sb.append(EOL);
             sb.append("if (android.os.Build.VERSION.SDK_INT >= 35) {").append(EOL);
             sb.append("final View _insetsRoot = ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);").append(EOL);
-            sb.append("if (_insetsRoot != null) {").append(EOL);
-            sb.append("final int _insetLeft = _insetsRoot.getPaddingLeft();").append(EOL);
-            sb.append("final int _insetTop = _insetsRoot.getPaddingTop();").append(EOL);
-            sb.append("final int _insetRight = _insetsRoot.getPaddingRight();").append(EOL);
-            sb.append("final int _insetBottom = _insetsRoot.getPaddingBottom();").append(EOL);
+            // The listener stays on the root so a DrawerLayout cannot consume the insets
+            // through fitsSystemWindows; only the padded target differs for drawers.
+            if (hasDrawer) {
+                sb.append("final View _insetsTarget = _insetsRoot == null ? null : ((android.view.ViewGroup) _insetsRoot).getChildAt(0);").append(EOL);
+            } else {
+                sb.append("final View _insetsTarget = _insetsRoot;").append(EOL);
+            }
+            sb.append("if (_insetsTarget != null) {").append(EOL);
+            sb.append("final int[] _appliedInsets = {0, 0, 0, 0};").append(EOL);
             sb.append("_insetsRoot.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {").append(EOL);
             sb.append("public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {").append(EOL);
-            sb.append("v.setPadding(_insetLeft + insets.getSystemWindowInsetLeft(), _insetTop + insets.getSystemWindowInsetTop(), _insetRight + insets.getSystemWindowInsetRight(), _insetBottom + insets.getSystemWindowInsetBottom());").append(EOL);
+            sb.append("int _l = insets.getSystemWindowInsetLeft();").append(EOL);
+            sb.append("int _t = insets.getSystemWindowInsetTop();").append(EOL);
+            sb.append("int _r = insets.getSystemWindowInsetRight();").append(EOL);
+            if (hasBottomNavigation) {
+                sb.append("int _b = 0;").append(EOL);
+            } else {
+                sb.append("int _b = insets.getSystemWindowInsetBottom();").append(EOL);
+            }
+            sb.append("_insetsTarget.setPadding(_insetsTarget.getPaddingLeft() - _appliedInsets[0] + _l, _insetsTarget.getPaddingTop() - _appliedInsets[1] + _t, _insetsTarget.getPaddingRight() - _appliedInsets[2] + _r, _insetsTarget.getPaddingBottom() - _appliedInsets[3] + _b);").append(EOL);
+            sb.append("_appliedInsets[0] = _l;").append(EOL);
+            sb.append("_appliedInsets[1] = _t;").append(EOL);
+            sb.append("_appliedInsets[2] = _r;").append(EOL);
+            sb.append("_appliedInsets[3] = _b;").append(EOL);
             sb.append("return insets;").append(EOL);
             sb.append("}").append(EOL);
             sb.append("});").append(EOL);
