@@ -412,6 +412,7 @@
     <string name="logic_variable_type_number">عددی</string>
     <string name="logic_variable_type_string">رشته‌ای</string>
     <string name="main_drawer_title_system_settings">تنظیمات سیستم</string>
+    <string name="main_drawer_title_storage">میزان استفاده از حافظه</string>
     <string name="manage_export_url_list_package_name">نام پکیج</string>
     <string name="message_compatible_chrome_brower">صفحه زیر با گوگل کروم سازگار است. آیا می‌خواهید کروم را نصب کنید؟</string>
     <string name="message_device_not_support">دستگاه شما از این سخت‌افزار پشتیبانی نمی‌کند. این کامپوننت ممکن است به درستی کار نکند</string>

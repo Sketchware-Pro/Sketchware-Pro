@@ -85,5 +85,6 @@ public class SketchApplication extends Application {
         ThemeManager.applyTheme(this, ThemeManager.getCurrentTheme(this));
         LanguageManager.applyLanguage(this);
         AnalyticsHelper.logDeviceAbi(this);
+        new Thread(() -> FileUtil.cleanOldStorageFiles(getApplicationContext())).start();
     }
 }

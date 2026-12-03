@@ -412,6 +412,7 @@ Ancak bileşenlerin düzgün çalışması için elle eklenmesi gerekir."</strin
     <string name="logic_variable_type_number">Sayı</string>
     <string name="logic_variable_type_string">Metin</string>
     <string name="main_drawer_title_system_settings">Sistem Ayarları</string>
+    <string name="main_drawer_title_storage">Depolama kullanımı</string>
     <string name="manage_export_url_list_package_name">Paket Adı</string>
     <string name="message_compatible_chrome_brower">Bu sayfa Google Chrome ile uyumludur. Chrome\'u yüklemek ister misiniz?</string>
     <string name="message_device_not_support">Cihazınız bu donanımı desteklemiyor. Bu bileşen düzgün çalışmayabilir</string>
