@@ -2888,8 +2888,10 @@ public class Lx {
                 
                 import android.app.*;
                 import android.content.*;
+                import android.graphics.Insets;
                 import android.graphics.drawable.*;
                 import android.net.*;
+                import android.os.Build;
                 import android.util.*;
                 import android.view.*;
                 import android.view.inputmethod.*;
@@ -3112,6 +3114,57 @@ public class Lx {
                         for (Map.Entry<String, Object> _entry : _map.entrySet()) {
                             _output.add(_entry.getKey());
                         }
+                    }
+                
+                    public static void applyEdgeToEdgeInsets(Activity _activity, boolean _hasDrawer, boolean _hasBottomNavigation, final View _appBar) {
+                        if (Build.VERSION.SDK_INT < 35 || _activity == null) return;
+                        ViewGroup _content = _activity.findViewById(android.R.id.content);
+                        if (_content == null) return;
+                        View _insetsRoot = _content.getChildAt(0);
+                        if (_insetsRoot == null) return;
+                        final View _insetsTarget = _hasDrawer && _insetsRoot instanceof ViewGroup ? ((ViewGroup) _insetsRoot).getChildAt(0) : _insetsRoot;
+                        final View _insetsDrawer = _hasDrawer && _insetsRoot instanceof ViewGroup ? ((ViewGroup) _insetsRoot).getChildAt(1) : null;
+                        if (_insetsTarget == null) return;
+                        final int[] _appliedInsets = {0, 0, 0, 0};
+                        final int[] _appliedDrawerInsets = {0, 0};
+                        final int[] _appliedAppBarTop = {0};
+                        _insetsRoot.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                            @Override
+                            public WindowInsets onApplyWindowInsets(View _v, WindowInsets _insets) {
+                                Insets _sys = _insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                                int _l = _sys.left;
+                                int _t = _appBar != null ? 0 : _sys.top;
+                                int _r = _sys.right;
+                                int _b;
+                                if (_hasBottomNavigation) {
+                                    int _imeB = _insets.getInsets(WindowInsets.Type.ime()).bottom;
+                                    int _navB = _insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                                    _b = Math.max(0, _imeB - _navB);
+                                } else {
+                                    _b = _sys.bottom;
+                                }
+                                _insetsTarget.setPadding(
+                                        _insetsTarget.getPaddingLeft() - _appliedInsets[0] + _l,
+                                        _insetsTarget.getPaddingTop() - _appliedInsets[1] + _t,
+                                        _insetsTarget.getPaddingRight() - _appliedInsets[2] + _r,
+                                        _insetsTarget.getPaddingBottom() - _appliedInsets[3] + _b
+                                );
+                                _appliedInsets[0] = _l;
+                                _appliedInsets[1] = _t;
+                                _appliedInsets[2] = _r;
+                                _appliedInsets[3] = _b;
+                                if (_appBar != null) {
+                                    _appBar.setPadding(_appBar.getPaddingLeft(), _appBar.getPaddingTop() - _appliedAppBarTop[0] + _sys.top, _appBar.getPaddingRight(), _appBar.getPaddingBottom());
+                                    _appliedAppBarTop[0] = _sys.top;
+                                }
+                                if (_insetsDrawer != null) {
+                                    _insetsDrawer.setPadding(_insetsDrawer.getPaddingLeft(), _insetsDrawer.getPaddingTop() - _appliedDrawerInsets[0] + _sys.top, _insetsDrawer.getPaddingRight(), _insetsDrawer.getPaddingBottom() - _appliedDrawerInsets[1] + _sys.bottom);
+                                    _appliedDrawerInsets[0] = _sys.top;
+                                    _appliedDrawerInsets[1] = _sys.bottom;
+                                }
+                                return _insets;
+                            }
+                        });
                     }
                 }
                 """);

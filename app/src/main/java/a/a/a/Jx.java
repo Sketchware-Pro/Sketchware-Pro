@@ -517,74 +517,16 @@ public class Jx {
             }
         }
 
-        // Edge-to-edge enforcement only applies from API 35. On older runtimes there is
-        // no bar overlap to correct, so leave their layout untouched.
-        // A DrawerLayout ignores its own padding when placing its content child, so the
-        // content child owns the insets. A BottomNavigationView already applies the
-        // navigation-bar inset itself, so only excess IME height is applied to the root.
         if (applyWindowInsets && !isFragment) {
             sb.append(EOL);
-            sb.append("if (android.os.Build.VERSION.SDK_INT >= 35) {").append(EOL);
-            sb.append("final View _insetsRoot = ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);").append(EOL);
-            // The listener stays on the root so a DrawerLayout cannot consume the insets
-            // through fitsSystemWindows; only the padded target differs for drawers.
-            if (hasDrawer) {
-                sb.append("final View _insetsTarget = _insetsRoot == null ? null : ((android.view.ViewGroup) _insetsRoot).getChildAt(0);").append(EOL);
-                sb.append("final View _insetsDrawer = _insetsRoot == null ? null : ((android.view.ViewGroup) _insetsRoot).getChildAt(1);").append(EOL);
-            } else {
-                sb.append("final View _insetsTarget = _insetsRoot;").append(EOL);
-            }
-            if (hasToolbar) {
-                sb.append("final View _insetsAppBar = findViewById(R.id._app_bar);").append(EOL);
-            }
-            sb.append("if (_insetsTarget != null) {").append(EOL);
-            sb.append("final int[] _appliedInsets = {0, 0, 0, 0};").append(EOL);
-            if (hasDrawer) {
-                sb.append("final int[] _appliedDrawerInsets = {0, 0};").append(EOL);
-            }
-            if (hasToolbar) {
-                sb.append("final int[] _appliedAppBarTop = {0};").append(EOL);
-            }
-            sb.append("_insetsRoot.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {").append(EOL);
-            sb.append("public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {").append(EOL);
-            sb.append("android.graphics.Insets _sys = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());").append(EOL);
-            sb.append("int _l = _sys.left;").append(EOL);
-            if (hasToolbar) {
-                sb.append("int _t = _insetsAppBar != null ? 0 : _sys.top;").append(EOL);
-            } else {
-                sb.append("int _t = _sys.top;").append(EOL);
-            }
-            sb.append("int _r = _sys.right;").append(EOL);
-            if (hasBottomNavigation) {
-                sb.append("int _imeB = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;").append(EOL);
-                sb.append("int _navB = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;").append(EOL);
-                sb.append("int _b = Math.max(0, _imeB - _navB);").append(EOL);
-            } else {
-                sb.append("int _b = _sys.bottom;").append(EOL);
-            }
-            sb.append("_insetsTarget.setPadding(_insetsTarget.getPaddingLeft() - _appliedInsets[0] + _l, _insetsTarget.getPaddingTop() - _appliedInsets[1] + _t, _insetsTarget.getPaddingRight() - _appliedInsets[2] + _r, _insetsTarget.getPaddingBottom() - _appliedInsets[3] + _b);").append(EOL);
-            sb.append("_appliedInsets[0] = _l;").append(EOL);
-            sb.append("_appliedInsets[1] = _t;").append(EOL);
-            sb.append("_appliedInsets[2] = _r;").append(EOL);
-            sb.append("_appliedInsets[3] = _b;").append(EOL);
-            if (hasToolbar) {
-                sb.append("if (_insetsAppBar != null) {").append(EOL);
-                sb.append("_insetsAppBar.setPadding(_insetsAppBar.getPaddingLeft(), _insetsAppBar.getPaddingTop() - _appliedAppBarTop[0] + _sys.top, _insetsAppBar.getPaddingRight(), _insetsAppBar.getPaddingBottom());").append(EOL);
-                sb.append("_appliedAppBarTop[0] = _sys.top;").append(EOL);
-                sb.append("}").append(EOL);
-            }
-            if (hasDrawer) {
-                sb.append("if (_insetsDrawer != null) {").append(EOL);
-                sb.append("_insetsDrawer.setPadding(_insetsDrawer.getPaddingLeft(), _insetsDrawer.getPaddingTop() - _appliedDrawerInsets[0] + _sys.top, _insetsDrawer.getPaddingRight(), _insetsDrawer.getPaddingBottom() - _appliedDrawerInsets[1] + _sys.bottom);").append(EOL);
-                sb.append("_appliedDrawerInsets[0] = _sys.top;").append(EOL);
-                sb.append("_appliedDrawerInsets[1] = _sys.bottom;").append(EOL);
-                sb.append("}").append(EOL);
-            }
-            sb.append("return insets;").append(EOL);
-            sb.append("}").append(EOL);
-            sb.append("});").append(EOL);
-            sb.append("}").append(EOL);
-            sb.append("}").append(EOL);
+            sb.append("SketchwareUtil.applyEdgeToEdgeInsets(this, ")
+                    .append(hasDrawer)
+                    .append(", ")
+                    .append(hasBottomNavigation)
+                    .append(", ")
+                    .append(hasToolbar ? "findViewById(R.id._app_bar)" : "null")
+                    .append(");")
+                    .append(EOL);
         }
 
         String hxG = eventManager.generateViewEvents();
