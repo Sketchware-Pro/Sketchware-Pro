@@ -3116,7 +3116,7 @@ public class Lx {
                         }
                     }
                 
-                    public static void applyEdgeToEdgeInsets(Activity _activity, boolean _hasDrawer, boolean _hasBottomNavigation, final View _appBar) {
+                    public static void applyEdgeToEdgeInsets(final Activity _activity, final boolean _hasDrawer, final boolean _hasBottomNavigation, final View _appBar) {
                         if (Build.VERSION.SDK_INT < 35 || _activity == null) return;
                         ViewGroup _content = _activity.findViewById(android.R.id.content);
                         if (_content == null) return;
