@@ -226,7 +226,7 @@ public class Jx {
         boolean hasDrawer = projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER);
         boolean hasToolbar = projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_TOOLBAR) && buildConfig.g;
         boolean hasBottomNavigation = false;
-        for (ViewBean viewBean : projectDataManager.f(projectFileBean.getXmlName())) {
+        for (ViewBean viewBean : projectDataManager.d(projectFileBean.getXmlName())) {
             if (viewBean.type == ViewBeans.VIEW_TYPE_LAYOUT_BOTTOMNAVIGATIONVIEW) {
                 hasBottomNavigation = true;
                 break;
