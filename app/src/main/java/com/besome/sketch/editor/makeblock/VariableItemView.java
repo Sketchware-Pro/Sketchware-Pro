@@ -19,7 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 
 import a.a.a.kq;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import pro.sketchware.R;
 import pro.sketchware.databinding.VarTypeItemBinding;
@@ -136,7 +136,7 @@ public class VariableItemView extends LinearLayout {
         setPreview(variableItems.get(0));
 
         findViewById(R.id.container).setOnClickListener(view -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 showVarTypeSelectorDialog(activity);
             }
         });

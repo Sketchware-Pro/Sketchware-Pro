@@ -38,7 +38,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 import a.a.a.DB;
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import mod.hey.studios.project.backup.BackupFactory;
 import mod.hey.studios.project.backup.BackupRestoreManager;
 import mod.hey.studios.util.Helper;
@@ -357,7 +357,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     public void onResume() {
         super.onResume();
         /* Check if the device is running low on storage space */
-        long freeMegabytes = GB.c();
+        long freeMegabytes = DeviceUtils.c();
         if (freeMegabytes < 100 && freeMegabytes > 0) {
             showNoticeNotEnoughFreeStorageSpace();
         }

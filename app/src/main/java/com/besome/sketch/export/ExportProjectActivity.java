@@ -38,7 +38,7 @@ import a.a.a.kC;
 import a.a.a.lC;
 import a.a.a.oB;
 import a.a.a.wq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import a.a.a.yq;
 import kellinwood.security.zipsigner.ZipSigner;
 import kellinwood.security.zipsigner.optional.CustomKeySigner;
@@ -324,9 +324,9 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             builder.buildBuiltInLibraryInformation();
             project_metadata.b(hCVar, eCVar, iCVar, builder.getBuiltInLibraryManager());
 
-            if (yB.a(lC.b(sc_id), "custom_icon")) {
+            if (MapUtils.a(lC.b(sc_id), "custom_icon")) {
                 project_metadata.aa(wq.e() + File.separator + sc_id + File.separator + "mipmaps");
-                if (yB.a(lC.b(sc_id), "isIconAdaptive", false)) {
+                if (MapUtils.a(lC.b(sc_id), "isIconAdaptive", false)) {
                     project_metadata.createLauncherIconXml("""
                             <?xml version="1.0" encoding="utf-8"?>
                             <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android" >
@@ -371,7 +371,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
 
             ArrayList<String> toCompress = new ArrayList<>();
             toCompress.add(project_metadata.projectMyscPath);
-            String exportedFilename = yB.c(sc_metadata, "my_ws_name") + ".zip";
+            String exportedFilename = MapUtils.c(sc_metadata, "my_ws_name") + ".zip";
 
             String exportedSourcesZipPath = wq.s() + File.separator + "export_src" + File.separator + exportedFilename;
             if (file_utility.e(exportedSourcesZipPath)) {
@@ -640,9 +640,9 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     cancel(true);
                     return;
                 }
-                if (yB.a(lC.b(sc_id), "custom_icon")) {
+                if (MapUtils.a(lC.b(sc_id), "custom_icon")) {
                     project_metadata.aa(wq.e() + File.separator + sc_id + File.separator + "mipmaps");
-                    if (yB.a(lC.b(sc_id), "isIconAdaptive", false)) {
+                    if (MapUtils.a(lC.b(sc_id), "isIconAdaptive", false)) {
                         project_metadata.createLauncherIconXml("""
                                 <?xml version="1.0" encoding="utf-8"?>
                                 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android" >

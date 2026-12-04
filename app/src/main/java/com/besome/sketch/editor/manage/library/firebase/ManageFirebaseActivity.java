@@ -29,7 +29,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import a.a.a.DB;
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.bB;
 import dev.pranav.filepicker.FilePickerCallback;
 import dev.pranav.filepicker.FilePickerDialogFragment;
@@ -67,7 +67,7 @@ public class ManageFirebaseActivity extends BaseAppCompatActivity implements Vie
     }
 
     private void goToConsole() {
-        if (GB.h(getApplicationContext())) {
+        if (DeviceUtils.h(getApplicationContext())) {
             try {
                 Uri consoleUrl = Uri.parse("https://console.firebase.google.com");
                 Intent intent = new Intent(Intent.ACTION_VIEW);

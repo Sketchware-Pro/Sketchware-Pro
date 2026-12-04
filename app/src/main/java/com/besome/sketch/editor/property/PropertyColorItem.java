@@ -15,7 +15,7 @@ import com.besome.sketch.lib.ui.ColorPickerDialog;
 import java.util.Objects;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.PropertyColorItemBinding;
@@ -104,7 +104,7 @@ public class PropertyColorItem extends RelativeLayout implements View.OnClickLis
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             showColorPicker(v);
         }
     }

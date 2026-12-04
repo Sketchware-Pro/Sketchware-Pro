@@ -17,7 +17,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import a.a.a.lC;
 import a.a.a.wq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
 import pro.sketchware.utility.XmlUtil;
 
@@ -54,7 +54,7 @@ public class StringsEditorManager {
             if (isDefaultVariant && !hasAppNameKey) {
                 HashMap<String, Object> map = new HashMap<>();
                 map.put("key", "app_name");
-                map.put("text", yB.c(lC.b(sc_id), "my_app_name"));
+                map.put("text", MapUtils.c(lC.b(sc_id), "my_app_name"));
                 listMap.add(0, map);
                 XmlUtil.saveXml(wq.b(sc_id) + "/files/resource/values/strings.xml", convertListMapToXmlStrings(listMap, notesMap));
             }

@@ -55,7 +55,7 @@ import a.a.a.Pp;
 import a.a.a.Qp;
 import a.a.a.Rp;
 import a.a.a.bB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.AudioMetadata;
@@ -260,7 +260,7 @@ public class ManageCollectionActivity extends BaseAppCompatActivity implements V
     }
 
     private void setSelectedIndex(int item) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             if (item != -1 && item != currentItemId) {
                 if (currentItemId == 1) {
                     collectionAdapter.stopPlayback();
@@ -392,7 +392,7 @@ public class ManageCollectionActivity extends BaseAppCompatActivity implements V
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setDisplayShowTitleEnabled(true);
         toolbar.setNavigationOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });

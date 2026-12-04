@@ -205,21 +205,21 @@ public class yq {
         this.context = context;
         this.metadata = metadata;
         N = new jq();
-        sc_id = yB.c(metadata, "sc_id");
+        sc_id = MapUtils.c(metadata, "sc_id");
         material3LibraryManager = new Material3LibraryManager(sc_id);
         N.sc_id = sc_id;
         projectMyscPath = myscFolderPath.endsWith(File.separator) ? myscFolderPath : myscFolderPath + File.separator;
-        packageName = yB.c(metadata, "my_sc_pkg_name");
-        projectName = yB.c(metadata, "my_ws_name");
-        applicationName = yB.c(metadata, "my_app_name");
-        versionCode = yB.c(metadata, "sc_ver_code");
-        versionName = yB.c(metadata, "sc_ver_name");
+        packageName = MapUtils.c(metadata, "my_sc_pkg_name");
+        projectName = MapUtils.c(metadata, "my_ws_name");
+        applicationName = MapUtils.c(metadata, "my_app_name");
+        versionCode = MapUtils.c(metadata, "sc_ver_code");
+        versionName = MapUtils.c(metadata, "sc_ver_name");
 
-        colorAccent = yB.a(metadata, ProjectFile.COLOR_ACCENT, getDefaultColor(ProjectFile.COLOR_ACCENT));
-        colorPrimary = yB.a(metadata, ProjectFile.COLOR_PRIMARY, getDefaultColor(ProjectFile.COLOR_PRIMARY));
-        colorPrimaryDark = yB.a(metadata, ProjectFile.COLOR_PRIMARY_DARK, getDefaultColor(ProjectFile.COLOR_PRIMARY_DARK));
-        colorControlHighlight = yB.a(metadata, ProjectFile.COLOR_CONTROL_HIGHLIGHT, getDefaultColor(ProjectFile.COLOR_CONTROL_HIGHLIGHT));
-        colorControlNormal = yB.a(metadata, ProjectFile.COLOR_CONTROL_NORMAL, getDefaultColor(ProjectFile.COLOR_CONTROL_NORMAL));
+        colorAccent = MapUtils.a(metadata, ProjectFile.COLOR_ACCENT, getDefaultColor(ProjectFile.COLOR_ACCENT));
+        colorPrimary = MapUtils.a(metadata, ProjectFile.COLOR_PRIMARY, getDefaultColor(ProjectFile.COLOR_PRIMARY));
+        colorPrimaryDark = MapUtils.a(metadata, ProjectFile.COLOR_PRIMARY_DARK, getDefaultColor(ProjectFile.COLOR_PRIMARY_DARK));
+        colorControlHighlight = MapUtils.a(metadata, ProjectFile.COLOR_CONTROL_HIGHLIGHT, getDefaultColor(ProjectFile.COLOR_CONTROL_HIGHLIGHT));
+        colorControlNormal = MapUtils.a(metadata, ProjectFile.COLOR_CONTROL_NORMAL, getDefaultColor(ProjectFile.COLOR_CONTROL_NORMAL));
 
         projectSettings = new ProjectSettings(sc_id);
         fileUtil = new oB(true);

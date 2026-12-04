@@ -21,7 +21,7 @@ import com.besome.sketch.help.ProgramInfoActivity;
 import com.besome.sketch.tools.NewKeyStoreActivity;
 import com.google.android.material.navigation.NavigationView;
 
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import dev.chrisbanes.insetter.Insetter;
 import dev.chrisbanes.insetter.Side;
 import mod.hilal.saif.activities.tools.AppSettings;
@@ -67,7 +67,7 @@ public class MainDrawer extends NavigationView {
     }
 
     private void initializeSocialLinks(@IdRes int id) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             @StringRes int url = -1;
             if (id == R.id.social_discord) {
                 url = R.string.link_discord_invite;

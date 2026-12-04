@@ -19,7 +19,7 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.NB;
 import a.a.a.Pp;
 import a.a.a.Rs;
@@ -114,7 +114,7 @@ public class ShowMoreBlockCollectionActivity extends BaseAppCompatActivity imple
         binding.layoutButton.measure(0, 0);
         binding.editor.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ((height - GB.a((Context) this)) - GB.f(this)) - binding.layoutButton.getMeasuredHeight()));
+                ((height - DeviceUtils.a((Context) this)) - DeviceUtils.f(this)) - binding.layoutButton.getMeasuredHeight()));
         binding.editor.requestLayout();
     }
 

@@ -31,7 +31,7 @@ import a.a.a.Kw;
 import a.a.a.Lw;
 import a.a.a.cC;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oq;
 import mod.hey.studios.project.ProjectSettings;
 import mod.pranav.viewbinding.ViewBindingBuilder;
@@ -1123,7 +1123,7 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
 
     @Override
     public void onClick(View v) {
-        if (!mB.a() && !b) {
+        if (!UiUtils.a() && !b) {
             if (getContext() instanceof PropertyActivity) {
                 ((PropertyActivity) getContext()).p();
             } else if (getContext() instanceof Activity) {

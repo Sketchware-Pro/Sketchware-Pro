@@ -16,7 +16,7 @@ import android.widget.TextView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.sq;
 import a.a.a.wB;
 import mod.hey.studios.util.Helper;
@@ -76,7 +76,7 @@ public class PropertyStringPairSelectorItem extends RelativeLayout implements Vi
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             showDialog();
         }
     }

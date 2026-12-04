@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import a.a.a.bB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.uq;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ManageCollectionImportBinding;
@@ -288,11 +288,11 @@ public class CollectionImportActivity extends BaseAppCompatActivity {
 
     private void setupToolbar() {
         binding.toolbar.setNavigationOnClickListener(v -> {
-            if (mB.a()) return;
+            if (UiUtils.a()) return;
             getOnBackPressedDispatcher().onBackPressed();
         });
         binding.toolbar.setOnMenuItemClickListener(item -> {
-            if (mB.a()) return true;
+            if (UiUtils.a()) return true;
             if (item.getItemId() == R.id.action_import) {
                 handleImport();
                 return true;
@@ -664,7 +664,7 @@ public class CollectionImportActivity extends BaseAppCompatActivity {
                 super(itemBinding.getRoot());
                 this.binding = itemBinding;
                 binding.img.setOnClickListener(v -> {
-                    if (mB.a()) return;
+                    if (UiUtils.a()) return;
                     if (soundPreviewController != null) {
                         soundPreviewController.pausePlayback();
                     }

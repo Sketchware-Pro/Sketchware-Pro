@@ -14,13 +14,13 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 
 import java.util.ArrayList;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.NB;
 import a.a.a.Op;
 import a.a.a.Rp;
 import a.a.a.bB;
 import a.a.a.kC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
@@ -50,7 +50,7 @@ public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implemen
     private void setActionContainerHeight() {
         binding.layoutButton.measure(0, 0);
         binding.scrollView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                getResources().getDisplayMetrics().heightPixels - GB.a(getApplicationContext()) - GB.f(getApplicationContext()) - binding.layoutButton.getMeasuredHeight()));
+                getResources().getDisplayMetrics().heightPixels - DeviceUtils.a(getApplicationContext()) - DeviceUtils.f(getApplicationContext()) - binding.layoutButton.getMeasuredHeight()));
         binding.scrollView.requestLayout();
     }
 
@@ -83,7 +83,7 @@ public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implemen
         getSupportActionBar().setDisplayShowTitleEnabled(true);
 
         binding.toolbar.setNavigationOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 onBackPressed();
             }
         });

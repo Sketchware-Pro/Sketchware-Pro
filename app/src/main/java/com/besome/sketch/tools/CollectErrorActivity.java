@@ -22,7 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.File;
 import java.util.Locale;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import pro.sketchware.R;
 import pro.sketchware.utility.SketchwareUtil;
 import mod.hey.studios.util.Helper;
@@ -71,7 +71,7 @@ public class CollectErrorActivity extends BaseAppCompatActivity {
 
                 String deviceInfo = "Sketchware Pro " + info.versionName + " (" + info.versionCode + ")\n"
                         + "base.apk size: " + Formatter.formatFileSize(rootContext, fileSizeInBytes) + " (" + fileSizeInBytes + " B)\n"
-                        + "Locale: " + GB.g(getApplicationContext()) + "\n"
+                        + "Locale: " + DeviceUtils.g(getApplicationContext()) + "\n"
                         + "SDK version: " + Build.VERSION.SDK_INT + "\n"
                         + "Brand: " + Build.BRAND + "\n"
                         + "Manufacturer: " + Build.MANUFACTURER + "\n"

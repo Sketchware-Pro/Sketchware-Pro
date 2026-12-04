@@ -79,8 +79,8 @@ import a.a.a.kC;
 import a.a.a.lC;
 import a.a.a.wB;
 import a.a.a.wq;
-import a.a.a.yB;
-import a.a.a.zB;
+import a.a.a.MapUtils;
+import a.a.a.NinePatchUtils;
 import dev.aldi.sayuti.editor.view.item.ItemBadgeView;
 import dev.aldi.sayuti.editor.view.item.ItemCircleImageView;
 import dev.aldi.sayuti.editor.view.item.ItemCodeView;
@@ -531,7 +531,7 @@ public class ViewPane extends RelativeLayout {
                         String backgroundRes = resourcesManager.f(viewBean.layout.backgroundResource);
                         if (backgroundRes != null) {
                             if (backgroundRes.endsWith(".9.png")) {
-                                Bitmap decodedBitmap = zB.a(backgroundRes);
+                                Bitmap decodedBitmap = NinePatchUtils.a(backgroundRes);
                                 if (decodedBitmap != null) {
                                     byte[] ninePatchChunk = decodedBitmap.getNinePatchChunk();
                                     if (NinePatch.isNinePatchChunk(ninePatchChunk)) {
@@ -1459,7 +1459,7 @@ public class ViewPane extends RelativeLayout {
         stringsEditorManager.convertXmlStringsToListMap(FileUtil.readFileIfExist(filePath), stringsListMap);
 
         if (key.equals("@string/app_name") && !stringsEditorManager.isXmlStringsExist(stringsListMap, "app_name")) {
-            return yB.c(lC.b(sc_id), "my_app_name");
+            return MapUtils.c(lC.b(sc_id), "my_app_name");
         }
 
         for (HashMap<String, Object> map : stringsListMap) {

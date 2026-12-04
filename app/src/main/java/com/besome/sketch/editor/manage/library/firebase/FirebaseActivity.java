@@ -21,12 +21,12 @@ import com.besome.sketch.beans.ProjectLibraryBean;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.bB;
 import a.a.a.iC;
 import a.a.a.kv;
 import a.a.a.lv;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.mv;
 import a.a.a.nv;
 import mod.jbk.editor.manage.library.LibrarySettingsImporter;
@@ -103,7 +103,7 @@ public class FirebaseActivity extends BaseAppCompatActivity implements View.OnCl
     private void openDocumentation() {
         String docUrl = step.getDocUrl();
         if (!docUrl.isEmpty()) {
-            if (GB.h(getApplicationContext())) {
+            if (DeviceUtils.h(getApplicationContext())) {
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -123,7 +123,7 @@ public class FirebaseActivity extends BaseAppCompatActivity implements View.OnCl
     }
 
     private void openFirebaseConsole() {
-        if (GB.h(getApplicationContext())) {
+        if (DeviceUtils.h(getApplicationContext())) {
             try {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -143,7 +143,7 @@ public class FirebaseActivity extends BaseAppCompatActivity implements View.OnCl
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             int id = v.getId();
             if (id == R.id.btn_open_doc) {
                 openDocumentation();
@@ -271,7 +271,7 @@ public class FirebaseActivity extends BaseAppCompatActivity implements View.OnCl
         dialog.setTitle(R.string.title_compatible_chrome_browser);
         dialog.setMessage(R.string.message_compatible_chrome_brower);
         dialog.setPositiveButton(R.string.common_word_ok, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse("market://details?id=com.android.chrome"));
                 startActivity(intent);

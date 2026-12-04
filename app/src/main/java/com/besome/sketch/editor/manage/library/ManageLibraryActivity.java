@@ -34,7 +34,7 @@ import java.util.List;
 
 import a.a.a.MA;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import dev.aldi.sayuti.editor.manage.ManageLocalLibraryActivity;
 import mod.hey.studios.activity.managers.nativelib.ManageNativelibsActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesActivity;
@@ -282,7 +282,7 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             Object tag = v.getTag();
 
             if (tag != null) {

@@ -30,7 +30,7 @@ import java.util.Locale;
 import mod.jbk.util.AudioMetadata;
 import mod.jbk.util.SoundPlayingAdapter;
 
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.qA;
 import a.a.a.Qp;
@@ -93,7 +93,7 @@ public class CollectionSoundsFragment extends qA {
         binding.soundList.setAdapter(adapter);
         binding.tvGuide.setText(R.string.design_manager_sound_description_guide_add_sound);
         actBinding.btnImport.setOnClickListener(view -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 stopPlayback();
                 ArrayList<ProjectResourceBean> arrayList = new ArrayList<>();
                 for (ProjectResourceBean next : sounds) {
@@ -237,7 +237,7 @@ public class CollectionSoundsFragment extends qA {
                 this.binding = binding;
 
                 binding.imgPlay.setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         soundPlayer.onPlayPressed(getLayoutPosition());
                     }
                 });

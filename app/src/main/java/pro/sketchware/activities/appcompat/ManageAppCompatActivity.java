@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import dev.aldi.sayuti.editor.injection.AppCompatInjection;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
@@ -69,7 +69,7 @@ public class ManageAppCompatActivity extends BaseAppCompatActivity {
         UI.addSystemWindowInsetToPadding(binding.list, false, false, false, true);
         binding.toolbar.setNavigationOnClickListener(
                 v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         onBackPressed();
                     }
                 });

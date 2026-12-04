@@ -17,10 +17,10 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.bB;
 import a.a.a.iC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import mod.jbk.editor.manage.library.LibrarySettingsImporter;
 import pro.sketchware.R;
@@ -35,7 +35,7 @@ public class ManageGoogleMapActivity extends BaseAppCompatActivity implements Vi
     private ProjectLibraryBean googleMapLibraryBean;
 
     private void openDoc() {
-        if (GB.h(getApplicationContext())) {
+        if (DeviceUtils.h(getApplicationContext())) {
             try {
                 Uri documentationUrl = Uri.parse("https://developers.google.com/maps/documentation/android-sdk/signup");
                 Intent openDocIntent = new Intent(Intent.ACTION_VIEW);
@@ -60,7 +60,7 @@ public class ManageGoogleMapActivity extends BaseAppCompatActivity implements Vi
         dialog.setTitle(R.string.title_compatible_chrome_browser);
         dialog.setMessage(R.string.message_compatible_chrome_brower);
         dialog.setPositiveButton(R.string.common_word_ok, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse("market://details?id=com.android.chrome"));
                 startActivity(intent);

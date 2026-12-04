@@ -28,7 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.PropertyInputItemBinding;
@@ -106,7 +106,7 @@ public class PropertyAttributesItem extends LinearLayout implements View.OnClick
     }
 
     public void setKey(String key) {
-        mB.a(this);
+        UiUtils.a(this);
         this.key = key;
         int identifier = getResources().getIdentifier(key, "string", getContext().getPackageName());
         if (identifier > 0) {

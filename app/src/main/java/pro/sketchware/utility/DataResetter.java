@@ -11,7 +11,7 @@ import a.a.a.bB;
 import a.a.a.lC;
 import a.a.a.oB;
 import a.a.a.wq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import mod.hey.studios.util.Helper;
 import mod.jbk.build.BuiltInLibraries;
 import pro.sketchware.R;
@@ -37,7 +37,7 @@ public class DataResetter {
             oBVar.b(wq.s());
 
             for (HashMap<String, Object> project : lC.a()) {
-                String sc_id = yB.c(project, "sc_id");
+                String sc_id = MapUtils.c(project, "sc_id");
                 new DB(context, "D01_" + sc_id).a();
                 new DB(context, "D02_" + sc_id).a();
                 new DB(context, "D03_" + sc_id).a();

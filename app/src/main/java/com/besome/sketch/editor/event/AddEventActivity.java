@@ -35,7 +35,7 @@ import a.a.a.bB;
 import a.a.a.gB;
 import a.a.a.jC;
 import a.a.a.jq;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oq;
 import a.a.a.rs;
 import a.a.a.wB;
@@ -261,7 +261,7 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
     @Override
     public void onClick(View v) {
         boolean finished = false;
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             int id = v.getId();
             if (id == R.id.add_button) {
                 if (!eventsToAdd.isEmpty() || !moreBlockView.a()) {
@@ -455,7 +455,7 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
                 super(binding.getRoot());
                 this.binding = binding;
                 binding.getRoot().setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         lastSelectedEvent = getLayoutPosition();
                         if (lastSelectedEvent < 0 || lastSelectedEvent >= events.size()) return;
                         EventBean event = events.get(lastSelectedEvent);

@@ -16,7 +16,7 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.MakeBlockBinding;
@@ -33,7 +33,7 @@ public class MakeBlockActivity extends BaseAppCompatActivity {
         dialog.setIcon(R.drawable.exit_96);
         dialog.setMessage(R.string.logic_editor_more_block_dialog_description_goback);
         dialog.setPositiveButton(R.string.common_word_goback, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 v.dismiss();
                 finish();
             }

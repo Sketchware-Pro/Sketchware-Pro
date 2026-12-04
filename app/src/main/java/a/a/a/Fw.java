@@ -318,7 +318,7 @@ public class Fw extends qA {
                 this.binding = binding;
 
                 binding.viewItem.setOnClickListener(view -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         layoutPosition = getLayoutPosition();
                         ProjectFileBean projectFileBean = activitiesFiles.get(layoutPosition);
 
@@ -352,7 +352,7 @@ public class Fw extends qA {
                 });
 
                 binding.imgPresetSetting.setOnClickListener(view -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         layoutPosition = getLayoutPosition();
                         Intent intent = new Intent(getContext(), PresetSettingActivity.class);
                         intent.putExtra("request_code", REQUEST_CODE_PRESET_ACTIVITY);

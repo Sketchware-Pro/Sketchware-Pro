@@ -32,7 +32,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.bB;
 import a.a.a.jC;
 import a.a.a.sq;
@@ -246,7 +246,7 @@ public class ColorPickerDialog extends PopupWindow {
         super.setFocusable(true);
         super.setOutsideTouchable(true);
         super.setContentView(binding.getRoot());
-        int[] widthAndHeight = GB.c(activity);
+        int[] widthAndHeight = DeviceUtils.c(activity);
         super.setWidth(widthAndHeight[0]);
         super.setHeight(widthAndHeight[1]);
         binding.colorList.setHasFixedSize(true);

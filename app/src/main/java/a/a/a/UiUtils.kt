@@ -10,9 +10,8 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageView
 
-object mB {
-    @JvmField
-    var a: Long = 0L
+object UiUtils {
+    private var a: Long = 0L
 
     @JvmStatic
     fun a(context: Context, editText: EditText) {

@@ -37,7 +37,7 @@ import java.util.Objects;
 import java.util.concurrent.Executors;
 
 import a.a.a.MA;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
@@ -157,7 +157,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         binding.searchList.setAdapter(searchAdapter);
 
         binding.searchBar.setNavigationOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });

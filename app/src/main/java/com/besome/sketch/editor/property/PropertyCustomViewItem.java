@@ -19,7 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
@@ -143,7 +143,7 @@ public class PropertyCustomViewItem extends RelativeLayout implements View.OnCli
 
     @Override
     public void onClick(View var1) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             if ("property_custom_view_listview".equals(key)) {
                 a();
             }

@@ -53,13 +53,13 @@ import java.util.stream.Collectors;
 
 import a.a.a.Jx;
 import a.a.a.Kw;
-import a.a.a.OB;
+import a.a.a.NumericRangeValidator;
 import a.a.a.SB;
 import a.a.a.jC;
 import a.a.a.lC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.uq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
@@ -159,7 +159,7 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             switch (key) {
                 case "property_id" -> showViewIdDialog();
                 case "property_text", "property_hint" -> showTextInputDialog(9999, false);
@@ -618,7 +618,7 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
                 filePath != null) {
             HashMap<String, Object> map = new HashMap<>();
             map.put("key", "app_name");
-            map.put("text", yB.c(lC.b(sc_id), "my_app_name"));
+            map.put("text", MapUtils.c(lC.b(sc_id), "my_app_name"));
             stringsListMap.add(0, map);
         }
     }
@@ -661,7 +661,7 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
 
         binding.edInput.setText(value);
 
-        OB validator = new OB(context, binding.tiInput, minValue, maxValue);
+        NumericRangeValidator validator = new NumericRangeValidator(context, binding.tiInput, minValue, maxValue);
 
         dialog.setView(binding.getRoot());
         dialog.setPositiveButton(R.string.common_word_save, (v, which) -> {
