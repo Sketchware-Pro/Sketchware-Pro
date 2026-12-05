@@ -344,7 +344,7 @@
                     android:layout_height="wrap_content"
                     android:autoLink="all"
                     android:linksClickable="true"
-                    android:text="Please save your project before coming here so SketchwareX can ensure you are eligible for the features you want to use in the future." />
+                    android:text="Please save your project before coming here so Sketchware Pro can ensure you are eligible for the features you want to use in the future." />
             </LinearLayout>
 
             <LinearLayout

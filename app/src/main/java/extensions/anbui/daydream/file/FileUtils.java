@@ -29,8 +29,7 @@ public class FileUtils {
     public static String resolvePath(String path) {
         if (path == null || path.isEmpty()) return path;
         String normalized = path.replace('\\', '/');
-        if (normalized.contains("/.sketchware/") || normalized.contains("/.sketchwareX/") ||
-            normalized.startsWith(".sketchware/") || normalized.startsWith(".sketchwareX/")) {
+        if (normalized.contains("/.sketchware/") || normalized.startsWith(".sketchware/")) {
             return wq.getAbsolutePathOf(path);
         }
         return path;
