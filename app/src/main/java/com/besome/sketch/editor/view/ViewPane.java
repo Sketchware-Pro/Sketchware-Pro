@@ -944,7 +944,7 @@ public class ViewPane extends RelativeLayout {
             View child = linearLayout.getChildAt(i);
             if (child != null && child.getTag() != null && (view == null || view.id == null || !child.getTag().equals(view.id)) && child.getVisibility() == View.VISIBLE) {
                 int[] childLocationOnScreen = new int[2];
-                linearLayout.getLocationOnScreen(childLocationOnScreen);
+                child.getLocationOnScreen(childLocationOnScreen);
                 Rect childRect = new Rect();
                 var layoutParams = (LinearLayout.LayoutParams) child.getLayoutParams();
                 int leftMargin = layoutParams.leftMargin;
