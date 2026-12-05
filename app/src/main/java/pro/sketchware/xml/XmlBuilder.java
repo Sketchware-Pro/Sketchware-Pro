@@ -51,7 +51,8 @@ public class XmlBuilder {
         // Escape XML entities: values (app names, strings) come from user input and are
         // written raw into generated XML. Escape & first so existing entities survive.
         if (value != null) {
-            value = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+            value = value.replace("&", "&amp;").replace("<", "&lt;");
+            value = value.replace("]]>", "]]&gt;");
         }
         nodeValue = value;
     }
