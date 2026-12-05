@@ -232,9 +232,11 @@ public class ProjectsAdapter extends RecyclerView.Adapter<ProjectsAdapter.Projec
             lC.a(activity, scId);
             activity.runOnUiThread(() -> {
                 progressDialog.dismiss();
-                shownProjects.remove(position);
-                notifyDataSetChanged();
-                allProjects.remove(projectMap);
+                if (shownProjects.removeIf(item -> scId.equals(MapUtils.c(item, "sc_id")))) {
+                    notifyDataSetChanged();
+                }
+                allProjects.removeIf(item -> scId.equals(MapUtils.c(item, "sc_id")));
+                projectsFragment.refreshProjectsList();
             });
         }).start();
     }
