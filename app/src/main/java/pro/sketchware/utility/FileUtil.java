@@ -449,6 +449,19 @@ public class FileUtil {
         }
     }
 
+    public static void deleteAllCacheFiles(File cacheDir) {
+        if (cacheDir == null) {
+            return;
+        }
+        File[] children = cacheDir.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            deleteFile(child.getAbsolutePath());
+        }
+    }
+
     public static void deleteOldCacheFiles(File cacheDir, long cutoffMillis) {
         if (cacheDir == null) {
             return;
