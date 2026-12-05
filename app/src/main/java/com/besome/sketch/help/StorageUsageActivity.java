@@ -18,21 +18,21 @@ import java.util.concurrent.Executors;
 
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
-import pro.sketchware.databinding.ActivityStorageBinding;
+import pro.sketchware.databinding.ActivityStorageUsageBinding;
 import pro.sketchware.dialogs.ProgressDialog;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
-public class StorageActivity extends BaseAppCompatActivity {
+public class StorageUsageActivity extends BaseAppCompatActivity {
 
-    private ActivityStorageBinding binding;
+    private ActivityStorageUsageBinding binding;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private DB prefs;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityStorageBinding.inflate(getLayoutInflater());
+        binding = ActivityStorageUsageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.toolbar);
