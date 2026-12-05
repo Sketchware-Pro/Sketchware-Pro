@@ -86,7 +86,7 @@
             app:tabIconTint="@color/sw_tab_icon_color"
             app:tabSelectedTextColor="?attr/colorOnSecondaryContainer"
             app:tabUnboundedRipple="true"
-            app:tabMinWidth="152dp">
+            app:tabMinWidth="128dp">
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
