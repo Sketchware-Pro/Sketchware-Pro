@@ -473,7 +473,11 @@ public class FileUtil {
         if (children == null) {
             return;
         }
+        File aapt2 = new File(cacheDir, "aapt2");
         for (File child : children) {
+            if (aapt2.equals(child)) {
+                continue;
+            }
             if (child.lastModified() >= cutoffMillis) {
                 continue;
             }
