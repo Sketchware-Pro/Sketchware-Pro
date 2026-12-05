@@ -958,7 +958,7 @@ ACTION_VIEW
     <string name="event_onoptionsitemselected">انتخاب گزینه‌ی منو</string>
     <string name="event_oncreatecontextmenu">ساخت منوی زمینه‌ای</string>
     <string name="event_oncontextitemselected">انتخاب آیتم منوی زمینه‌ای</string>
-    <string name="event_ontablayoutnewtabadded">انتخاب تب (TabLayout)</string>
+    <string name="event_ontablayoutnewtabadded">ارائه عنوان تب (TabLayout)</string>
     <string name="event_onkeydown">فشردن کلید</string>
     <string name="event_onkeyup">رها کردن کلید</string>
     <string name="event_onkeylongpress">نگه داشتن طولانی کلید</string>
