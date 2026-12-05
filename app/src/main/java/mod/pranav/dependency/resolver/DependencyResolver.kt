@@ -159,13 +159,18 @@ class DependencyResolver(
 
         if (dependency.extension == "aar") {
             callback.unzipping(dependency)
-            unzip(
-                Paths.get(
-                    downloadPath,
-                    "${dirName(dependency)}",
-                    "classes.aar"
+            try {
+                unzip(
+                    Paths.get(
+                        downloadPath,
+                        "${dirName(dependency)}",
+                        "classes.aar"
+                    )
                 )
-            )
+            } catch (e: Exception) {
+                callback.onResolutionError(e)
+                return@runBlocking
+            }
             Files.delete(
                 Paths.get(
                     downloadPath,
@@ -227,7 +232,12 @@ class DependencyResolver(
 
             if (dep.extension == "aar") {
                 callback.unzipping(dep)
-                unzip(path)
+                try {
+                    unzip(path)
+                } catch (e: Exception) {
+                    callback.onResolutionError(e)
+                    return@runBlocking
+                }
                 Files.delete(path)
                 val packageName =
                     findPackageName(path.parent.toAbsolutePath().toString(), dep.groupId)
