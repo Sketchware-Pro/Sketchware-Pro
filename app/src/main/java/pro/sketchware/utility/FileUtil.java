@@ -511,6 +511,9 @@ public class FileUtil {
             return;
         }
         int days = storagePrefs.d(StorageConstants.AUTO_DELETE_AFTER_DAYS);
+        if (days == 0) {
+            days = StorageConstants.DEFAULT_DAYS;
+        }
         if (days <= 0) {
             return;
         }

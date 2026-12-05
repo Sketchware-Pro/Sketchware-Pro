@@ -48,6 +48,9 @@ public class StorageUsageActivity extends BaseAppCompatActivity {
         binding.autoDeleteAfterRow.setVisibility(autoDeleteEnabled ? View.VISIBLE : View.GONE);
         binding.autoDeleteSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             prefs.b.putBoolean(StorageConstants.AUTO_DELETE_ENABLED, isChecked).apply();
+            if (isChecked && prefs.d(StorageConstants.AUTO_DELETE_AFTER_DAYS) == 0) {
+                prefs.b.putInt(StorageConstants.AUTO_DELETE_AFTER_DAYS, StorageConstants.DEFAULT_DAYS).apply();
+            }
             binding.autoDeleteAfterRow.setVisibility(isChecked ? View.VISIBLE : View.GONE);
         });
         updateAutoDeleteValue();
