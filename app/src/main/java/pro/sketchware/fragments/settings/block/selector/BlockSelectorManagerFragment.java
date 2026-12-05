@@ -271,7 +271,14 @@ public class BlockSelectorManagerFragment extends qA {
         if (sanitized.isEmpty() || sanitized.equals(".") || sanitized.equals("..")) {
             sanitized = "selector";
         }
-        String path = BlockSelectorConsts.EXPORT_FILE.getAbsolutePath().replace("All_Menus", sanitized);
+        String template = BlockSelectorConsts.EXPORT_FILE.getAbsolutePath().replace("All_Menus", sanitized);
+        File destination = new File(template);
+        int counter = 1;
+        while (destination.exists()) {
+            destination = new File(template.replace(".json", "_" + counter + ".json"));
+            counter++;
+        }
+        String path = destination.getAbsolutePath();
         FileUtil.writeFile(path, getGson().toJson(selector));
         SketchwareUtil.toast(Helper.getResString(R.string.block_selector_exported_in, path));
     }

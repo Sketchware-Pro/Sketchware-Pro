@@ -74,7 +74,7 @@ public class BlockSelectorDetailsFragment extends qA {
                 (selector, indexA) -> showActionsDialog(indexA)
         );
 
-        adapter.submitList(selectors.get(index).getData());
+        adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
         binding.list.setAdapter(adapter);
 
         binding.createNew.setOnClickListener(v -> showCreateEditDialog(false, 0));
