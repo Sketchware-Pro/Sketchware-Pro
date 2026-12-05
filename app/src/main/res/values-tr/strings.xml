@@ -908,7 +908,7 @@ ACTION_VIEW
     <string name="event_onoptionsitemselected">Seçenekler menüsünden seçim</string>
     <string name="event_oncreatecontextmenu">Bağlam menüsü oluşturma</string>
     <string name="event_oncontextitemselected">Bağlam menüsü öğesi seçimi</string>
-    <string name="event_ontablayoutnewtabadded">Sekme seçildi (TabLayout)</string>
+    <string name="event_ontablayoutnewtabadded">Sekme başlığı sağla (TabLayout)</string>
     <string name="event_onkeydown">Tuşa basıldığında</string>
     <string name="event_onkeyup">Tuş bırakıldığında</string>
     <string name="event_onkeylongpress">Tuşa uzun basıldığında</string>
@@ -960,4 +960,5 @@ ACTION_VIEW
     <string name="settings_language_english">English</string>
     <string name="settings_language_persian">فارسی</string>
     <string name="settings_language_turkish">Türkçe</string>
+    <string name="local_library_in_use_warning">\"%1$s\" kütüphanesi projenizde zaten kullanılıyor; kaldırmak projenizi bozabilir\nKaldırmaya devam etmek istiyor musunuz?</string>
 </resources>

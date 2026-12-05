@@ -306,7 +306,7 @@ You must enter the API key to operate the map normally."</string>
     <string name="event_onoptionsitemselected">On options menu selected</string>
     <string name="event_oncreatecontextmenu">On create context menu</string>
     <string name="event_oncontextitemselected">On context menu item selected</string>
-    <string name="event_ontablayoutnewtabadded">On tab selected (TabLayout)</string>
+    <string name="event_ontablayoutnewtabadded">Provide tab title (TabLayout)</string>
     <string name="event_onrequestpermissionsresult">On request permission result</string>
     <string name="event_ontouchevent">On touch event</string>
     <string name="event_onkeylongpress">On key long press</string>
@@ -972,4 +972,5 @@ ACTION_VIEW
     <string name="property_enabled">Enabled</string>
     <string name="property_image">Image</string>
     <string name="property_custom_view_listview">Custom view</string>
+    <string name="local_library_in_use_warning">This library \"%1$s\" is already used in your project; removing it may break your project\nDo you want to continue removing it?</string>
 </resources>
