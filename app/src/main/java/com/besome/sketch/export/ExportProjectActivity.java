@@ -533,7 +533,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
     private void shareExportedSourceCode() {
         if (!export_src_filename.isEmpty()) {
             Intent intent = new Intent(Intent.ACTION_SEND);
-            intent.setType("plain/text");
+            intent.setType("text/plain");
             intent.putExtra(Intent.EXTRA_SUBJECT, Helper.getResString(R.string.myprojects_export_src_title_email_subject, export_src_filename));
             intent.putExtra(Intent.EXTRA_TEXT, Helper.getResString(R.string.myprojects_export_src_title_email_body, export_src_filename));
             String filePath = export_src_full_path + File.separator + export_src_filename;
