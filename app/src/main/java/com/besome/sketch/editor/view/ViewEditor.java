@@ -704,7 +704,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                         break;
                     }
                 }
-                if (isAdViewUsed && !draggingListener.isAdmobEnabled()) {
+                if (isAdViewUsed && (draggingListener == null || !draggingListener.isAdmobEnabled())) {
                     bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                     return;
                 }
@@ -716,7 +716,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                         break;
                     }
                 }
-                if (isMapViewUsed && !draggingListener.isGoogleMapEnabled()) {
+                if (isMapViewUsed && (draggingListener == null || !draggingListener.isGoogleMapEnabled())) {
                     bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                     return;
                 }
@@ -742,10 +742,10 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                     bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                     return;
                 }
-            } else if (currentTouchedView instanceof IconAdView && !draggingListener.isAdmobEnabled()) {
+            } else if (currentTouchedView instanceof IconAdView && (draggingListener == null || !draggingListener.isAdmobEnabled())) {
                 bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                 return;
-            } else if (currentTouchedView instanceof IconMapView && !draggingListener.isGoogleMapEnabled()) {
+            } else if (currentTouchedView instanceof IconMapView && (draggingListener == null || !draggingListener.isGoogleMapEnabled())) {
                 bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                 return;
             } else if (currentTouchedView instanceof AndroidxOrMaterialView && !isAppCompatEnabled) {
