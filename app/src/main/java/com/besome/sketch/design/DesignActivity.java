@@ -70,7 +70,13 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import pro.sketchware.utility.AnalyticsHelper;
 import com.topjohnwu.superuser.Shell;
 
+import extensions.anbui.daydream.activity.project.settings.DayDreamGeneralSettings;
+import mod.hilal.saif.util.ShizukuUtil;
+import rikka.shizuku.Shizuku;
+
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -385,9 +391,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             toRemoteDebug();
             return;
         }
-        if (!ConfigActivity.isSettingEnabled(ConfigActivity.SETTING_ROOT_AUTO_INSTALL_PROJECTS)) {
-            requestPackageInstallerInstall();
-        } else {
+        if (ConfigActivity.isSettingEnabled(ConfigActivity.SETTING_ROOT_AUTO_INSTALL_PROJECTS)) {
             File apkUri = new File(q.finalToInstallApkPath);
             long length = apkUri.length();
             Shell.getShell(shell -> {
@@ -399,12 +403,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                         if (result.isSuccess()) {
                             SketchwareUtil.toast(Helper.getResString(R.string.design_package_installed));
                             if (ConfigActivity.isSettingEnabled(ConfigActivity.SETTING_ROOT_AUTO_OPEN_AFTER_INSTALLING)) {
-                                Intent launcher = getPackageManager().getLaunchIntentForPackage(q.packageName);
-                                if (launcher != null) {
-                                    startActivity(launcher);
-                                } else {
-                                    SketchwareUtil.toastError(Helper.getResString(R.string.design_couldnt_launch_project));
-                                }
+                                launchBuiltApp();
                             }
                         } else {
                             String sharedErrorMessage = "Failed to install package, result code: " + result.getCode() + ". ";
@@ -423,6 +422,58 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                     requestPackageInstallerInstall();
                 }
             });
+        } else if (ConfigActivity.isSettingEnabled(ConfigActivity.SETTING_SHIZUKU_AUTO_INSTALL_PROJECTS)) {
+            installWithShizuku();
+        } else {
+            requestPackageInstallerInstall();
+        }
+    }
+
+    private void launchBuiltApp() {
+        Intent launcher = getPackageManager().getLaunchIntentForPackage(q.packageName);
+        if (launcher != null) {
+            startActivity(launcher);
+        } else {
+            SketchwareUtil.toastError(Helper.getResString(R.string.design_couldnt_launch_project));
+        }
+    }
+
+    private void installWithShizuku() {
+        if (!ShizukuUtil.isShizukuRunning() || !ShizukuUtil.hasPermission()) {
+            SketchwareUtil.toastError(Helper.getResString(R.string.config_shizuku_not_running));
+            requestPackageInstallerInstall();
+            return;
+        }
+        File apkFile = new File(q.finalToInstallApkPath);
+        long length = apkFile.length();
+        String command = "pm install -r -d -S " + length;
+        try {
+            Process process = Shizuku.newProcess(new String[]{"sh", "-c", command}, null, null);
+            if (process == null) {
+                throw new IllegalStateException("Failed to start Shizuku process");
+            }
+            try (OutputStream os = process.getOutputStream();
+                 FileInputStream fis = new FileInputStream(apkFile)) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = fis.read(buffer)) != -1) {
+                    os.write(buffer, 0, read);
+                }
+                os.flush();
+            }
+            int exitCode = process.waitFor();
+            if (exitCode == 0) {
+                SketchwareUtil.toast(Helper.getResString(R.string.design_package_installed));
+                if (ConfigActivity.isSettingEnabled(ConfigActivity.SETTING_SHIZUKU_AUTO_OPEN_AFTER_INSTALLING)) {
+                    launchBuiltApp();
+                }
+            } else {
+                SketchwareUtil.toastError(Helper.getResString(R.string.design_install_failed_result_code, exitCode));
+            }
+        } catch (Exception e) {
+            SketchwareUtil.toastError("Error during Shizuku installation: " + e.getMessage());
+            LogUtil.e("DesignActivity", "Shizuku install failed", e);
+            requestPackageInstallerInstall();
         }
     }
 
@@ -480,6 +531,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         } else {
             sc_id = savedInstanceState.getString("sc_id");
         }
+        extensions.anbui.daydream.project.DRProjectTracker.startNow(sc_id);
 
         r = new DB(getApplicationContext(), "P1");
         t = new DB(getApplicationContext(), "P12");
@@ -1102,6 +1154,10 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
      */
     void toLibraryManager() {
         launchActivity(ManageLibraryActivity.class, openLibraryManager);
+    }
+
+    void toDayDream() {
+        launchActivity(DayDreamGeneralSettings.class, openLibraryManager);
     }
 
     /**

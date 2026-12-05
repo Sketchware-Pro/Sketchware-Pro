@@ -4,6 +4,9 @@ import androidx.annotation.ColorInt;
 
 import com.besome.sketch.editor.LogicEditorActivity;
 
+import extensions.anbui.daydream.blocks.DRBlockHandler;
+import extensions.anbui.daydream.blocks.DRPaletteBlock;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -2631,6 +2634,8 @@ public class BlocksHandler {
         hashMap.put("palette", "-1");
         hashMap.put("spec", "get String from %m.ResString");
         arrayList.add(hashMap);
+
+        DRBlockHandler.addBlocks(arrayList);
     }
 
     private static boolean showAll() {
@@ -2660,6 +2665,7 @@ public class BlocksHandler {
         }
         if (showAll() || isStrUsed) {
             logicEditorActivity.a(" ", "setVarString");
+            DRPaletteBlock.addStringBlocks(logicEditorActivity);
         }
         if (showAll() || isMapUsed) {
             logicEditorActivity.a(" ", "mapCreateNew");
@@ -2782,6 +2788,8 @@ public class BlocksHandler {
             logicEditorActivity.a("c", "whileLoop");
         }
         logicEditorActivity.a("c", "if");
+        logicEditorActivity.a("c", "elseIf");
+        logicEditorActivity.a("c", "else");
         logicEditorActivity.a("e", "ifElse");
         if (showBuiltIn()) {
             logicEditorActivity.a("b", "instanceOfOperator");
@@ -2825,6 +2833,10 @@ public class BlocksHandler {
         logicEditorActivity.a("d", "random");
         logicEditorActivity.a("d", "stringLength");
         logicEditorActivity.a("s", "stringJoin");
+        logicEditorActivity.a("s", "stringPlus");
+        logicEditorActivity.a("s", "stringPlusNumber");
+        logicEditorActivity.a("s", "numberPlusString");
+        logicEditorActivity.a("s", "stringPlusBool");
         logicEditorActivity.a("d", "stringIndex");
         logicEditorActivity.a("d", "stringLastIndex");
         logicEditorActivity.a("s", "stringSub");
@@ -2832,7 +2844,11 @@ public class BlocksHandler {
             logicEditorActivity.a("s", "stringSubSingle");
         }
         logicEditorActivity.a("b", "stringEquals");
+        logicEditorActivity.a("b", "stringEqualsIgnoreCase");
         logicEditorActivity.a("b", "stringContains");
+        logicEditorActivity.a("b", "stringStartsWith");
+        logicEditorActivity.a("b", "stringEndsWith");
+        DRPaletteBlock.addStringOperatorBlocks(logicEditorActivity);
         if (showBuiltIn()) {
             logicEditorActivity.a("b", "stringMatches");
         }

@@ -19,6 +19,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import mod.agus.jcoderz.editor.manifest.EditorManifest;
+import extensions.anbui.daydream.library.DRFeatureManager;
+import extensions.anbui.daydream.mainifest.DRManifestManager;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
@@ -463,6 +465,9 @@ public class Ix {
             writePermission(a, Manifest.permission.WAKE_LOCK);
             writePermission(a, "com.google.android.c2dm.permission.RECEIVE");
         }
+        if (DRFeatureManager.isShizukuEnabled(c.sc_id, null)) {
+            writePermission(a, "moe.shizuku.manager.permission.API_V23");
+        }
         AndroidManifestInjector.getP(a, c.sc_id);
 
         if (c.isAdMobEnabled || c.isTextToSpeechUsed || c.isSpeechToTextUsed) {
@@ -519,6 +524,9 @@ public class Ix {
         if (!buildSettings.getValue(BuildSettings.SETTING_NO_HTTP_LEGACY, BuildSettings.SETTING_GENERIC_VALUE_FALSE)
                 .equals(BuildSettings.SETTING_GENERIC_VALUE_TRUE)) {
             applicationTag.addAttribute("android", "usesCleartextTraffic", "true");
+        }
+        if (DRFeatureManager.isOnBackInvokedCallbackEnabled(c.sc_id, null)) {
+            applicationTag.addAttribute("android", "enableOnBackInvokedCallback", "true");
         }
         AndroidManifestInjector.getAppAttrs(applicationTag, c.sc_id);
 
@@ -680,6 +688,9 @@ public class Ix {
             for (String receiverName : frc.getBroadcastManifestList()) {
                 writeBroadcast(applicationTag, receiverName);
             }
+        }
+        if (DRFeatureManager.isShizukuEnabled(c.sc_id, null)) {
+            DRManifestManager.addApplicationForShizuku(applicationTag);
         }
         a.addChildNode(applicationTag);
         // Needed, as crashing on my SM-A526B with Android 12 / One UI 4.1 / firmware build A526BFXXS1CVD1 otherwise

@@ -72,6 +72,8 @@ public class DesignDrawer extends LinearLayout {
             designActivity.toXMLCommandManager();
         } else if (id == R.id.item_logcat_reader) {
             designActivity.toLogReader();
+        } else if (id == R.id.item_daydream) {
+            designActivity.toDayDream();
         } else if (id == R.id.item_collection_manager) {
             designActivity.toCollectionManager();
         } else {
@@ -138,6 +140,7 @@ public class DesignDrawer extends LinearLayout {
         addDrawerItem(R.id.item_show_src, R.drawable.ic_mtrl_frame_source, R.string.design_drawer_menu_title_source_code, R.string.design_drawer_menu_description_source_code, content);
         addDrawerItem(R.id.item_xml_command_manager, R.drawable.ic_mtrl_code, R.string.design_drawer_menu_title_xml_command, R.string.design_drawer_menu_description_xml_command, content);
         addDrawerItem(R.id.item_logcat_reader, R.drawable.ic_mtrl_article, R.string.design_drawer_menu_title_logcat_reader, R.string.design_drawer_menu_subtitle_logcat_reader, content);
+        addDrawerItem(R.id.item_daydream, R.drawable.ic_sketchware_24, R.string.daydream, R.string.daydream_subtitile, content);
 
         // if you want to show text "Global", uncomment next line
         // addDrawerSubheaderItem(R.string.design_drawer_menu_bottom_title, this);

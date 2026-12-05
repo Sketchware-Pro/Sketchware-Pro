@@ -53,6 +53,9 @@ public class DefaultExtraMenuBean {
             case "cv_language" -> "Language";
             case "import" -> "Import";
             case "permissions" -> "Permissions";
+            case "bottomsheet", "bottomSheet" -> "BottomSheetDialog";
+            case "bottomSheetState" -> "State";
+            case "customViewBinding" -> "CustomView";
             default -> menuName;
         };
     }

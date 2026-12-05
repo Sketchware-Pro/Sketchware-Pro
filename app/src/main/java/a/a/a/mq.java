@@ -65,6 +65,7 @@ public class mq {
             case ComponentBean.COMPONENT_TYPE_TIMERTASK -> "Timer";
             case ComponentBean.COMPONENT_TYPE_FIREBASE -> "FirebaseDB";
             case ComponentBean.COMPONENT_TYPE_DIALOG -> "Dialog";
+            case ComponentBean.COMPONENT_TYPE_BOTTOM_SHEET_DIALOG -> "BottomSheetDialog";
             case ComponentBean.COMPONENT_TYPE_MEDIAPLAYER -> "MediaPlayer";
             case ComponentBean.COMPONENT_TYPE_SOUNDPOOL -> "SoundPool";
             case ComponentBean.COMPONENT_TYPE_OBJECTANIMATOR -> "ObjectAnimator";
@@ -137,6 +138,7 @@ public class mq {
             case "vibrator", "Vibrator" -> "Vibrator";
             case "Timer" -> "Timer";
             case "dialog", "Dialog" -> "Dialog";
+            case "bottomsheet", "bottomSheet", "BottomSheetDialog" -> "BottomSheetDialog";
             case "MediaPlayer" -> "MediaPlayer";
             case "SoundPool" -> "SoundPool";
             case "ObjectAnimator" -> "ObjectAnimator";
@@ -371,6 +373,11 @@ public class mq {
                 importList.add("android.content.DialogInterface");
                 return importList;
 
+            case "BottomSheetDialog":
+                importList.add("com.google.android.material.bottomsheet.BottomSheetDialog");
+                importList.add("android.content.DialogInterface");
+                return importList;
+
             case "MediaPlayer":
                 importList.add("android.media.MediaPlayer");
                 return importList;
@@ -519,10 +526,6 @@ public class mq {
                 importList.add("br.tiagohm.codeview.Theme");
                 importList.add("br.tiagohm.codeview.Language");
                 importList.add("br.tiagohm.codeview.CodeView.OnHighlightListener");
-                return importList;
-
-            case "BottomSheetDialog":
-                importList.add("com.google.android.material.bottomsheet.BottomSheetDialog");
                 return importList;
 
             case "LottieAnimationView":
@@ -763,6 +766,7 @@ public class mq {
             case "Timer" -> "TimerTask";
             case "Gyroscope" -> "SensorManager";
             case "Dialog" -> "AlertDialog.Builder";
+            case "BottomSheetDialog" -> "BottomSheetDialog";
             case "FirebaseDB" -> "DatabaseReference";
             case "FirebaseStorage" -> "StorageReference";
             case "Camera", "FilePicker" -> "Intent";

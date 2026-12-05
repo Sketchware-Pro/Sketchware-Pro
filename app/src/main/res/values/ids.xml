@@ -20,5 +20,6 @@
     <item name="item_show_src" type="id" />
     <item name="item_xml_command_manager" type="id" />
     <item name="item_logcat_reader" type="id" />
+    <item name="item_daydream" type="id" />
     <item name="item_collection_manager" type="id" />
 </resources>

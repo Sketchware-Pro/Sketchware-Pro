@@ -16,6 +16,11 @@
         android:title="@string/common_word_app_information" />
 
     <item
+        android:id="@+id/daydream_cleanup"
+        android:icon="@drawable/cleaning_services_24px"
+        android:title="@string/daydream_cleanup_title" />
+
+    <item
         android:id="@+id/create_release_keystore"
         android:icon="@drawable/ic_mtrl_key"
         android:title="@string/common_word_create_keystore" />

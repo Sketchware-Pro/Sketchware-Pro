@@ -1,4 +1,8 @@
 <resources>
+    <string name="daydream">Advance Features</string>
+    <string name="daydream_tag_new_settings">Use Advance features</string>
+    <string name="daydream_subtitile">Advance features for your project.</string>
+    <string name="component_description_bottom_sheet_dialog">Material 3 Bottom Sheet Dialog displays modal supplementary content anchored to the bottom of the screen.</string>
     <string name="appbar_scrolling_view_behavior">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
     <string name="collection_duplicated_name">Duplicate file name in my collection</string>
     <string name="collection_failed_to_copy">Failed to save to my collection</string>
@@ -799,6 +803,11 @@ ACTION_VIEW
     <string name="pref_install_projects_with_root_access">Install projects with root access</string>
     <string name="pref_opens_projects_automatically_after">Opens projects automatically after auto-installation using root.</string>
     <string name="pref_launch_projects_after_installing">Launch projects after installing</string>
+    <string name="pref_automatically_installs_project_apks_shizuku">Automatically installs project APKs after building using Shizuku access.</string>
+    <string name="pref_install_projects_with_shizuku_access">Install projects with Shizuku access</string>
+    <string name="pref_opens_projects_automatically_after_shizuku">Opens projects automatically after auto-installation using Shizuku.</string>
+    <string name="config_shizuku_not_running">Shizuku is not running</string>
+    <string name="daydream_cleanup_title">Clean up</string>
     <string name="pref_enables_custom_version_code_and">Enables custom version code and name for projects.</string>
     <string name="pref_use_new_version_control">Use new Version Control</string>
     <string name="pref_enables_syntax_highlighting_while_e">Enables syntax highlighting while editing blocks\' text parameters.</string>

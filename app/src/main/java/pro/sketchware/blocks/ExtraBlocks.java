@@ -28,6 +28,19 @@ public class ExtraBlocks {
     }
 
     public static void extraBlocks(ArrayList<HashMap<String, Object>> arrayList) {
+        // Control Blocks elseIf / else
+        arrayList.add(addBlock("elseIf", "c", "", "else if (%1$s) {\r\n%2$s\r\n}", "#e1a92a", "else if %b"));
+        arrayList.add(addBlock("else", "c", "", "else {\r\n%1$s\r\n}", "#e1a92a", "else"));
+
+        // String Operator Blocks
+        arrayList.add(addBlock("stringPlus", "s", "", "(%1$s + %2$s)", "#5cb722", "%s + %s"));
+        arrayList.add(addBlock("stringPlusNumber", "s", "", "(%1$s + %2$s)", "#5cb722", "%s + %d"));
+        arrayList.add(addBlock("numberPlusString", "s", "", "(%1$s + %2$s)", "#5cb722", "%d + %s"));
+        arrayList.add(addBlock("stringPlusBool", "s", "", "(%1$s + %2$s)", "#5cb722", "%s + %b"));
+        arrayList.add(addBlock("stringEqualsIgnoreCase", "b", "", "%1$s.equalsIgnoreCase(%2$s)", "#5cb722", "%s equalsIgnoreCase %s"));
+        arrayList.add(addBlock("stringStartsWith", "b", "", "%1$s.startsWith(%2$s)", "#5cb722", "%s startsWith %s"));
+        arrayList.add(addBlock("stringEndsWith", "b", "", "%1$s.endsWith(%2$s)", "#5cb722", "%s endsWith %s"));
+
         arrayList.add(addBlock("caseStrAnd", " ", "", "case %s:", "#e1a92a", "case %s and"));
         arrayList.add(addBlock("caseNumAnd", " ", "", "case ((int)%s):", "#e1a92a", "case %d and"));
         arrayList.add(addBlock("continue", "f", "", "continue;", "#e1a92a", "continue"));

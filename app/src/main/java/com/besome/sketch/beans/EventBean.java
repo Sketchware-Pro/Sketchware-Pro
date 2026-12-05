@@ -27,6 +27,7 @@ public class EventBean extends CollapsibleBean implements Parcelable {
     public static final int EVENT_TYPE_ACTIVITY = 3;
     public static final int EVENT_TYPE_DRAWER_VIEW = 4;
     public static final int EVENT_TYPE_ETC = 5;
+    public static final int EVENT_TYPE_CUSTOM_VIEW = 6;
 
     public static final String SEPARATOR = "_";
 
@@ -62,6 +63,7 @@ public class EventBean extends CollapsibleBean implements Parcelable {
             case EVENT_TYPE_ACTIVITY -> R.drawable.ic_mtrl_code;
             case EVENT_TYPE_VIEW, EVENT_TYPE_DRAWER_VIEW -> ViewBean.getViewTypeResId(targetType);
             case EVENT_TYPE_COMPONENT -> ComponentBean.getIconResource(targetType);
+            case EVENT_TYPE_CUSTOM_VIEW -> R.drawable.widgets_24px;
             default -> R.drawable.widget_module;
         };
     }
@@ -79,6 +81,7 @@ public class EventBean extends CollapsibleBean implements Parcelable {
             case EVENT_TYPE_COMPONENT -> R.drawable.bg_event_type_component;
             case EVENT_TYPE_ACTIVITY -> R.drawable.bg_event_type_activity;
             case EVENT_TYPE_DRAWER_VIEW -> R.drawable.bg_event_type_drawer_view;
+            case EVENT_TYPE_CUSTOM_VIEW -> R.drawable.bg_event_type_view;
             default -> 0;
         };
     }
@@ -89,6 +92,7 @@ public class EventBean extends CollapsibleBean implements Parcelable {
             case EVENT_TYPE_COMPONENT -> "component event";
             case EVENT_TYPE_ACTIVITY -> "activity event";
             case EVENT_TYPE_DRAWER_VIEW -> "drawer view event";
+            case EVENT_TYPE_CUSTOM_VIEW -> "custom view binding";
             default -> "";
         };
     }

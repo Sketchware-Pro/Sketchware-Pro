@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 import a.a.a.Jx;
 import a.a.a.jC;
 import a.a.a.jq;
+import extensions.anbui.daydream.library.DRFeatureManager;
 
 public class PermissionManager {
 
@@ -105,6 +106,12 @@ public class PermissionManager {
             removePermission(true, checkPerm, addPerm);
 
             if (!checkPerm.isEmpty() && !addPerm.isEmpty()) {
+                if (DRFeatureManager.isDisableAutomaticPermissionRequestsEnabled(sc_id, javaName)) {
+                    permissionCode.append("initializeLogic(_savedInstanceState);" + Jx.EOL);
+                    permissionCode.append("}" + Jx.EOL);
+                    permissionCode.append(Jx.EOL + "private void _requestPermissions() {" + Jx.EOL);
+                }
+
                 permissionCode.append("if (");
 
                 for (int i = 0; i < checkPerm.size(); i++) {
@@ -119,10 +126,16 @@ public class PermissionManager {
                     permissionCode.append(addPerm.get(i));
                 }
 
-                permissionCode.append("}, 1000);" + Jx.EOL +
-                        "} else {" + Jx.EOL +
-                        "initializeLogic(_savedInstanceState);" + Jx.EOL +
-                        "}" + Jx.EOL);
+                permissionCode.append("}, 1000);");
+
+                if (DRFeatureManager.isDisableAutomaticPermissionRequestsEnabled(sc_id, javaName)) {
+                    permissionCode.append(Jx.EOL + "}" + Jx.EOL);
+                } else {
+                    permissionCode.append(Jx.EOL +
+                            "} else {" + Jx.EOL +
+                            "initializeLogic(_savedInstanceState);" + Jx.EOL +
+                            "}" + Jx.EOL);
+                }
             }
 
         } else {

@@ -15,6 +15,11 @@ import com.besome.sketch.beans.SrcCodeBean;
 import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.editor.manage.library.material3.Material3LibraryManager;
 
+import extensions.anbui.daydream.configs.Configs;
+import extensions.anbui.daydream.library.DRFeatureManager;
+import extensions.anbui.daydream.settings.DayDreamProjectSettings;
+import extensions.anbui.daydream.theme.DayDreamThemeTool;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -491,7 +496,7 @@ public class yq {
                                         "                    Process.killProcess(Process.myPid());"
                         );
             }
-            if (new Material3LibraryManager(sc_id).isDynamicColorsEnabled()) {
+            if (DRFeatureManager.isDynamicColorEnabled(sc_id) || new Material3LibraryManager(sc_id).isDynamicColorsEnabled()) {
                 sketchApplicationFileContent = sketchApplicationFileContent.replace(
                                 "mApplicationContext = getApplicationContext();",
                                 "mApplicationContext = getApplicationContext();\n        DynamicColors.applyToActivitiesIfAvailable(this);")
@@ -597,6 +602,10 @@ public class yq {
             N.addPermission(jq.PERMISSION_INTERNET);
             N.addPermission(jq.PERMISSION_ACCESS_NETWORK_STATE);
             N.setupGoogleMap(googleMaps);
+        }
+        if (DRFeatureManager.isNeedAddNetworkPermision(sc_id)) {
+            N.addPermission(jq.PERMISSION_INTERNET);
+            N.addPermission(jq.PERMISSION_ACCESS_NETWORK_STATE);
         }
         for (ProjectFileBean customView : projectFileManager.c()) {
             for (ViewBean viewBean : eC.a(projectDataManager.d(customView.getXmlName()))) {
@@ -1048,6 +1057,49 @@ public class yq {
         String filePath = wq.b(sc_id) + "/files/resource/values/styles.xml";
         if (FileUtil.isExistFile(filePath) && exportingType == ExportType.SOURCE_CODE_VIEWING) {
             return FileUtil.readFile(filePath);
+        }
+        if (DRFeatureManager.isThemeEnabled(sc_id)) {
+            XmlBuilderHelper stylesFileBuilder = new XmlBuilderHelper();
+            if (DayDreamProjectSettings.getTheme(sc_id) > Configs.material2Theme) {
+                stylesFileBuilder.addStyle("AppTheme", DayDreamThemeTool.generateCodeForMaterialType(sc_id) + ".NoActionBar");
+                stylesFileBuilder.addItemToStyle("AppTheme", "android:statusBarColor", "@android:color/transparent");
+                stylesFileBuilder.addItemToStyle("AppTheme", "android:navigationBarColor", "@android:color/transparent");
+                stylesFileBuilder.addItemToStyle("AppTheme", "android:windowLightStatusBar", "?attr/isLightTheme");
+                stylesFileBuilder.addStyle("AppTheme.FullScreen", "AppTheme");
+                stylesFileBuilder.addItemToStyle("AppTheme.FullScreen", "android:windowFullscreen", "true");
+                stylesFileBuilder.addItemToStyle("AppTheme.FullScreen", "android:windowContentOverlay", "@null");
+                stylesFileBuilder.addStyle("AppTheme.AppBarOverlay", "ThemeOverlay.Material3");
+                stylesFileBuilder.addStyle("AppTheme.PopupOverlay", "ThemeOverlay.Material3");
+                stylesFileBuilder.addStyle("AppTheme.DebugActivity", "@android:style/Theme.DeviceDefault.Light");
+                stylesFileBuilder.addItemToStyle("AppTheme.DebugActivity", "android:windowActionBar", "true");
+                stylesFileBuilder.addItemToStyle("AppTheme.DebugActivity", "android:windowNoTitle", "false");
+            } else if (N.g) {
+                boolean useNewMaterialComponentsTheme = projectSettings.getValue(ProjectSettings.SETTING_ENABLE_BRIDGELESS_THEMES,
+                        BuildSettings.SETTING_GENERIC_VALUE_FALSE).equals(BuildSettings.SETTING_GENERIC_VALUE_TRUE);
+                stylesFileBuilder.addStyle("AppTheme", DayDreamThemeTool.generateCodeForMaterialType(sc_id) + ".NoActionBar" + (useNewMaterialComponentsTheme ? "" : ".Bridge"));
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorOnPrimary", "@android:color/white");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorPrimary", "@color/colorPrimary");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorPrimaryDark", "@color/colorPrimaryDark");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorAccent", "@color/colorAccent");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorControlHighlight", "@color/colorControlHighlight");
+                stylesFileBuilder.addStyle("AppTheme.FullScreen", "AppTheme");
+                stylesFileBuilder.addItemToStyle("AppTheme.FullScreen", "android:windowFullscreen", "true");
+                stylesFileBuilder.addItemToStyle("AppTheme.FullScreen", "android:windowContentOverlay", "@null");
+                stylesFileBuilder.addStyle("AppTheme.AppBarOverlay", "ThemeOverlay.MaterialComponents.Dark.ActionBar");
+                stylesFileBuilder.addStyle("AppTheme.PopupOverlay", "ThemeOverlay.MaterialComponents.Light");
+            } else {
+                stylesFileBuilder.addStyle("AppTheme", DayDreamThemeTool.generateCodeForMaterialType(sc_id));
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorPrimary", "@color/colorPrimary");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorPrimaryDark", "@color/colorPrimaryDark");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorAccent", "@color/colorAccent");
+                stylesFileBuilder.addItemToStyle("AppTheme", "colorControlHighlight", "@color/colorControlHighlight");
+                stylesFileBuilder.addStyle("AppTheme.FullScreen", "AppTheme");
+                stylesFileBuilder.addItemToStyle("AppTheme.FullScreen", "android:windowFullscreen", "true");
+                stylesFileBuilder.addItemToStyle("AppTheme.FullScreen", "android:windowContentOverlay", "@null");
+                stylesFileBuilder.addStyle("AppTheme.AppBarOverlay", "ThemeOverlay.AppCompat.Dark.ActionBar");
+                stylesFileBuilder.addStyle("AppTheme.PopupOverlay", "ThemeOverlay.AppCompat.Light");
+            }
+            return CommandBlock.applyCommands("styles.xml", stylesFileBuilder.toCode());
         }
         if (material3LibraryManager.isMaterial3Enabled()) {
             XmlBuilderHelper stylesFileBuilder = new XmlBuilderHelper();

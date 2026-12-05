@@ -394,6 +394,15 @@ public class Fx {
                 String elseBlock = stack >= 0 ? a(String.valueOf(stack), "") : "";
                 opcode = String.format("if (%s) {\r\n%s\r\n} else {\r\n%s\r\n}", params.get(0), ifBlock, elseBlock);
                 break;
+            case "elif":
+            case "elseIf":
+                stack = bean.subStack1;
+                opcode = "else if (" + params.get(0) + ") {\r\n" + (stack >= 0 ? a(String.valueOf(stack), "") : "") + "\r\n}";
+                break;
+            case "else":
+                stack = bean.subStack1;
+                opcode = "else {\r\n" + (stack >= 0 ? a(String.valueOf(stack), "") : "") + "\r\n}";
+                break;
             case "break":
                 opcode = "break;";
                 break;
@@ -428,6 +437,21 @@ public class Fx {
                 break;
             case "stringJoin":
                 opcode = String.format("%s.concat(%s)", params.get(0), params.get(1));
+                break;
+            case "stringPlus":
+            case "stringPlusNumber":
+            case "numberPlusString":
+            case "stringPlusBool":
+                opcode = String.format("(%s + %s)", params.get(0), params.get(1));
+                break;
+            case "stringEqualsIgnoreCase":
+                opcode = String.format("%s.equalsIgnoreCase(%s)", params.get(0), params.get(1));
+                break;
+            case "stringStartsWith":
+                opcode = String.format("%s.startsWith(%s)", params.get(0), params.get(1));
+                break;
+            case "stringEndsWith":
+                opcode = String.format("%s.endsWith(%s)", params.get(0), params.get(1));
                 break;
             case "stringIndex":
                 opcode = String.format("%s.indexOf(%s)", params.get(1), params.get(0));
@@ -991,6 +1015,50 @@ public class Fx {
                 break;
             case "dialogShow":
                 opcode = String.format("%s.create().show();", params.get(0));
+                break;
+            case "dialogConvertToMaterial3":
+                opcode = String.format("%s = new com.google.android.material.dialog.MaterialAlertDialogBuilder(%s);", params.get(0), isActivity ? "this" : "getContext()");
+                break;
+            case "dialogSetCustomViewBinding":
+                opcode = String.format("%s.setView(_bindCustomView_%s());", params.get(0), params.get(1));
+                break;
+            case "bottomSheetSetCustomViewBinding":
+                opcode = String.format("%s.setContentView(_bindCustomView_%s());", params.get(0), params.get(1));
+                break;
+            case "bottomSheetShow":
+                opcode = String.format("%s.show();", params.get(0));
+                break;
+            case "bottomSheetDismiss":
+                opcode = String.format("%s.dismiss();", params.get(0));
+                break;
+            case "bottomSheetSetCancelable":
+                opcode = String.format("%s.setCancelable(%s);", params.get(0), params.get(1));
+                break;
+            case "bottomSheetSetCanceledOnTouchOutside":
+                opcode = String.format("%s.setCanceledOnTouchOutside(%s);", params.get(0), params.get(1));
+                break;
+            case "bottomSheetSetDraggable":
+                opcode = String.format("%s.getBehavior().setDraggable(%s);", params.get(0), params.get(1));
+                break;
+            case "bottomSheetSetState":
+                opcode = String.format("%s.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_%s);", params.get(0), params.get(1));
+                break;
+            case "bottomSheetGetState":
+                opcode = String.format("%s.getBehavior().getState()", params.get(0));
+                break;
+            case "bottomSheetSetPeekHeight":
+                opcode = String.format("%s.getBehavior().setPeekHeight((int) %s);", params.get(0), params.get(1));
+                break;
+            case "bottomSheetSetFitToContents":
+                opcode = String.format("%s.getBehavior().setFitToContents(%s);", params.get(0), params.get(1));
+                break;
+            case "bottomSheetOnDismiss":
+                String onDismissCode = (bean.subStack1 >= 0) ? a(String.valueOf(bean.subStack1), "") : "";
+                opcode = String.format("%s.setOnDismissListener(new DialogInterface.OnDismissListener() {\n@Override\npublic void onDismiss(DialogInterface _dialog) {\n%s\n}\n});", params.get(0), onDismissCode);
+                break;
+            case "bottomSheetOnStateChanged":
+                String onCallbackCode = (bean.subStack1 >= 0) ? a(String.valueOf(bean.subStack1), "") : "";
+                opcode = String.format("%s.getBehavior().addBottomSheetCallback(new com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback() {\n@Override\npublic void onStateChanged(@androidx.annotation.NonNull View _bottomSheet, int _newState) {\n%s\n}\n@Override\npublic void onSlide(@androidx.annotation.NonNull View _bottomSheet, float _slideOffset) {\n}\n});", params.get(0), onCallbackCode);
                 break;
             case "dialogOkButton":
                 String onClick = (bean.subStack1 >= 0) ? a(String.valueOf(bean.subStack1), "") : "";

@@ -4,6 +4,7 @@ import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -36,7 +37,9 @@ import java.util.List;
 import java.util.Map;
 
 import mod.hey.studios.util.Helper;
+import mod.hilal.saif.util.ShizukuUtil;
 import mod.jbk.util.LogUtil;
+import rikka.shizuku.Shizuku;
 import pro.sketchware.R;
 import pro.sketchware.databinding.DialogCreateNewFileLayoutBinding;
 import pro.sketchware.databinding.PreferenceActivityBinding;
@@ -50,6 +53,8 @@ public class ConfigActivity extends BaseAppCompatActivity {
     public static final String SETTING_BACKUP_DIRECTORY = "backup-dir";
     public static final String SETTING_ROOT_AUTO_INSTALL_PROJECTS = "root-auto-install-projects";
     public static final String SETTING_ROOT_AUTO_OPEN_AFTER_INSTALLING = "root-auto-open-after-installing";
+    public static final String SETTING_SHIZUKU_AUTO_INSTALL_PROJECTS = "shizuku-auto-install-projects";
+    public static final String SETTING_SHIZUKU_AUTO_OPEN_AFTER_INSTALLING = "shizuku-auto-open-after-installing";
     public static final String SETTING_BACKUP_FILENAME = "backup-filename";
     public static final String SETTING_SHOW_BUILT_IN_BLOCKS = "built-in-blocks";
     public static final String SETTING_SHOW_EVERY_SINGLE_BLOCK = "show-every-single-block";
@@ -136,6 +141,8 @@ public class ConfigActivity extends BaseAppCompatActivity {
                 SETTING_BACKUP_DIRECTORY,
                 SETTING_ROOT_AUTO_INSTALL_PROJECTS,
                 SETTING_ROOT_AUTO_OPEN_AFTER_INSTALLING,
+                SETTING_SHIZUKU_AUTO_INSTALL_PROJECTS,
+                SETTING_SHIZUKU_AUTO_OPEN_AFTER_INSTALLING,
                 SETTING_SHOW_BUILT_IN_BLOCKS,
                 SETTING_SHOW_EVERY_SINGLE_BLOCK,
                 SETTING_USE_NEW_VERSION_CONTROL,
@@ -153,12 +160,14 @@ public class ConfigActivity extends BaseAppCompatActivity {
     public static Object getDefaultValue(String key) {
         return switch (key) {
             case SETTING_ALWAYS_SHOW_BLOCKS,
-                 SETTING_ROOT_AUTO_INSTALL_PROJECTS, SETTING_SHOW_BUILT_IN_BLOCKS,
+                 SETTING_ROOT_AUTO_INSTALL_PROJECTS, SETTING_SHIZUKU_AUTO_INSTALL_PROJECTS,
+                 SETTING_SHOW_BUILT_IN_BLOCKS,
                  SETTING_SHOW_EVERY_SINGLE_BLOCK, SETTING_USE_NEW_VERSION_CONTROL,
                  SETTING_USE_ASD_HIGHLIGHTER,
                  SETTING_BACKGROUND_BUILDING -> false;
             case SETTING_BACKUP_DIRECTORY -> "/.sketchware/backups/";
-            case SETTING_ROOT_AUTO_OPEN_AFTER_INSTALLING -> true;
+            case SETTING_ROOT_AUTO_OPEN_AFTER_INSTALLING,
+                 SETTING_SHIZUKU_AUTO_OPEN_AFTER_INSTALLING -> true;
             case SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH ->
                     "/.sketchware/resources/block/My Block/palette.json";
             case SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH ->
@@ -251,17 +260,50 @@ public class ConfigActivity extends BaseAppCompatActivity {
             });
 
             SwitchPreferenceCompat installWithRoot = findPreference("root-auto-install-projects");
+            SwitchPreferenceCompat installWithShizuku = findPreference(SETTING_SHIZUKU_AUTO_INSTALL_PROJECTS);
             assert installWithRoot != null;
+            assert installWithShizuku != null;
             installWithRoot.setOnPreferenceClickListener(preference -> {
                 if (installWithRoot.isChecked()) {
                     Shell.getShell(shell -> {
                         if (!shell.isRoot()) {
                             Snackbar.make(snackbarView, R.string.config_couldnt_acquire_root, BaseTransientBottomBar.LENGTH_SHORT).show();
                             installWithRoot.setChecked(false);
+                        } else {
+                            installWithShizuku.setChecked(false);
                         }
                     });
                 }
                 return true;
+            });
+
+            installWithShizuku.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enabled = Boolean.TRUE.equals(newValue);
+                if (!enabled) {
+                    return true;
+                }
+                if (ShizukuUtil.isShizukuRunning()) {
+                    if (ShizukuUtil.hasPermission()) {
+                        installWithRoot.setChecked(false);
+                        return true;
+                    }
+                    Shizuku.addRequestPermissionResultListener(new Shizuku.OnRequestPermissionResultListener() {
+                        @Override
+                        public void onRequestPermissionResult(int requestCode, int grantResult) {
+                            boolean granted = grantResult == PackageManager.PERMISSION_GRANTED;
+                            installWithShizuku.setChecked(granted);
+                            if (granted) {
+                                installWithRoot.setChecked(false);
+                            }
+                            Shizuku.removeRequestPermissionResultListener(this);
+                        }
+                    });
+                    Shizuku.requestPermission(100);
+                    return false;
+                } else {
+                    Snackbar.make(snackbarView, R.string.config_shizuku_not_running, BaseTransientBottomBar.LENGTH_SHORT).show();
+                    return false;
+                }
             });
 
             SwitchPreferenceCompat backgroundBuilding = findPreference(SETTING_BACKGROUND_BUILDING);

@@ -12,6 +12,10 @@ import com.besome.sketch.beans.ProjectFileBean;
 import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.editor.LogicEditorActivity;
 
+import extensions.anbui.daydream.blocks.DRPaletteBlock;
+import extensions.anbui.daydream.library.DRFeatureManager;
+import extensions.fora2323.daygreen.blocks.IDBlockShizuku;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -554,6 +558,7 @@ public class ExtraPaletteBlock {
                 logicEditor.a(" ", "setCornerRadiusView");
                 logicEditor.a(" ", "setGradientBackground");
                 logicEditor.a(" ", "setRadiusAndStrokeView");
+                DRPaletteBlock.addViewBlocks(logicEditor);
             {
                 boolean editTextUsed = isWidgetUsed("EditText")
                         || extraBlocks.isCustomVarUsed("EditText");
@@ -962,6 +967,7 @@ public class ExtraPaletteBlock {
                 logicEditor.a(" ", "setTitle");
                 logicEditor.a("b", "intentHasExtra");
                 logicEditor.a("s", "intentGetString");
+                DRPaletteBlock.addBasicComponentBlocks(logicEditor);
                 logicEditor.a("f", "finishActivity");
                 logicEditor.a("f", "finishAffinity");
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_INTENT)
@@ -973,6 +979,7 @@ public class ExtraPaletteBlock {
                     logicEditor.a(" ", "intentSetScreen");
                     logicEditor.a(" ", "launchApp");
                     logicEditor.a(" ", "intentPutExtra");
+                    DRPaletteBlock.addIntentPutExtraBlocks(logicEditor);
                     logicEditor.a(" ", "intentRemoveExtra");
                     logicEditor.a(" ", "intentSetFlags");
                     logicEditor.a(" ", "startActivity");
@@ -992,6 +999,7 @@ public class ExtraPaletteBlock {
                     logicEditor.a("b", "fileContainsData");
                     logicEditor.a("s", "fileGetData");
                     logicEditor.a(" ", "fileSetData");
+                    DRPaletteBlock.addSharedPreferencesBlocks(logicEditor);
                     logicEditor.a(" ", "fileRemoveData");
                 }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DATE_PICKER_DIALOG)) {
@@ -1031,6 +1039,7 @@ public class ExtraPaletteBlock {
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DIALOG)
                         || extraBlocks.isCustomVarUsed("Dialog")) {
                     logicEditor.a("Dialog", getTitleBgColor());
+                    logicEditor.a(" ", "dialogConvertToMaterial3");
                     logicEditor.a(" ", "dialogSetTitle");
                     logicEditor.a(" ", "Dialog SetIcon");
                     logicEditor.a(" ", "dialogSetMessage");
@@ -1038,6 +1047,27 @@ public class ExtraPaletteBlock {
                     logicEditor.a("c", "dialogCancelButton");
                     logicEditor.a("c", "dialogNeutralButton");
                     logicEditor.a(" ", "dialogShow");
+                    if (DRFeatureManager.isCustomViewBindingEnabled(sc_id)) {
+                        logicEditor.a(" ", "dialogSetCustomViewBinding");
+                    }
+                }
+                if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_BOTTOM_SHEET_DIALOG)
+                        || extraBlocks.isCustomVarUsed("BottomSheetDialog")) {
+                    logicEditor.a("BottomSheetDialog", getTitleBgColor());
+                    if (DRFeatureManager.isCustomViewBindingEnabled(sc_id)) {
+                        logicEditor.a(" ", "bottomSheetSetCustomViewBinding");
+                    }
+                    logicEditor.a(" ", "bottomSheetShow");
+                    logicEditor.a(" ", "bottomSheetDismiss");
+                    logicEditor.a(" ", "bottomSheetSetCancelable");
+                    logicEditor.a(" ", "bottomSheetSetCanceledOnTouchOutside");
+                    logicEditor.a(" ", "bottomSheetSetDraggable");
+                    logicEditor.a(" ", "bottomSheetSetState");
+                    logicEditor.a("d", "bottomSheetGetState");
+                    logicEditor.a(" ", "bottomSheetSetPeekHeight");
+                    logicEditor.a(" ", "bottomSheetSetFitToContents");
+                    logicEditor.a("c", "bottomSheetOnDismiss");
+                    logicEditor.a("c", "bottomSheetOnStateChanged");
                 }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_MEDIAPLAYER)) {
                     logicEditor.a("MediaPlayer", getTitleBgColor());
@@ -1182,7 +1212,9 @@ public class ExtraPaletteBlock {
                     logicEditor.a(" ", "progressdialogSetStyle");
                     logicEditor.a(" ", "progressdialogShow");
                     logicEditor.a(" ", "progressdialogDismiss");
-                    return;
+                }
+                if (DRFeatureManager.isShizukuEnabled(sc_id, projectFile.fileName)) {
+                    IDBlockShizuku.addPaletteBlocks(logicEditor);
                 }
                 return;
 

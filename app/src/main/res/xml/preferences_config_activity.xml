@@ -38,6 +38,18 @@
 
     <SwitchPreferenceCompat
         app:iconSpaceReserved="false"
+        app:key="shizuku-auto-install-projects"
+        app:summary="@string/pref_automatically_installs_project_apks_shizuku"
+        app:title="@string/pref_install_projects_with_shizuku_access" />
+
+    <SwitchPreferenceCompat
+        app:iconSpaceReserved="false"
+        app:key="shizuku-auto-open-after-installing"
+        app:summary="@string/pref_opens_projects_automatically_after_shizuku"
+        app:title="@string/pref_launch_projects_after_installing" />
+
+    <SwitchPreferenceCompat
+        app:iconSpaceReserved="false"
         app:key="use-new-version-control"
         app:summary="@string/pref_enables_custom_version_code_and"
         app:title="@string/pref_use_new_version_control" />

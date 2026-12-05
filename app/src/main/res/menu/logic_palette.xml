@@ -21,4 +21,8 @@
         android:icon="@drawable/more_block_96dp"
         android:tint="?android:colorControlNormal"
         android:title="@string/common_word_moreblock" />
+    <item
+        android:id="@+id/custom_view"
+        android:icon="@drawable/widgets_24px"
+        android:title="@string/common_word_custom_view" />
 </menu>

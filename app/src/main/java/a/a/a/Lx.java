@@ -1262,6 +1262,9 @@ public class Lx {
             case "Dialog":
                 return componentName + " = new AlertDialog.Builder(this);";
 
+            case "BottomSheetDialog":
+                return componentName + " = new com.google.android.material.bottomsheet.BottomSheetDialog(this);";
+
             case "Gyroscope":
                 return componentName + " = (SensorManager) getSystemService(Context.SENSOR_SERVICE);\r\n" +
                         "if (" + componentName + ".getDefaultSensor(Sensor.TYPE_GYROSCOPE) == null) {\r\n" +

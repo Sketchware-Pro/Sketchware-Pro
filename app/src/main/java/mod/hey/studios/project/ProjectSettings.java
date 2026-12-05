@@ -60,6 +60,9 @@ public class ProjectSettings {
      * Setting to use new xml command
      */
     public static final String SETTING_NEW_XML_COMMAND = "xml_command";
+    public static final String SETTING_PROJECT_TEMPLATE = "project_template";
+    public static final String SETTING_ENABLE_NATIVE = "enable_native";
+    public static final String SETTING_UNIVERSAL_DIMENS = "universal_dimens";
     public static final String SETTING_GENERIC_VALUE_TRUE = "true";
     public static final String SETTING_GENERIC_VALUE_FALSE = "false";
     private static final String TAG = "ProjectSettings";

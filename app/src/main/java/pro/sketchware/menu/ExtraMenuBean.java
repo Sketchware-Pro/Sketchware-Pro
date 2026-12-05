@@ -390,6 +390,20 @@ public class ExtraMenuBean {
                 menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_DIALOG);
                 break;
 
+            case "bottomsheet":
+            case "bottomSheet":
+                title = "Select a BottomSheetDialog";
+                menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_BOTTOM_SHEET_DIALOG);
+                break;
+
+            case "bottomSheetState":
+                title = "Select BottomSheet State";
+                menus.add("EXPANDED");
+                menus.add("COLLAPSED");
+                menus.add("HALF_EXPANDED");
+                menus.add("HIDDEN");
+                break;
+
             case "mediaplayer":
                 title = logicEditor.getString(R.string.logic_editor_title_select_component_mediaplayer);
                 menus = getComponentMenus(ComponentBean.COMPONENT_TYPE_MEDIAPLAYER);
@@ -597,6 +611,22 @@ public class ExtraMenuBean {
                     }
                 }
                 setupSearchView(rootView, viewGroup);
+                break;
+
+            case "customViewBinding":
+                title = "Select a Custom View Binding";
+                for (com.besome.sketch.beans.EventBean eventBean : jC.a(sc_id).g(javaName)) {
+                    if (eventBean.eventType == com.besome.sketch.beans.EventBean.EVENT_TYPE_CUSTOM_VIEW) {
+                        if (!menus.contains(eventBean.targetId)) {
+                            menus.add(eventBean.targetId);
+                        }
+                    }
+                }
+                for (ProjectFileBean projectFileBean : jC.b(sc_id).c()) {
+                    if (!menus.contains(projectFileBean.fileName)) {
+                        menus.add(projectFileBean.fileName);
+                    }
+                }
                 break;
 
             case "customViews":

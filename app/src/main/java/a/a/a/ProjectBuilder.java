@@ -33,6 +33,8 @@ import com.google.gson.JsonParser;
 import com.iyxan23.zipalignjava.InvalidZipException;
 import com.iyxan23.zipalignjava.ZipAlign;
 
+import extensions.anbui.daydream.library.DRFeatureManager;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -781,6 +783,16 @@ public class ProjectBuilder {
         }
         if (yq.N.isHttp3Used) {
             builtInLibraryManager.addLibrary(BuiltInLibraries.OKHTTP_ANDROID);
+        }
+
+        if (DRFeatureManager.isShizukuEnabled(yq.sc_id, null)) {
+            builtInLibraryManager.addLibrary(BuiltInLibraries.DEV_RIKKA_SHIZUKU_PROVIDER);
+        }
+        if (DRFeatureManager.isAndroidXWorkManagerEnabled(yq.sc_id, null)) {
+            builtInLibraryManager.addLibrary(BuiltInLibraries.ANDROIDX_WORK_RUNTIME);
+        }
+        if (DRFeatureManager.isAndroidXBrowserEnabled(yq.sc_id, null)) {
+            builtInLibraryManager.addLibrary(BuiltInLibraries.ANDROIDX_BROWSER);
         }
 
         KotlinCompilerBridge.maybeAddKotlinBuiltInLibraryDependenciesIfPossible(this, builtInLibraryManager);

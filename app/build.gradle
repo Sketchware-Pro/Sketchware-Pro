@@ -128,6 +128,8 @@ dependencies {
     implementation libs.libsu
     implementation libs.libadb
     implementation libs.insetter
+    implementation "dev.rikka.shizuku:api:12.1.0"
+    implementation "dev.rikka.shizuku:provider:12.1.0"
 
     implementation(libs.javaparser.symbol.solver) {
         exclude group: "com.google.guava", module: "guava"

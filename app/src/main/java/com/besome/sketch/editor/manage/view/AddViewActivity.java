@@ -245,7 +245,69 @@ public class AddViewActivity extends BaseAppCompatActivity {
         } else {
             handleCreateModeInitialization();
         }
+        setupDayDreamOptions();
         initializeItems();
+    }
+
+    private void setupDayDreamOptions() {
+        String scId = extensions.anbui.daydream.configs.Configs.currentProjectID;
+        if (scId == null || scId.isEmpty() || !extensions.anbui.daydream.settings.DayDreamProjectSettings.isEnableDayDream(scId)) {
+            binding.lnDaydreamOptions.setVisibility(View.GONE);
+            return;
+        }
+        binding.lnDaydreamOptions.setVisibility(View.VISIBLE);
+        binding.lnEdgetoedge.setOnClickListener(v -> binding.edgetoedge.toggle());
+        binding.lnWindowinsetshandling.setOnClickListener(v -> binding.windowinsetshandling.toggle());
+        binding.lnDisableautomaticpermissionrequests.setOnClickListener(v -> binding.disableautomaticpermissionrequests.toggle());
+        binding.lnContentprotection.setOnClickListener(v -> binding.swContentprotection.toggle());
+        binding.lnImportshizuku.setOnClickListener(v -> binding.swImportshizuku.toggle());
+
+        if (requestCode == REQUEST_CODE_EDIT && projectFileBean != null) {
+            String filename = projectFileBean.fileName;
+            binding.edgetoedge.setChecked(extensions.anbui.daydream.settings.DayDreamProjectSettings.isEnableEdgeToEdge(scId, filename));
+            binding.windowinsetshandling.setChecked(extensions.anbui.daydream.settings.DayDreamProjectSettings.isEnableWindowInsetsHandling(scId, filename));
+            binding.disableautomaticpermissionrequests.setChecked(extensions.anbui.daydream.settings.DayDreamProjectSettings.isDisableAutomaticPermissionRequests(scId, filename));
+            binding.swContentprotection.setChecked(extensions.anbui.daydream.settings.DayDreamProjectSettings.isContentProtection(scId, filename));
+            binding.swImportshizuku.setChecked(extensions.anbui.daydream.settings.DayDreamProjectSettings.isImportShizuku(scId, filename));
+        }
+
+        if (!(extensions.anbui.daydream.settings.DayDreamProjectSettings.isUseShizuku(scId)
+                && extensions.anbui.daydream.library.LibraryUtils.isAllowUseShizuku(scId))) {
+            binding.lnImportshizuku.setVisibility(View.GONE);
+        }
+
+        if (extensions.anbui.daydream.settings.DayDreamProjectSettings.isUniversalEdgeToEdge(scId)) {
+            binding.edgetoedge.setChecked(true);
+            binding.lnEdgetoedge.setEnabled(false);
+            binding.lnEdgetoedge.setAlpha(0.5f);
+        }
+        if (extensions.anbui.daydream.settings.DayDreamProjectSettings.isUniversalWindowInsetsHandling(scId)) {
+            binding.windowinsetshandling.setChecked(true);
+            binding.lnWindowinsetshandling.setEnabled(false);
+            binding.lnWindowinsetshandling.setAlpha(0.5f);
+        }
+        if (extensions.anbui.daydream.settings.DayDreamProjectSettings.isUniversalDisableAutomaticPermissionRequests(scId)) {
+            binding.disableautomaticpermissionrequests.setChecked(true);
+            binding.lnDisableautomaticpermissionrequests.setEnabled(false);
+            binding.lnDisableautomaticpermissionrequests.setAlpha(0.5f);
+        }
+        if (extensions.anbui.daydream.settings.DayDreamProjectSettings.isUniversalContentProtection(scId)) {
+            binding.swContentprotection.setChecked(true);
+            binding.lnContentprotection.setEnabled(false);
+            binding.lnContentprotection.setAlpha(0.5f);
+        }
+    }
+
+    private void saveDayDreamOptions(String filename) {
+        String scId = extensions.anbui.daydream.configs.Configs.currentProjectID;
+        if (scId == null || scId.isEmpty() || !extensions.anbui.daydream.settings.DayDreamProjectSettings.isEnableDayDream(scId)) {
+            return;
+        }
+        extensions.anbui.daydream.settings.DayDreamProjectSettings.setEnableEdgeToEdge(scId, filename, binding.edgetoedge.isChecked());
+        extensions.anbui.daydream.settings.DayDreamProjectSettings.setEnableWindowInsetsHandling(scId, filename, binding.windowinsetshandling.isChecked());
+        extensions.anbui.daydream.settings.DayDreamProjectSettings.setDisableAutomaticPermissionRequests(scId, filename, binding.disableautomaticpermissionrequests.isChecked());
+        extensions.anbui.daydream.settings.DayDreamProjectSettings.setContentProtection(scId, filename, binding.swContentprotection.isChecked());
+        extensions.anbui.daydream.settings.DayDreamProjectSettings.setImportShizuku(scId, filename, binding.swImportshizuku.isChecked());
     }
 
     private void handleEditFile() {
@@ -265,6 +327,7 @@ public class AddViewActivity extends BaseAppCompatActivity {
             options = options | ProjectFileBean.OPTION_ACTIVITY_DRAWER;
         }
         projectFileBean.options = options;
+        saveDayDreamOptions(projectFileBean.fileName);
         Intent intent = new Intent();
         intent.putExtra("project_file", projectFileBean);
         setResult(RESULT_OK, intent);
@@ -279,6 +342,7 @@ public class AddViewActivity extends BaseAppCompatActivity {
             rawName = rawName.substring(0, rawName.length() - suffix.length());
         }
         String fileName = rawName + suffix;
+        saveDayDreamOptions(fileName);
         ProjectFileBean projectFileBean = new ProjectFileBean(ProjectFileBean.PROJECT_FILE_TYPE_ACTIVITY, fileName, getSelectedButtonIndex(binding.screenOrientationSelector), getSelectedButtonIndex(binding.keyboardSettingsSelector), featureToolbar, !featureStatusBar, featureFab, featureDrawer);
         Intent intent = new Intent();
         intent.putExtra("project_file", projectFileBean);

@@ -29,6 +29,9 @@ import mod.hilal.saif.blocks.CommandBlock;
 import mod.hilal.saif.events.LogicHandler;
 import mod.pranav.viewbinding.ViewBindingBuilder;
 import pro.sketchware.control.logic.PermissionManager;
+import extensions.anbui.daydream.library.DRFeatureManager;
+import extensions.anbui.daydream.project.DRProjectView;
+import extensions.anbui.daydream.settings.DayDreamProjectSettings;
 
 public class Jx {
 
@@ -76,6 +79,7 @@ public class Jx {
      * Code of inner Adapter classes, used for Widgets like ListView or RecyclerView
      */
     private final ArrayList<String> adapterClasses = new ArrayList<>();
+    private final ArrayList<String> customViewBindingMethods = new ArrayList<>();
     /**
      * Filled with request code constants for FilePicker components
      */
@@ -104,6 +108,11 @@ public class Jx {
 
     public String activityResult() {
         ArrayList<BlockBean> blocks = jC.a(projectDataManager.a).a(projectFileBean.getJavaName(), "onActivityResult_onActivityResult");
+        return Lx.j(new Fx(projectFileBean.getActivityName(), buildConfig, blocks, isViewBindingEnabled).a(), false);
+    }
+
+    public String shizukuOnRequestPermissionResult() {
+        ArrayList<BlockBean> blocks = jC.a(projectDataManager.a).a(projectFileBean.getJavaName(), "shizukuOnRequestPermissionResult_shizukuOnRequestPermissionResult");
         return Lx.j(new Fx(projectFileBean.getActivityName(), buildConfig, blocks, isViewBindingEnabled).a(), false);
     }
 
@@ -234,6 +243,7 @@ public class Jx {
         }
         addMoreBlockCodes();
         addAdapterCode();
+        addCustomViewBindingCodes();
         addRequestCodeConstants();
         addImportsForBlocks();
         addLocalLibraryImports();
@@ -265,6 +275,14 @@ public class Jx {
             addImport("android.app.Fragment");
             addImport("android.app.FragmentManager");
             addImport("android.app.DialogFragment");
+        }
+        if (DRFeatureManager.isShizukuEnabled(projectDataManager.a, projectFileBean.fileName)) {
+            addImport("rikka.shizuku.Shizuku");
+            addImport("android.content.pm.PackageManager");
+        }
+        if (DRFeatureManager.isOnBackInvokedCallbackEnabled(projectDataManager.a, projectFileBean.fileName)) {
+            addImport("android.window.OnBackInvokedDispatcher");
+            addImport("android.os.Build");
         }
         if (permissionManager.hasNewPermission() || buildConfig.a(projectFileBean.getActivityName()).a()) {
             if (buildConfig.g) {
@@ -411,12 +429,36 @@ public class Jx {
             sb.append("protected void onCreate(Bundle _savedInstanceState) {").append(EOL);
             sb.append("super.onCreate(_savedInstanceState);").append(EOL);
 
+            if (DRFeatureManager.isEdgeToEdgeEnabled(projectDataManager.a, projectFileBean.fileName)) {
+                sb.append("androidx.activity.EdgeToEdge.enable(this);").append(EOL);
+            }
+
             if (isViewBindingEnabled) {
                 sb.append("binding = ").append(bindingName).append(".inflate(getLayoutInflater());").append(EOL);
                 sb.append("setContentView(binding.getRoot());").append(EOL);
             } else {
                 sb.append("setContentView(R.layout.").append(projectFileBean.fileName).append(");").append(EOL);
             }
+
+            if (DRFeatureManager.isWindowInsetsHandlingEnabled(projectDataManager.a, projectFileBean.fileName)) {
+                sb.append("View _insetsView = findViewById(").append(projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_TOOLBAR) ? "R.id._coordinator" : "R.id._main").append(");").append(EOL);
+                sb.append("if (_insetsView != null) {").append(EOL);
+                sb.append("androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(_insetsView, new androidx.core.view.OnApplyWindowInsetsListener() {").append(EOL);
+                sb.append("@Override").append(EOL);
+                sb.append("public androidx.core.view.WindowInsetsCompat onApplyWindowInsets(View v, androidx.core.view.WindowInsetsCompat insets) {").append(EOL);
+                sb.append("androidx.core.graphics.Insets systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout() | androidx.core.view.WindowInsetsCompat.Type.ime());").append(EOL);
+                sb.append("v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);").append(EOL);
+                sb.append("return insets;").append(EOL);
+                sb.append("}").append(EOL);
+                sb.append("});").append(EOL);
+                sb.append("}").append(EOL);
+            }
+
+            if (DayDreamProjectSettings.isEnableDayDream(projectDataManager.a)
+                    && DRFeatureManager.isContentProtectionEnabled(projectDataManager.a, projectFileBean.fileName)) {
+                sb.append("getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);").append(EOL);
+            }
+
             sb.append("initialize(_savedInstanceState);");
         }
         sb.append(EOL);
@@ -433,7 +475,13 @@ public class Jx {
             if (!buildConfig.isFirebaseEnabled) {
                 sb.append(EOL);
             }
-            sb.append("MobileAds.initialize(this);");
+            if (DayDreamProjectSettings.getImproveAdMobPerformance(projectDataManager.a)) {
+                if (DRProjectView.isActivityLauncher(projectDataManager.a, projectFileBean.fileName)) {
+                    sb.append("MobileAds.initialize(getApplicationContext(), initializationStatus -> {});");
+                }
+            } else {
+                sb.append("MobileAds.initialize(this);");
+            }
             sb.append(EOL);
             if (fieldsWithStaticInitializers.contains(Lx.getComponentFieldCode("InterstitialAd"))) {
                 sb.append("_ad_unit_id = \"").append(buildConfig.isDebugBuild ? "ca-app-pub-3940256099942544/1033173712" : buildConfig.interstitialAdUnitId).append("\";");
@@ -572,6 +620,26 @@ public class Jx {
         if (!TextUtils.isEmpty(initializeLogicMethod())) {
             sb.append(initializeLogicMethod()).append(EOL);
         }
+        if (!isFragment && DRFeatureManager.isOnBackInvokedCallbackEnabled(projectDataManager.a, projectFileBean.fileName)) {
+            sb.append("if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {").append(EOL);
+            sb.append("getOnBackInvokedDispatcher().registerOnBackInvokedCallback(").append(EOL);
+            sb.append("OnBackInvokedDispatcher.PRIORITY_DEFAULT,").append(EOL);
+            sb.append("() -> {").append(EOL);
+            sb.append("onBackPressed();").append(EOL);
+            sb.append("});").append(EOL);
+            sb.append("}").append(EOL);
+        }
+        if (!isFragment && DRFeatureManager.isShizukuEnabled(projectDataManager.a, projectFileBean.fileName)) {
+            String shizukuListenerLogic = shizukuOnRequestPermissionResult();
+            if (!shizukuListenerLogic.isEmpty()) {
+                sb.append("Shizuku.addRequestPermissionResultListener(new Shizuku.OnRequestPermissionResultListener() {").append(EOL);
+                sb.append("@Override").append(EOL);
+                sb.append("public void onRequestPermissionResult(int requestCode, int grantResult) {").append(EOL);
+                sb.append(shizukuListenerLogic).append(EOL);
+                sb.append("}").append(EOL);
+                sb.append("});").append(EOL);
+            }
+        }
         sb.append("}").append(EOL);
 
         String agusComponentsOnActivityResultCode = getBillingResponseCode(buildConfig.x);
@@ -652,6 +720,9 @@ public class Jx {
             if (j != qSize - 1) {
                 sb.append(EOL);
             }
+        }
+        for (String methodCode : customViewBindingMethods) {
+            sb.append(EOL).append(methodCode).append(EOL);
         }
         if (!isFragment && !settings.getValue(ProjectSettings.SETTING_DISABLE_OLD_METHODS, BuildSettings.SETTING_GENERIC_VALUE_TRUE)
                 .equals(BuildSettings.SETTING_GENERIC_VALUE_TRUE)) {
@@ -961,6 +1032,106 @@ public class Jx {
         }
     }
 
+    private void addCustomViewBindingCodes() {
+        java.util.LinkedHashSet<String> customViewsToGenerate = new java.util.LinkedHashSet<>();
+
+        ArrayList<com.besome.sketch.beans.EventBean> events = projectDataManager.g(projectFileBean.getJavaName());
+        if (events != null) {
+            for (com.besome.sketch.beans.EventBean event : events) {
+                if (event.eventType == com.besome.sketch.beans.EventBean.EVENT_TYPE_CUSTOM_VIEW
+                        && event.targetId != null && !event.targetId.isEmpty()) {
+                    customViewsToGenerate.add(event.targetId);
+                }
+            }
+        }
+
+        HashMap<String, ArrayList<BlockBean>> allBlocks = projectDataManager.b(projectFileBean.getJavaName());
+        if (allBlocks != null) {
+            for (ArrayList<BlockBean> blockList : allBlocks.values()) {
+                if (blockList == null) continue;
+                for (BlockBean block : blockList) {
+                    if (block.parameters != null && !block.parameters.isEmpty()) {
+                        if ("customViewBinding".equals(block.opCode)
+                                || "inflateCustomViewBinding".equals(block.opCode)) {
+                            String cv = block.parameters.get(0);
+                            if (cv != null && !cv.isEmpty()) {
+                                customViewsToGenerate.add(cv);
+                            }
+                        } else if ("dialogSetCustomViewBinding".equals(block.opCode)
+                                || "bottomSheetSetCustomViewBinding".equals(block.opCode)) {
+                            if (block.parameters.size() > 1) {
+                                String cv = block.parameters.get(1);
+                                if (cv != null && !cv.isEmpty()) {
+                                    customViewsToGenerate.add(cv);
+                                }
+                            }
+                        }
+                        for (String param : block.parameters) {
+                            if (param != null && param.contains("_bindCustomView_")) {
+                                java.util.regex.Matcher m = java.util.regex.Pattern.compile("_bindCustomView_([a-zA-Z0-9_]+)\\(").matcher(param);
+                                while (m.find()) {
+                                    customViewsToGenerate.add(m.group(1));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (customViewsToGenerate.isEmpty()) return;
+
+        addImport("android.view.View");
+        addImport("android.view.ViewGroup");
+        addImport("android.view.LayoutInflater");
+
+        for (String customViewName : customViewsToGenerate) {
+            String xmlName = ProjectFileBean.getXmlName(customViewName);
+            String eventName = customViewName + "_onBindCustomView";
+            String bindingLogic = new Fx(projectFileBean.getActivityName(), buildConfig, projectDataManager.a(projectFileBean.getJavaName(), eventName), isViewBindingEnabled).a();
+
+            StringBuilder methodBuilder = new StringBuilder();
+            methodBuilder.append("public View _bindCustomView_").append(customViewName).append("() {").append(EOL);
+            methodBuilder.append("return _bindCustomView_").append(customViewName).append("(null, false);").append(EOL);
+            methodBuilder.append("}").append(EOL).append(EOL);
+
+            methodBuilder.append("public View _bindCustomView_").append(customViewName).append("(ViewGroup _parent, boolean _attachToParent) {").append(EOL);
+            if (isViewBindingEnabled) {
+                String bindingName = ViewBindingBuilder.generateFileNameForLayout(customViewName);
+                methodBuilder.append(bindingName).append(" binding = ").append(bindingName).append(".inflate(getLayoutInflater(), _parent, _attachToParent);").append(EOL);
+                methodBuilder.append("View _view = binding.getRoot();").append(EOL);
+            } else {
+                methodBuilder.append("LayoutInflater _inflater = getLayoutInflater();").append(EOL);
+                methodBuilder.append("View _view = _inflater.inflate(R.layout.").append(customViewName).append(", _parent, _attachToParent);").append(EOL);
+            }
+
+            ArrayList<ViewBean> customViews = projectDataManager.d(xmlName);
+            if (customViews != null) {
+                for (ViewBean bean : customViews) {
+                    String viewType = WIDGET_NAME_PATTERN.matcher(bean.convert).replaceAll("");
+                    if (viewType.isEmpty()) {
+                        viewType = bean.getClassInfo().getClassName();
+                    }
+                    if (requireImports(bean)) {
+                        addImports(mq.getImportsByTypeName(projectDataManager.a, viewType, bean.convert));
+                    }
+                    Set<String> toNotAdd = ox.readAttributesToReplace(bean);
+                    if (!toNotAdd.contains("android:id")) {
+                        methodBuilder.append(Lx.getViewInitializerString(bean)).append(EOL);
+                    }
+                }
+            }
+
+            if (bindingLogic != null && !bindingLogic.trim().isEmpty()) {
+                methodBuilder.append(EOL).append(bindingLogic).append(EOL);
+            }
+
+            methodBuilder.append("return _view;").append(EOL);
+            methodBuilder.append("}");
+            customViewBindingMethods.add(methodBuilder.toString());
+        }
+    }
+
     private String getViewInitializer(ViewBean viewBean) {
         String replaceAll = WIDGET_NAME_PATTERN.matcher(viewBean.convert).replaceAll("");
         if (replaceAll.isEmpty()) {
@@ -1042,6 +1213,12 @@ public class Jx {
                         addImport("com.google.android.gms.ads.AdRequest");
                         addImport("com.google.android.gms.ads.LoadAdError");
                         break;
+
+                    case "dialogConvertToMaterial3":
+                        addImport("com.google.android.material.dialog.MaterialAlertDialogBuilder");
+                        addImport("androidx.appcompat.app.AlertDialog");
+                        break;
+
                     default:
                         var block = getExtraBlockByName(blockBean.opCode);
                         if (block != null && block.containsKey("imports")) {

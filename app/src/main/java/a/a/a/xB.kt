@@ -39,7 +39,15 @@ object xB {
         if (specs.isEmpty()) {
             initializeSpecs(context)
         }
-        return specs[key] ?: ""
+        val builtInSpec = specs[key]
+        if (!builtInSpec.isNullOrEmpty()) {
+            return builtInSpec
+        }
+        val extraInfo = mod.hey.studios.editor.manage.block.v2.BlockLoader.getBlockInfo(key)
+        if (!extraInfo.isMissing && !extraInfo.spec.isNullOrEmpty()) {
+            return extraInfo.spec
+        }
+        return ""
     }
 
     /**

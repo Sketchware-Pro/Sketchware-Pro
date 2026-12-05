@@ -40,6 +40,7 @@ import a.a.a.oq;
 import a.a.a.rs;
 import a.a.a.wB;
 import dev.chrisbanes.insetter.Insetter;
+import extensions.anbui.daydream.library.DRFeatureManager;
 import mod.hilal.saif.events.EventsHandler;
 import pro.sketchware.databinding.FrLogicListCategoryIconItemBinding;
 import pro.sketchware.databinding.FrLogicListItemAddeventBinding;
@@ -62,6 +63,7 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
     private ArrayList<EventBean> addableViewEvents;
     private ArrayList<EventBean> addableComponentEvents;
     private ArrayList<EventBean> addableActivityEvents;
+    private ArrayList<EventBean> addableCustomViewEvents;
 
     private LogicPopupAddEventBinding binding;
 
@@ -114,6 +116,9 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
         eventsToAdd.clear();
 
         for (var activityEvent : oq.getAllActivityEvents()) {
+            if (activityEvent.equals("shizukuOnRequestPermissionResult") && !DRFeatureManager.isShizukuEnabled(sc_id, projectFile.fileName)) {
+                continue;
+            }
             // "initializeLogic" is the implicit default event (targetId "onCreate") that
             // always exists; offering it again here would create a duplicate event whose
             // blocks compile into initialize(Bundle) instead of initializeLogic().
@@ -230,6 +235,24 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
                 }
             }
         }
+        if (DRFeatureManager.isCustomViewBindingEnabled(sc_id) && addableCustomViewEvents != null) {
+            addableCustomViewEvents.clear();
+            ArrayList<ProjectFileBean> customViews = jC.b(sc_id).c();
+            if (customViews != null) {
+                for (ProjectFileBean customView : customViews) {
+                    boolean exists = false;
+                    for (var existingEvent : jC.a(sc_id).g(projectFile.getJavaName())) {
+                        if (existingEvent.eventType == EventBean.EVENT_TYPE_CUSTOM_VIEW && customView.fileName.equals(existingEvent.targetId)) {
+                            exists = true;
+                            break;
+                        }
+                    }
+                    if (!exists) {
+                        addableCustomViewEvents.add(new EventBean(EventBean.EVENT_TYPE_CUSTOM_VIEW, 0, customView.fileName, "onBindCustomView"));
+                    }
+                }
+            }
+        }
         if (categoryAdapter.lastSelectedCategory == -1) {
             eventAdapter.setEvents(categories.get(categoryIndex));
             categoryAdapter.lastSelectedCategory = categoryIndex;
@@ -337,6 +360,12 @@ public class AddEventActivity extends BaseAppCompatActivity implements View.OnCl
         categories.put(2, addableComponentEvents);
         categories.put(3, addableDrawerViewEvents);
         categories.put(4, addableEtcEvents);
+        if (DRFeatureManager.isCustomViewBindingEnabled(sc_id)) {
+            addableCustomViewEvents = new ArrayList<>();
+            categories.put(5, addableCustomViewEvents);
+        } else if (categoryIndex == 5) {
+            categoryIndex = 0;
+        }
         binding.eventList.setLayoutManager(new LinearLayoutManager(getApplicationContext(), RecyclerView.VERTICAL, false));
         eventAdapter = new EventAdapter();
         binding.eventList.setAdapter(eventAdapter);

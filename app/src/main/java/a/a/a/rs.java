@@ -8,6 +8,7 @@ import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.Pair;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -49,6 +50,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import dev.chrisbanes.insetter.Insetter;
+import extensions.anbui.daydream.library.DRFeatureManager;
 import mod.hey.studios.moreblock.ReturnMoreblockManager;
 import mod.hey.studios.moreblock.importer.MoreblockImporterDialog;
 import mod.hey.studios.util.Helper;
@@ -67,6 +70,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
     private ArrayList<EventBean> componentEvents;
     private ArrayList<EventBean> activityEvents;
     private ArrayList<EventBean> drawerViewEvents;
+    private ArrayList<EventBean> customViewEvents;
     private TextView noEvents;
     private MaterialButton importMoreBlockFromCollection;
     private String sc_id;
@@ -87,6 +91,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             case 2 -> R.drawable.ic_mtrl_component;
             case 3 -> R.drawable.ic_drawer;
             case 4 -> R.drawable.ic_mtrl_block;
+            case 5 -> R.drawable.widgets_24px;
             default -> 0;
         };
     }
@@ -98,6 +103,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             case 2 -> context.getString(R.string.common_word_component);
             case 3 -> context.getString(R.string.common_word_drawer);
             case 4 -> context.getString(R.string.common_word_moreblock);
+            case 5 -> context.getString(R.string.common_word_custom_view);
             default -> "";
         };
     }
@@ -113,6 +119,8 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             return 3;
         } else if (id == R.id.moreblock) {
             return 4;
+        } else if (id == R.id.custom_view) {
+            return 5;
         }
         return -1;
     }
@@ -165,6 +173,15 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             componentEvents.clear();
             activityEvents.clear();
             drawerViewEvents.clear();
+            if (customViewEvents != null) {
+                customViewEvents.clear();
+            }
+            if (paletteView != null) {
+                MenuItem cvItem = paletteView.getMenu().findItem(R.id.custom_view);
+                if (cvItem != null) {
+                    cvItem.setVisible(DRFeatureManager.isCustomViewBindingEnabled(sc_id));
+                }
+            }
             for (Pair<String, String> moreBlock : jC.a(sc_id).i(currentActivity.getJavaName())) {
                 EventBean eventBean = new EventBean(EventBean.EVENT_TYPE_ETC, -1, moreBlock.first, "moreBlock");
                 eventBean.initValue();
@@ -184,6 +201,10 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                     activityEvents.add(eventBean);
                 } else if (i == EventBean.EVENT_TYPE_DRAWER_VIEW) {
                     drawerViewEvents.add(eventBean);
+                } else if (i == EventBean.EVENT_TYPE_CUSTOM_VIEW) {
+                    if (customViewEvents != null) {
+                        customViewEvents.add(eventBean);
+                    }
                 }
             }
             if (getPaletteIndex() == -1) {
@@ -270,11 +291,19 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
         componentEvents = new ArrayList<>();
         activityEvents = new ArrayList<>();
         drawerViewEvents = new ArrayList<>();
+        customViewEvents = new ArrayList<>();
         events.put(0, activityEvents);
         events.put(1, viewEvents);
         events.put(2, componentEvents);
         events.put(3, drawerViewEvents);
         events.put(4, moreBlocks);
+        events.put(5, customViewEvents);
+        if (paletteView != null) {
+            MenuItem cvItem = paletteView.getMenu().findItem(R.id.custom_view);
+            if (cvItem != null) {
+                cvItem.setVisible(DRFeatureManager.isCustomViewBindingEnabled(sc_id));
+            }
+        }
         importMoreBlockFromCollection = parent.findViewById(R.id.tv_import);
         importMoreBlockFromCollection.setText(R.string.logic_button_import_more_block);
         importMoreBlockFromCollection.setOnClickListener(v -> showImportMoreBlockFromCollectionsDialog());
@@ -522,6 +551,9 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                     holder.icon.setImageResource(R.drawable.ic_mtrl_code);
                     holder.targetType.setVisibility(View.GONE);
                     holder.preview.setVisibility(View.GONE);
+                } else if (eventBean.eventType == EventBean.EVENT_TYPE_CUSTOM_VIEW) {
+                    holder.icon.setImageResource(R.drawable.widgets_24px);
+                    holder.targetType.setText(R.string.common_word_custom_view);
                 }
                 if (eventBean.targetId.equals("_fab")) {
                     holder.targetId.setText("fab");

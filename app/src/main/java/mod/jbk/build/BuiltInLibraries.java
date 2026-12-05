@@ -115,7 +115,7 @@ public class BuiltInLibraries {
     public static String JETBRAINS_KOTLIN_STDLIB = "kotlin-stdlib-2.2.0";
     public static String JSPECIFY = "jspecify-1.0.0";
     public static String LOTTIE = "lottie-6.6.10";
-    public static String MATERIAL = "material-1.13.0";
+    public static String MATERIAL = "material-1.14.0";
     public static String OKHTTP_ANDROID = "okhttp-android-5.1.0";
     public static String OKIO_JVM = "okio-jvm-3.15.0";
     public static String OTPVIEW = "OTPView-0.1.0";
@@ -142,6 +142,10 @@ public class BuiltInLibraries {
     public static String PLAY_SERVICES_TASKS = "play-services-tasks-18.0.1";
     public static String USER_MESSAGING_PLATFORM = "user-messaging-platform-2.0.0";
     public static String WAVE_SIDE_BAR = "wave-side-bar";
+    public static String DEV_RIKKA_SHIZUKU_AIDL = "shizuku-aidl-13.0.0";
+    public static String DEV_RIKKA_SHIZUKU_API = "shizuku-api-13.0.0";
+    public static String DEV_RIKKA_SHIZUKU_PROVIDER = "shizuku-provider-13.0.0";
+    public static String DEV_RIKKA_SHIZUKU_SHARED = "shizuku-shared-13.0.0";
 
     public static final BuiltInLibrary[] KNOWN_BUILT_IN_LIBRARIES = {
             new BuiltInLibrary(ANDROIDX_ACTIVITY, List.of(ANDROIDX_ANNOTATION_JVM, ANDROIDX_CORE_KTX, ANDROIDX_CORE_VIEWTREE,
@@ -486,6 +490,11 @@ public class BuiltInLibraries {
             new BuiltInLibrary(USER_MESSAGING_PLATFORM, List.of(ANDROIDX_ANNOTATION_JVM, PLAY_SERVICES_ADS_IDENTIFIER, PLAY_SERVICES_BASEMENT)),
 
             new BuiltInLibrary(WAVE_SIDE_BAR, List.of(), "com.sayuti.lib"),
+
+            new BuiltInLibrary(DEV_RIKKA_SHIZUKU_PROVIDER, List.of(ANDROIDX_ANNOTATION_JVM, DEV_RIKKA_SHIZUKU_API)),
+            new BuiltInLibrary(DEV_RIKKA_SHIZUKU_API, List.of(DEV_RIKKA_SHIZUKU_AIDL, DEV_RIKKA_SHIZUKU_SHARED, ANDROIDX_ANNOTATION_JVM)),
+            new BuiltInLibrary(DEV_RIKKA_SHIZUKU_AIDL),
+            new BuiltInLibrary(DEV_RIKKA_SHIZUKU_SHARED, List.of(DEV_RIKKA_SHIZUKU_AIDL, ANDROIDX_ANNOTATION_JVM)),
 
     };
 

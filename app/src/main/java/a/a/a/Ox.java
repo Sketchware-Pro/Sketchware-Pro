@@ -16,6 +16,9 @@ import com.besome.sketch.beans.TextBean;
 import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.editor.manage.library.material3.Material3LibraryManager;
 
+import extensions.anbui.daydream.settings.DayDreamProjectSettings;
+import extensions.anbui.daydream.xml.DRXmlLayoutCreator;
+
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 import org.xmlpull.v1.XmlPullParserFactory;
@@ -355,6 +358,8 @@ public class Ox {
             writeLayoutMargin(widgetTag, viewBean);
             if (type == ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW) {
                 writeCardViewPadding(widgetTag, viewBean);
+            } else if (DayDreamProjectSettings.getAdvancedPadding(buildConfig.sc_id)) {
+                DRXmlLayoutCreator.addPadding(widgetTag, viewBean, readAttributesToReplace(viewBean));
             } else {
                 writeViewPadding(widgetTag, viewBean);
             }
@@ -780,7 +785,9 @@ public class Ox {
                     nx.addAttribute("android", "textColor", "@color/" + viewBean.text.resTextColor);
                 }
             } else if (!hasAttr("textColor", viewBean) && !toNotAdd.contains("android:textColor") && !injectHandler.contains("textColor")) {
-                nx.addAttribute("android", "textColor", formatColor(viewBean.text.textColor));
+                if (!DayDreamProjectSettings.isEnableAndroidTextColorRemoval(buildConfig.sc_id) || viewBean.text.textColor != -16777216) {
+                    nx.addAttribute("android", "textColor", formatColor(viewBean.text.textColor));
+                }
             }
         }
         switch (viewBean.type) {
@@ -803,7 +810,9 @@ public class Ox {
                             nx.addAttribute("android", "textColorHint", "@color/" + viewBean.text.resHintColor);
                         }
                     } else if (!hasAttr("textColorHint", viewBean) && !toNotAdd.contains("android:textColorHint")) {
-                        nx.addAttribute("android", "textColorHint", formatColor(viewBean.text.hintColor));
+                        if (!DayDreamProjectSettings.isEnableAndroidTextColorRemoval(buildConfig.sc_id) || viewBean.text.hintColor != -10453621) {
+                            nx.addAttribute("android", "textColorHint", formatColor(viewBean.text.hintColor));
+                        }
                     }
                 }
                 if (viewBean.text.singleLine != 0 && !toNotAdd.contains("android:singleLine") && !injectHandler.contains("singleLine")) {
