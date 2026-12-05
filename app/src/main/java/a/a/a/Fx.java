@@ -134,6 +134,12 @@ public class Fx {
                 }
             } else if (currentChar == '\n') {
                 escapedString.append("\\n");
+            } else if (currentChar == '\r') {
+                escapedString.append("\\r");
+            } else if (currentChar == '\b') {
+                escapedString.append("\\b");
+            } else if (currentChar == '\f') {
+                escapedString.append("\\f");
             } else {
                 escapedString.append(currentChar);
             }
