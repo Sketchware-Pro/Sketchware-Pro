@@ -1188,6 +1188,8 @@ public class Fx {
             case "fileutilisdir":
                 if (!params.get(0).equals("\"\"")) {
                     opcode = String.format("FileUtil.isDirectory(%s)", params.get(0));
+                } else {
+                    opcode = "false";
                 }
                 break;
             case "fileutilisfile":
