@@ -678,7 +678,7 @@ public class Lx {
             case "onMapReady" -> eventLogic;
             case "onMarkerClicked" -> "@Override\r\n" +
                     "public boolean onMarkerClick(Marker _param1) {\r\n" +
-                    "final String _id = _param1.getTag().toString();\r\n" +
+                    "final String _id = _param1.getTag() != null ? _param1.getTag().toString() : \"\";\r\n" +
                     eventLogic + "\r\n" +
                     "return false;\r\n" +
                     "}";
