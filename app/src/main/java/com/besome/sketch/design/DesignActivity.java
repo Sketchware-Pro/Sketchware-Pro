@@ -1211,6 +1211,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         private void doInBackground() {
             DesignActivity activity = getActivity();
             if (activity == null) return;
+            FileUtil.buildInFlight = true;
 
             try {
                 var q = activity.q;
@@ -1397,6 +1398,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         }
 
         private void onPostExecute() {
+            FileUtil.buildInFlight = false;
             DesignActivity activity = getActivity();
             if (activity == null) return;
             fProgress.stop();

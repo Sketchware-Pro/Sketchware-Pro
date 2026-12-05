@@ -61,6 +61,12 @@ import java.util.zip.ZipInputStream;
 
 @SuppressWarnings("unused")
 public class FileUtil {
+    /**
+     * Set while a project build is running. The storage sweep checks it before each
+     * deletion so a build in flight is never left with files it just generated.
+     */
+    public static volatile boolean buildInFlight;
+
     public static long getFileSize(File file) {
         if (file == null || !file.exists()) {
             return 0;
@@ -445,7 +451,7 @@ public class FileUtil {
             if (listDir.equals(child) || child.lastModified() >= cutoffMillis) {
                 continue;
             }
-            if (child.isDirectory() && containsNewerFile(child, cutoffMillis)) {
+            if (buildInFlight || (child.isDirectory() && containsNewerFile(child, cutoffMillis))) {
                 continue;
             }
             deleteFile(child.getAbsolutePath());
