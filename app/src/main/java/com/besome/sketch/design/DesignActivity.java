@@ -1332,10 +1332,8 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                 DB storagePrefs = new DB(activity.getApplicationContext(), StorageConstants.NAME);
                 if (storagePrefs.c(StorageConstants.AUTO_DELETE_ENABLED)
                         && storagePrefs.d(StorageConstants.AUTO_DELETE_AFTER_DAYS) == StorageConstants.BUILD_SUCCESS) {
-                    new Thread(() -> {
-                        FileUtil.cleanMyScKeepApk(sc_id, activity.q.finalToInstallApkPath);
-                        FileUtil.deleteAllCacheFiles(activity.getCacheDir());
-                    }).start();
+                    FileUtil.cleanMyScKeepApk(sc_id, activity.q.finalToInstallApkPath);
+                    FileUtil.deleteAllCacheFiles(activity.getCacheDir());
                 }
                 isBuildFinished = true;
             } catch (MissingFileException e) {
