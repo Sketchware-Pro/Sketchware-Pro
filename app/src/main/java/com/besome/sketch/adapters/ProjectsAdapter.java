@@ -232,9 +232,21 @@ public class ProjectsAdapter extends RecyclerView.Adapter<ProjectsAdapter.Projec
             lC.a(activity, scId);
             activity.runOnUiThread(() -> {
                 progressDialog.dismiss();
-                shownProjects.remove(position);
+                // Remove by sc_id, not by object identity or the (possibly stale) list
+                // position captured when the dialog opened: a concurrent refresh replaces
+                // the map instances with equal-content copies in the filtered list.
+                int currentIndex = -1;
+                for (int i = 0; i < shownProjects.size(); i++) {
+                    if (Objects.equals(MapUtils.c(shownProjects.get(i), "sc_id"), scId)) {
+                        currentIndex = i;
+                        break;
+                    }
+                }
+                if (currentIndex >= 0) {
+                    shownProjects.remove(currentIndex);
+                }
                 notifyDataSetChanged();
-                allProjects.remove(projectMap);
+                allProjects.removeIf(project -> Objects.equals(MapUtils.c(project, "sc_id"), scId));
             });
         }).start();
     }

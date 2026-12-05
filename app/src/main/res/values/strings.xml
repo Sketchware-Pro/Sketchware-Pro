@@ -291,6 +291,28 @@ You must enter the API key to operate the map normally."</string>
     <string name="event_onprogresschanged">onProgressChanged</string>
     <string name="event_onresetpasswordemailsent">onResetPasswordEmailSent</string>
     <string name="event_onresume">On activity resume</string>
+    <string name="event_onrestart">On activity restart</string>
+    <string name="event_onnewintent">On activity new intent</string>
+    <string name="event_onconfigurationchanged">On configuration change</string>
+    <string name="event_onwindowfocuschanged">On window focus change</string>
+    <string name="event_onuserleavehint">On user leave hint</string>
+    <string name="event_ontrimmemory">On system memory trim</string>
+    <string name="event_onkeydown">On key down</string>
+    <string name="event_onkeyup">On key up</string>
+    <string name="event_onactivityresult">On activity result</string>
+    <string name="event_onsaveinstancestate">On activity save instance state</string>
+    <string name="event_onrestoreinstancestate">On activity restore instance state</string>
+    <string name="event_oncreateoptionsmenu">On create options menu</string>
+    <string name="event_onoptionsitemselected">On options menu selected</string>
+    <string name="event_oncreatecontextmenu">On create context menu</string>
+    <string name="event_oncontextitemselected">On context menu item selected</string>
+    <string name="event_ontablayoutnewtabadded">Provide tab title (TabLayout)</string>
+    <string name="event_onrequestpermissionsresult">On request permission result</string>
+    <string name="event_ontouchevent">On touch event</string>
+    <string name="event_onkeylongpress">On key long press</string>
+    <string name="event_onpostresume">On activity fully resumed</string>
+    <string name="event_onattachedtowindow">On view attached to window</string>
+    <string name="event_ondetachedfromwindow">On view detached from window</string>
     <string name="event_onsensorchanged">onSensorChanged</string>
     <string name="event_onsigninusercomplete">onSignInUserComplete</string>
     <string name="event_onstart">On activity becoming visible</string>
@@ -950,4 +972,5 @@ ACTION_VIEW
     <string name="property_enabled">Enabled</string>
     <string name="property_image">Image</string>
     <string name="property_custom_view_listview">Custom view</string>
+    <string name="local_library_in_use_warning">This library \"%1$s\" is already used in your project; removing it may break your project\nDo you want to continue removing it?</string>
 </resources>

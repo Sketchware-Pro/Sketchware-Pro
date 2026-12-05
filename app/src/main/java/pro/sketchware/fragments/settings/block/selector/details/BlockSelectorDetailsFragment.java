@@ -21,6 +21,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+
 import java.util.List;
 
 import a.a.a.qA;
@@ -73,7 +74,7 @@ public class BlockSelectorDetailsFragment extends qA {
                 (selector, indexA) -> showActionsDialog(indexA)
         );
 
-        adapter.submitList(selectors.get(index).getData());
+        adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
         binding.list.setAdapter(adapter);
 
         binding.createNew.setOnClickListener(v -> showCreateEditDialog(false, 0));
@@ -130,17 +131,21 @@ public class BlockSelectorDetailsFragment extends qA {
         }
 
         MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireActivity());
-        dialog.setTitle(R.string.title_new_selector_item);
-        dialog.setPositiveButton(R.string.common_word_create, (v, which) -> {
+        dialog.setTitle(isEdit ? R.string.block_selector_edit_selector : R.string.title_new_selector_item);
+        dialog.setPositiveButton(isEdit ? R.string.common_word_save : R.string.common_word_create, (v, which) -> {
             String newItem = Helper.getText(dialogBinding.activityNameInput);
             if (newItem != null && !newItem.isEmpty()) {
                 if (!isEdit) {
+                    if (selectors.get(index).getData().contains(newItem)) {
+                        SketchwareUtil.toastError(Helper.getResString(R.string.block_selector_item_name_exists));
+                        return;
+                    }
                     selectors.get(index).getData().add(newItem);
                 } else {
                     selectors.get(index).getData().set(indexA, newItem);
                 }
                 saveAll();
-                adapter.notifyDataSetChanged();
+                adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
             }
             v.dismiss();
         });
@@ -170,7 +175,7 @@ public class BlockSelectorDetailsFragment extends qA {
                     confirmDialog -> {
                         selectors.get(index).getData().remove(indexA);
                         saveAll();
-                        adapter.notifyDataSetChanged();
+                        adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
                         confirmDialog.dismiss();
                     },
                     DialogInterface::dismiss

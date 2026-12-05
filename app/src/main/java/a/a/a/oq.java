@@ -161,6 +161,28 @@ public class oq {
             case "onMapReady" -> Helper.getResString(R.string.event_on_map_ready);
             case "onMarkerClicked" -> Helper.getResString(R.string.event_on_marker_clicked);
             case "onLocationChanged" -> Helper.getResString(R.string.event_on_location_changed);
+            case "onRestart" -> Helper.getResString(R.string.event_onrestart);
+            case "onNewIntent" -> Helper.getResString(R.string.event_onnewintent);
+            case "onConfigurationChanged" -> Helper.getResString(R.string.event_onconfigurationchanged);
+            case "onWindowFocusChanged" -> Helper.getResString(R.string.event_onwindowfocuschanged);
+            case "onUserLeaveHint" -> Helper.getResString(R.string.event_onuserleavehint);
+            case "onTrimMemory" -> Helper.getResString(R.string.event_ontrimmemory);
+            case "onKeyDown" -> Helper.getResString(R.string.event_onkeydown);
+            case "onKeyUp" -> Helper.getResString(R.string.event_onkeyup);
+            case "onActivityResult" -> Helper.getResString(R.string.event_onactivityresult);
+            case "onSaveInstanceState" -> Helper.getResString(R.string.event_onsaveinstancestate);
+            case "onRestoreInstanceState" -> Helper.getResString(R.string.event_onrestoreinstancestate);
+            case "onCreateOptionsMenu" -> Helper.getResString(R.string.event_oncreateoptionsmenu);
+            case "onOptionsItemSelected" -> Helper.getResString(R.string.event_onoptionsitemselected);
+            case "onCreateContextMenu" -> Helper.getResString(R.string.event_oncreatecontextmenu);
+            case "onContextItemSelected" -> Helper.getResString(R.string.event_oncontextitemselected);
+            case "onTabLayoutNewTabAdded" -> Helper.getResString(R.string.event_ontablayoutnewtabadded);
+            case "onRequestPermissionsResult" -> Helper.getResString(R.string.event_onrequestpermissionsresult);
+            case "onTouchEvent" -> Helper.getResString(R.string.event_ontouchevent);
+            case "onKeyLongPress" -> Helper.getResString(R.string.event_onkeylongpress);
+            case "onPostResume" -> Helper.getResString(R.string.event_onpostresume);
+            case "onAttachedToWindow" -> Helper.getResString(R.string.event_onattachedtowindow);
+            case "onDetachedFromWindow" -> Helper.getResString(R.string.event_ondetachedfromwindow);
             default -> ManageEvent.getEventDescription(eventName);
         };
     }

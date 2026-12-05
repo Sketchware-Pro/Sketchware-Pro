@@ -159,13 +159,18 @@ class DependencyResolver(
 
         if (dependency.extension == "aar") {
             callback.unzipping(dependency)
-            unzip(
-                Paths.get(
-                    downloadPath,
-                    "${dirName(dependency)}",
-                    "classes.aar"
+            try {
+                unzip(
+                    Paths.get(
+                        downloadPath,
+                        "${dirName(dependency)}",
+                        "classes.aar"
+                    )
                 )
-            )
+            } catch (e: Exception) {
+                callback.onResolutionError(e)
+                return@runBlocking
+            }
             Files.delete(
                 Paths.get(
                     downloadPath,
@@ -227,7 +232,12 @@ class DependencyResolver(
 
             if (dep.extension == "aar") {
                 callback.unzipping(dep)
-                unzip(path)
+                try {
+                    unzip(path)
+                } catch (e: Exception) {
+                    callback.onResolutionError(e)
+                    return@runBlocking
+                }
                 Files.delete(path)
                 val packageName =
                     findPackageName(path.parent.toAbsolutePath().toString(), dep.groupId)
@@ -293,6 +303,10 @@ class DependencyResolver(
         zipFile.use { zip ->
             zip.entries().asSequence().forEach { entry ->
                 val entryDestination = path.parent.resolve(entry.name)
+                // Zip-slip guard: entries from downloaded AARs must stay inside the library dir.
+                if (!entryDestination.normalize().startsWith(path.parent.normalize())) {
+                    throw SecurityException("zip entry escapes destination: ${entry.name}")
+                }
                 if (entry.isDirectory) {
                     Files.createDirectories(entryDestination)
                 } else {

@@ -951,4 +951,26 @@ ACTION_VIEW
     <string name="property_enabled">فعال</string>
     <string name="property_image">تصویر</string>
     <string name="property_custom_view_listview">نمای سفارشی</string>
+    <string name="event_onactivityresult">نتیجه‌ی اکتیویتی</string>
+    <string name="event_onsaveinstancestate">ذخیره‌ی وضعیت اکتیویتی</string>
+    <string name="event_onrestoreinstancestate">بازیابی وضعیت اکتیویتی</string>
+    <string name="event_oncreateoptionsmenu">ساخت منوی گزینه‌ها</string>
+    <string name="event_onoptionsitemselected">انتخاب گزینه‌ی منو</string>
+    <string name="event_oncreatecontextmenu">ساخت منوی زمینه‌ای</string>
+    <string name="event_oncontextitemselected">انتخاب آیتم منوی زمینه‌ای</string>
+    <string name="event_ontablayoutnewtabadded">ارائه عنوان تب (TabLayout)</string>
+    <string name="event_onkeydown">فشردن کلید</string>
+    <string name="event_onkeyup">رها کردن کلید</string>
+    <string name="event_onkeylongpress">نگه داشتن طولانی کلید</string>
+    <string name="event_ontouchevent">لمس صفحه</string>
+    <string name="event_onpostresume">ادامه‌ی کامل اکتیویتی</string>
+    <string name="event_onattachedtowindow">اتصال ویو به پنجره</string>
+    <string name="event_ondetachedfromwindow">جدا شدن ویو از پنجره</string>
+    <string name="event_onrestart">راه‌اندازی مجدد اکتیویتی</string>
+    <string name="event_onnewintent">دریافت Intent جدید اکتیویتی</string>
+    <string name="event_onconfigurationchanged">تغییر پیکربندی دستگاه</string>
+    <string name="event_onwindowfocuschanged">تغییر فوکوس پنجره</string>
+    <string name="event_onuserleavehint">خروج کاربر از برنامه (دکمه‌ی خانه، تماس)</string>
+    <string name="event_ontrimmemory">درخواست سیستم برای آزادسازی حافظه</string>
+    <string name="event_onrequestpermissionsresult">نتیجه‌ی درخواست مجوز</string>
 </resources>

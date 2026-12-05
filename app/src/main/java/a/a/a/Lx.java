@@ -194,7 +194,7 @@ public class Lx {
             }
         }
 
-        if (metadata.isFirebaseEnabled) {
+        if (metadata.isFirebaseEnabled || metadata.x.isFCMUsed) {
             content.append("implementation platform('com.google.firebase:firebase-bom:34.1.0')\r\n");
         }
 
@@ -678,7 +678,7 @@ public class Lx {
             case "onMapReady" -> eventLogic;
             case "onMarkerClicked" -> "@Override\r\n" +
                     "public boolean onMarkerClick(Marker _param1) {\r\n" +
-                    "final String _id = _param1.getTag().toString();\r\n" +
+                    "final String _id = _param1.getTag() != null ? _param1.getTag().toString() : \"\";\r\n" +
                     eventLogic + "\r\n" +
                     "return false;\r\n" +
                     "}";
@@ -804,7 +804,12 @@ public class Lx {
                     break;
 
                 case "MapView":
-                    fieldDeclaration += "\r\nprivate GoogleMapController _" + typeInstanceName + "_controller;";
+                    // Match the listener-site naming: in view-binding mode listeners derive the
+                    // controller name from the camelCase binding parameter, so declare the same.
+                    String mapViewInstanceName = isViewBindingEnabled
+                            ? ViewBindingBuilder.generateParameterFromId(typeInstanceName)
+                            : typeInstanceName;
+                    fieldDeclaration += "\r\nprivate GoogleMapController _" + mapViewInstanceName + "_controller;";
                     break;
 
                 case "Videos":
