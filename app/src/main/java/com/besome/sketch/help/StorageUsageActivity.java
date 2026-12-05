@@ -123,13 +123,7 @@ public class StorageUsageActivity extends BaseAppCompatActivity {
 
         ioExecutor.execute(() -> {
             FileUtil.cleanAllMyScFiles();
-            File cacheDir = getCacheDir();
-            File[] cacheFiles = cacheDir.listFiles();
-            if (cacheFiles != null) {
-                for (File cacheFile : cacheFiles) {
-                    FileUtil.deleteFile(cacheFile.getAbsolutePath());
-                }
-            }
+            FileUtil.deleteAllCacheFiles(getCacheDir());
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 progressDialog.dismiss();

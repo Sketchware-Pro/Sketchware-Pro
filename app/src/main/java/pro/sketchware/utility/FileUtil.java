@@ -458,6 +458,10 @@ public class FileUtil {
         }
     }
 
+    /**
+     * Deletes every entry of the app cache, including the extracted aapt2 binary,
+     * which is re-extracted on the next build.
+     */
     public static void deleteAllCacheFiles(File cacheDir) {
         if (cacheDir == null) {
             return;
