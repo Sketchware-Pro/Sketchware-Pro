@@ -32,7 +32,7 @@ okio = "3.18.2"
 preference = "1.2.1"
 #noinspection NewerVersionAvailable
 proguardCore = "9.0.2"
-protobufJava = "4.36.2"
+protobufJava = "3.22.3"
 r8 = "9.4.26"
 recyclerview = "1.4.0"
 scpkixJdk15on = "1.47.0.3"

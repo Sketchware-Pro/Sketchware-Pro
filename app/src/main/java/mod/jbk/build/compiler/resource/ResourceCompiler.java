@@ -319,7 +319,7 @@ public class ResourceCompiler {
                     commands.add("--dir");
                     commands.add(localLibraryResDirectory);
                     commands.add("-o");
-                    commands.add(outputPath + File.separator + localLibraryDirectory.getName() + ".zip");
+                    commands.add(outputPath + File.separator + "lib_" + localLibraryDirectory.getName() + ".zip");
 
                     LogUtil.d(TAG + ":cLLR", "Now executing: " + commands);
                     BinaryExecutor executor = new BinaryExecutor();

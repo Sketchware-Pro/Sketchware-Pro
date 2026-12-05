@@ -42,6 +42,15 @@ public class Selector implements Parcelable {
         title = in.readString();
         name = in.readString();
         data = in.createStringArrayList();
+        if (data == null) {
+            data = new ArrayList<>();
+        }
+        if (title == null) {
+            title = "";
+        }
+        if (name == null) {
+            name = "";
+        }
     }
 
     public List<String> getData() {

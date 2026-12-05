@@ -51,6 +51,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import com.besome.sketch.beans.BlockBean;
+import com.besome.sketch.beans.EventBean;
 
 import a.a.a.DB;
 import a.a.a.DeviceUtils;
@@ -467,10 +469,32 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
 
     public void deleteWidget(ViewBean viewBean) {
         ArrayList<ViewBean> b2 = jC.a(a).b(b, viewBean);
+        // Snapshot the events and their logic owned by the removed widgets BEFORE
+        // deletion wipes them, so undo (and redo of an undo) can restore them.
+        String javaName = projectFileBean.getJavaName();
+        ArrayList<EventBean> removedEvents = new ArrayList<>();
+        HashMap<String, ArrayList<BlockBean>> removedLogic = new HashMap<>();
+        HashMap<String, ArrayList<BlockBean>> existingLogic = jC.a(a).b(javaName);
+        for (ViewBean removedView : b2) {
+            for (EventBean eventBean : jC.a(a).g(javaName)) {
+                boolean owned = eventBean.targetId.equals(removedView.id)
+                        || eventBean.targetId.equals("_drawer_" + removedView.id);
+                if (owned) {
+                    EventBean snapshot = new EventBean(eventBean.eventType, eventBean.targetType,
+                            eventBean.targetId, eventBean.eventName);
+                    removedEvents.add(snapshot);
+                    String key = eventBean.targetId + "_" + eventBean.eventName;
+                    ArrayList<BlockBean> blocks = existingLogic.get(key);
+                    if (blocks != null) {
+                        removedLogic.put(key, new ArrayList<>(blocks));
+                    }
+                }
+            }
+        }
         for (int size = b2.size() - 1; size >= 0; size--) {
             jC.a(a).a(projectFileBean, b2.get(size));
         }
-        b(b2, true);
+        b(b2, true, removedEvents, removedLogic);
     }
 
     public void setFavoriteData(ArrayList<WidgetCollectionBean> arrayList) {
@@ -626,8 +650,13 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
     }
 
     public void b(ArrayList<ViewBean> arrayList, boolean z) {
+        b(arrayList, z, null, null);
+    }
+
+    public void b(ArrayList<ViewBean> arrayList, boolean z, ArrayList<EventBean> removedEvents,
+                  HashMap<String, ArrayList<BlockBean>> removedLogic) {
         if (z) {
-            cC.c(a).b(projectFileBean.getXmlName(), arrayList);
+            cC.c(a).b(projectFileBean.getXmlName(), arrayList, removedEvents, removedLogic);
             if (historyChangeListener != null) {
                 historyChangeListener.a();
             }
@@ -675,7 +704,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                         break;
                     }
                 }
-                if (isAdViewUsed && !draggingListener.isAdmobEnabled()) {
+                if (isAdViewUsed && (draggingListener == null || !draggingListener.isAdmobEnabled())) {
                     bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                     return;
                 }
@@ -687,7 +716,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                         break;
                     }
                 }
-                if (isMapViewUsed && !draggingListener.isGoogleMapEnabled()) {
+                if (isMapViewUsed && (draggingListener == null || !draggingListener.isGoogleMapEnabled())) {
                     bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                     return;
                 }
@@ -713,10 +742,10 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                     bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                     return;
                 }
-            } else if (currentTouchedView instanceof IconAdView && !draggingListener.isAdmobEnabled()) {
+            } else if (currentTouchedView instanceof IconAdView && (draggingListener == null || !draggingListener.isAdmobEnabled())) {
                 bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                 return;
-            } else if (currentTouchedView instanceof IconMapView && !draggingListener.isGoogleMapEnabled()) {
+            } else if (currentTouchedView instanceof IconMapView && (draggingListener == null || !draggingListener.isGoogleMapEnabled())) {
                 bB.b(getContext(), getString(R.string.design_library_guide_setup_first), bB.TOAST_NORMAL).show();
                 return;
             } else if (currentTouchedView instanceof AndroidxOrMaterialView && !isAppCompatEnabled) {
@@ -1097,6 +1126,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
             selectedItem.setSelection(false);
         }
         selectedItem = syVar;
+        if (selectedItem == null) {
+            return;
+        }
         selectedItem.setSelection(true);
         if (widgetSelectedListener != null) {
             widgetSelectedListener.a(z, selectedItem.getBean().id);

@@ -263,6 +263,14 @@ public class FileUtil {
 
     public static void copyFile(String sourcePath, String destPath) {
         if (!isExistFile(sourcePath)) return;
+        // Self-copy would truncate the file to zero: FileOutputStream(dest, false) empties
+        // it before the first read. Return early instead (font manager taps can hit this).
+        try {
+            if (new File(sourcePath).getCanonicalPath()
+                    .equals(new File(destPath).getCanonicalPath())) return;
+        } catch (IOException e) {
+            if (sourcePath.equals(destPath)) return;
+        }
         createNewFileIfNotPresent(destPath);
 
         try (FileInputStream fis = new FileInputStream(sourcePath);
@@ -767,7 +775,6 @@ public class FileUtil {
     }
 
     public static Bitmap getScaledBitmap(String str, int i) {
-        int i2;
         Bitmap decodeFile = BitmapFactory.decodeFile(str);
         if (decodeFile == null) {
             // Corrupt or oversized file - callers pass the result straight to
@@ -776,6 +783,7 @@ public class FileUtil {
         }
         int width = decodeFile.getWidth();
         int height = decodeFile.getHeight();
+        int i2;
         if (width > height) {
             int i3 = Math.max(1, (int) ((long) i * height / width));
             i2 = i;

@@ -68,7 +68,7 @@ public class BlockSelectorManagerFragment extends qA {
         }
 
         binding.list.setAdapter(adapter);
-        adapter.submitList(selectors);
+        adapter.submitList(new ArrayList<>(selectors));
 
         binding.createNew.setOnClickListener(v -> showCreateEditDialog(0, false));
 
@@ -133,7 +133,7 @@ public class BlockSelectorManagerFragment extends qA {
         }
 
         addBasicTextChangedListener(dialogBinding.palettesPath, str -> {
-            if (itemAlreadyExists(str)) {
+            if (itemAlreadyExists(str, isEdit ? index : -1)) {
                 dialogBinding.tilPalettesPath.setError(Helper.getResString(R.string.block_selector_item_name_exists));
             } else {
                 dialogBinding.tilPalettesPath.setError(null);
@@ -161,16 +161,24 @@ public class BlockSelectorManagerFragment extends qA {
                 return;
             }
             if (!isEdit) {
-                if (!itemAlreadyExists(selectorName)) {
-                    selectors.add(new Selector(selectorTitle, selectorName, new ArrayList<>()));
-                } else {
-                    SketchwareUtil.toast(Helper.getResString(R.string.block_selector_item_name_exists));
+                if (selectorName.isEmpty()) {
+                    SketchwareUtil.toast(Helper.getResString(R.string.block_selector_type_selector_name));
+                    return;
                 }
+                if (itemAlreadyExists(selectorName, -1)) {
+                    SketchwareUtil.toast(Helper.getResString(R.string.block_selector_item_name_exists));
+                    return;
+                }
+                selectors.add(new Selector(selectorTitle, selectorName, new ArrayList<>()));
             } else {
+                if (itemAlreadyExists(selectorName, index)) {
+                    SketchwareUtil.toast(Helper.getResString(R.string.block_selector_item_name_exists));
+                    return;
+                }
                 selectors.set(index, new Selector(selectorTitle, selectorName, selectors.get(index).getData()));
             }
             saveAllSelectors();
-            adapter.notifyDataSetChanged();
+            refreshList();
             v.dismiss();
         });
         dialog.setNegativeButton(R.string.common_word_cancel, (v, which) -> v.dismiss());
@@ -199,7 +207,7 @@ public class BlockSelectorManagerFragment extends qA {
             showConfirmationDialog(Helper.getResString(R.string.block_selector_confirm_delete_selector), confirmDialog -> {
                 selectors.remove(index);
                 saveAllSelectors();
-                adapter.notifyDataSetChanged();
+                refreshList();
                 confirmDialog.dismiss();
             }, DialogInterface::dismiss);
         });
@@ -259,7 +267,18 @@ public class BlockSelectorManagerFragment extends qA {
     }
 
     private void exportSelector(Selector selector) {
-        String path = BlockSelectorConsts.EXPORT_FILE.getAbsolutePath().replace("All_Menus", selector.getName());
+        String sanitized = selector.getName().replaceAll("[^A-Za-z0-9._-]", "_");
+        if (sanitized.isEmpty() || sanitized.equals(".") || sanitized.equals("..")) {
+            sanitized = "selector";
+        }
+        String template = BlockSelectorConsts.EXPORT_FILE.getAbsolutePath().replace("All_Menus", sanitized);
+        File destination = new File(template);
+        int counter = 1;
+        while (destination.exists()) {
+            destination = new File(template.replace(".json", "_" + counter + ".json"));
+            counter++;
+        }
+        String path = destination.getAbsolutePath();
         FileUtil.writeFile(path, getGson().toJson(selector));
         SketchwareUtil.toast(Helper.getResString(R.string.block_selector_exported_in, path));
     }
@@ -267,21 +286,38 @@ public class BlockSelectorManagerFragment extends qA {
     private void handleToImportFile(File file) {
         try {
             String json = FileUtil.readFile(file.getAbsolutePath());
+            int skipped = 0;
             if (isObject(json)) {
                 Selector selector = getSelectorFromFile(file);
                 if (selector != null) {
-                    selectors.add(selector);
+                    if (itemAlreadyExists(selector.getName(), -1)) {
+                        skipped++;
+                    } else {
+                        selectors.add(selector);
+                    }
                     saveAllSelectors();
-                    adapter.notifyDataSetChanged();
+                    refreshList();
+                    if (skipped > 0) {
+                        SketchwareUtil.toastError(Helper.getResString(R.string.block_selector_item_name_exists));
+                    }
                 } else {
                     SketchwareUtil.toastError(Helper.getResString(R.string.block_selector_select_file_with_selector_items));
                 }
             } else {
                 List<Selector> selectorsN = getSelectorsFromFile(file);
                 if (selectorsN != null) {
-                    selectors.addAll(selectorsN);
+                    for (Selector selector : selectorsN) {
+                        if (itemAlreadyExists(selector.getName(), -1)) {
+                            skipped++;
+                        } else {
+                            selectors.add(selector);
+                        }
+                    }
                     saveAllSelectors();
-                    adapter.notifyDataSetChanged();
+                    refreshList();
+                    if (skipped > 0) {
+                        SketchwareUtil.toastError(Helper.getResString(R.string.block_selector_item_name_exists));
+                    }
                 } else {
                     SketchwareUtil.toastError(Helper.getResString(R.string.block_selector_select_file_with_selector_items));
                 }
@@ -290,6 +326,10 @@ public class BlockSelectorManagerFragment extends qA {
             Log.e(BlockSelectorConsts.TAG, e.toString());
             SketchwareUtil.toastError(Helper.getResString(R.string.block_selector_select_file_with_selector_items));
         }
+    }
+
+    private void refreshList() {
+        adapter.submitList(new ArrayList<>(selectors));
     }
 
     private Selector getSelectorFromFile(File file) {
@@ -321,9 +361,10 @@ public class BlockSelectorManagerFragment extends qA {
         return jsonElement.isJsonObject();
     }
 
-    private boolean itemAlreadyExists(String toCompare) {
-        for (Selector selector : selectors) {
-            if (selector.getName().equalsIgnoreCase(toCompare)) {
+    private boolean itemAlreadyExists(String toCompare, int ignoreIndex) {
+        for (int i = 0; i < selectors.size(); i++) {
+            if (i == ignoreIndex) continue;
+            if (selectors.get(i).getName().equalsIgnoreCase(toCompare)) {
                 return true;
             }
         }

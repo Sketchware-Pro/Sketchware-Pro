@@ -42,21 +42,42 @@ public class EventsHandler {
 
         array.add("Import");
         array.add("initializeLogic");
-        array.add("onActivityResult");
-        array.add("onBackPressed");
-        array.add("onPostCreate");
+        // Lifecycle in execution order
         array.add("onStart");
         array.add("onResume");
+        array.add("onPostResume");
         array.add("onPause");
         array.add("onStop");
+        array.add("onRestart");
         array.add("onDestroy");
+        array.add("onPostCreate");
         array.add("onSaveInstanceState");
         array.add("onRestoreInstanceState");
+        // Navigation / intents
+        array.add("onActivityResult");
+        array.add("onNewIntent");
+        array.add("onBackPressed");
+        // Menus
         array.add("onCreateOptionsMenu");
         array.add("onOptionsItemSelected");
         array.add("onCreateContextMenu");
         array.add("onContextItemSelected");
+        // System
+        array.add("onConfigurationChanged");
+        array.add("onWindowFocusChanged");
+        array.add("onUserLeaveHint");
+        array.add("onTrimMemory");
+        array.add("onAttachedToWindow");
+        array.add("onDetachedFromWindow");
+        // User input
+        array.add("onKeyDown");
+        array.add("onKeyUp");
+        array.add("onKeyLongPress");
+        array.add("onTouchEvent");
+        // Widgets
         array.add("onTabLayoutNewTabAdded");
+        // Permission result (user-facing hook into the runtime permission flow)
+        array.add("onRequestPermissionsResult");
 
         for (int i = cachedCustomEvents.size() - 1; i >= 0; i--) {
             HashMap<String, Object> customEvent = cachedCustomEvents.get(i);
@@ -68,7 +89,9 @@ public class EventsHandler {
                         Object name = customEvent.get("name");
 
                         if (name instanceof String) {
-                            array.add((String) name);
+                            if (!array.contains(name)) {
+                                array.add((String) name);
+                            }
                         } else {
                             SketchwareUtil.toastError(Helper.getResString(R.string.events_manager_custom_event_invalid_field, "name", i + 1));
                         }

@@ -946,7 +946,7 @@ public class ViewPane extends RelativeLayout {
             View child = linearLayout.getChildAt(i);
             if (child != null && child.getTag() != null && (view == null || view.id == null || !child.getTag().equals(view.id)) && child.getVisibility() == View.VISIBLE) {
                 int[] childLocationOnScreen = new int[2];
-                linearLayout.getLocationOnScreen(childLocationOnScreen);
+                child.getLocationOnScreen(childLocationOnScreen);
                 Rect childRect = new Rect();
                 var layoutParams = (LinearLayout.LayoutParams) child.getLayoutParams();
                 int leftMargin = layoutParams.leftMargin;
@@ -1133,12 +1133,14 @@ public class ViewPane extends RelativeLayout {
         ViewBean bean = ((ItemView) view).getBean();
         if (rootLayout != null) {
             ViewGroup viewGroup = rootLayout.findViewWithTag(bean.parent);
-            viewGroup.addView(view, bean.index);
-            if (bean.parentType == ViewBean.VIEW_TYPE_LAYOUT_RELATIVE) {
-                updateRelativeParentViews(view, new InjectAttributeHandler(bean));
-            }
-            if (viewGroup instanceof ScrollContainer scrollContainer) {
-                scrollContainer.reindexChildren();
+            if (viewGroup != null) {
+                viewGroup.addView(view, Math.min(bean.index, viewGroup.getChildCount()));
+                if (bean.parentType == ViewBean.VIEW_TYPE_LAYOUT_RELATIVE) {
+                    updateRelativeParentViews(view, new InjectAttributeHandler(bean));
+                }
+                if (viewGroup instanceof ScrollContainer scrollContainer) {
+                    scrollContainer.reindexChildren();
+                }
             }
         }
     }
