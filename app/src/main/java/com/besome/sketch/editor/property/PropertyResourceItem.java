@@ -30,7 +30,7 @@ import java.util.Map;
 import a.a.a.Kw;
 import a.a.a.jC;
 import a.a.a.kC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import mod.bobur.VectorDrawableLoader;
 import mod.hey.studios.util.Helper;
@@ -134,7 +134,7 @@ public class PropertyResourceItem extends RelativeLayout implements View.OnClick
 
     @Override
     public void onClick(View view) {
-        if (mB.a()) {
+        if (UiUtils.a()) {
             return;
         }
         a();

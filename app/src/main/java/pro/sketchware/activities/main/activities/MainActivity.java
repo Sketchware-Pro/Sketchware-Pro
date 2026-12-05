@@ -29,6 +29,7 @@ import androidx.fragment.app.FragmentTransaction;
 import com.besome.sketch.lib.base.BasePermissionAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -38,7 +39,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 import a.a.a.DB;
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import mod.hey.studios.project.backup.BackupFactory;
 import mod.hey.studios.project.backup.BackupRestoreManager;
 import mod.hey.studios.util.Helper;
@@ -229,17 +230,25 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             }
         }
 
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.item_projects) {
-                navigateToProjectsFragment();
-                return true;
-            } else if (id == R.id.item_sketchub) {
-                navigateToSketchubFragment();
-                return true;
+        binding.tabs.setClipToOutline(true);
+        binding.tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                int id = tab.getId();
+                if (id == R.id.item_projects) {
+                    navigateToProjectsFragment();
+                } else if (id == R.id.item_sketchub) {
+                    navigateToSketchubFragment();
+                }
             }
-            return false;
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {}
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {}
         });
+        UI.addSystemWindowInsetToMargin(binding.tabs, true, false, true, true);
 
         if (savedInstanceState != null) {
             projectsFragment = (ProjectsFragment) getSupportFragmentManager().findFragmentByTag(PROJECTS_FRAGMENT_TAG);
@@ -357,7 +366,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     public void onResume() {
         super.onResume();
         /* Check if the device is running low on storage space */
-        long freeMegabytes = GB.c();
+        long freeMegabytes = DeviceUtils.c();
         if (freeMegabytes < 100 && freeMegabytes > 0) {
             showNoticeNotEnoughFreeStorageSpace();
         }

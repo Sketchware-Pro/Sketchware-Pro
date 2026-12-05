@@ -223,7 +223,6 @@
     <string name="custom_blocks_no_custom_blocks_used">Bu projede hiç özel blok kullanmadınız</string>
     <string name="custom_blocks_one_missing_block">Bir eksik blok var</string>
     <string name="custom_blocks_select_at_least_one_block">Lütfen içe aktarmak için en az bir blok seçin.</string>
-    <string name="custom_blocks_used_count">Bu projede %1$d özel blok kullandınız.</string>
     <string name="design_apk_doesnt_exist">APK artık mevcut değil</string>
     <string name="design_app_not_installed_or_no_launcher">Uygulama henüz yüklenmedi ya da başlatma aktivitesi bulunamadı.</string>
     <string name="design_build_notifications">Derleme Bildirimleri</string>

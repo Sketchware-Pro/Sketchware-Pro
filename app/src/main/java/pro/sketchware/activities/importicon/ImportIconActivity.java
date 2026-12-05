@@ -45,7 +45,7 @@ import java.util.stream.Stream;
 import a.a.a.KB;
 import a.a.a.MA;
 import a.a.a.ResNameValidator;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.uq;
 import a.a.a.wq;
@@ -136,7 +136,7 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setDisplayShowTitleEnabled(true);
         toolbar.setNavigationOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 onBackPressed();
             }
         });
@@ -460,7 +460,7 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
 
     @Override
     public void onIconSelected(int position) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             if (adapter == null || position < 0 || position >= adapter.getCurrentList().size()) {
                 return;
             }

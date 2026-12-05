@@ -40,7 +40,7 @@ import a.a.a.Qs;
 import a.a.a.Rp;
 import a.a.a.bB;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
@@ -205,7 +205,7 @@ public class ViewProperty extends LinearLayout implements Kw {
         NB validator = new NB(getContext(), dialogBinding.tiInput, Rp.h().g());
         dialog.setView(dialogBinding.getRoot());
         dialog.setPositiveButton(R.string.common_word_save, (v, which) -> {
-            if (!mB.a() && validator.b()) {
+            if (!UiUtils.a() && validator.b()) {
                 String widgetName = Helper.getText(editText);
                 ArrayList<ViewBean> viewBeans = jC.a(sc_id).b(projectFile.getXmlName(), projectActivityViews.get(idsAdapter.getSelectedItemPosition()));
                 for (ViewBean viewBean : viewBeans) {
@@ -297,7 +297,7 @@ public class ViewProperty extends LinearLayout implements Kw {
         });
         imgSave = binding.imgSave;
         imgSave.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 showSaveToCollectionDialog();
             }
         });

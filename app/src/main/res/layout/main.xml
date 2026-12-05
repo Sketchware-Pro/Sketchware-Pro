@@ -68,25 +68,39 @@
             app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
             tools:ignore="ContentDescription" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:orientation="vertical">
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabs"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginBottom="16dp"
+            android:layout_gravity="bottom|center"
+            android:background="@drawable/bg_rounded_corners"
+            android:backgroundTint="?attr/colorSurfaceContainer"
+            android:elevation="3dp"
+            app:tabIndicator="@drawable/sw_rounded_tab_indicator"
+            app:tabIndicatorAnimationMode="fade"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorGravity="stretch"
+            app:tabIndicatorColor="?attr/colorSecondaryContainer"
+            app:tabInlineLabel="true"
+            app:tabIconTint="@color/sw_tab_icon_color"
+            app:tabSelectedTextColor="?attr/colorOnSecondaryContainer"
+            app:tabUnboundedRipple="true"
+            app:tabMinWidth="152dp">
 
-            <com.google.android.material.divider.MaterialDivider
-                android:layout_width="match_parent"
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:dividerColor="?attr/colorSurfaceContainerHighest" />
+                android:icon="@drawable/ic_mtrl_list"
+                android:text="@string/common_word_projects" />
 
-            <com.google.android.material.bottomnavigation.BottomNavigationView
-                android:id="@+id/bottom_nav"
-                android:layout_width="match_parent"
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                app:menu="@menu/main_menu" />
+                android:icon="@drawable/sketchub_letter_logo"
+                android:text="@string/common_word_store" />
+        </com.google.android.material.tabs.TabLayout>
 
-        </LinearLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <com.besome.sketch.MainDrawer

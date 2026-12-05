@@ -13,7 +13,7 @@ import android.widget.TextView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.PropertyInputItemBinding;
@@ -88,7 +88,7 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             switch (key) {
                 case "property_padding":
                 case "property_margin":

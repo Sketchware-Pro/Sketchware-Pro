@@ -12,9 +12,9 @@ import com.besome.sketch.lib.ui.PropertyOneLineItem;
 import com.besome.sketch.lib.ui.PropertyTwoLineItem;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.bB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
@@ -87,7 +87,7 @@ public class ProgramInfoActivity extends BaseAppCompatActivity {
         ((RadioButton) rootView.findViewById(R.id.rb_only_config)).setText(Helper.getResString(R.string.program_information_reset_system_title_all_settings));
         dialog.setView(rootView);
         dialog.setPositiveButton(R.string.common_word_yes, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 int buttonId = radioGroup.getCheckedRadioButtonId();
                 boolean resetOnlySettings = buttonId != R.id.rb_all;
                 v.dismiss();
@@ -100,14 +100,14 @@ public class ProgramInfoActivity extends BaseAppCompatActivity {
     }
 
     private void handleItem(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             int key;
             if (v instanceof PropertyOneLineItem) {
                 key = ((PropertyOneLineItem) v).getKey();
                 switch (key) {
                     case ITEM_SYSTEM_INFORMATION -> toSystemInfoActivity();
                     case ITEM_OPEN_SOURCE_LICENSES -> {
-                        if (!GB.h(getApplicationContext())) {
+                        if (!DeviceUtils.h(getApplicationContext())) {
                             bB.a(getApplicationContext(), Helper.getResString(R.string.common_message_check_network), bB.TOAST_NORMAL).show();
                         } else {
                             toLicenseActivity();
@@ -138,7 +138,7 @@ public class ProgramInfoActivity extends BaseAppCompatActivity {
         setContentView(binding.getRoot());
 
         binding.toolbar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
-        binding.appVersion.setText(GB.e(getApplicationContext()));
+        binding.appVersion.setText(DeviceUtils.e(getApplicationContext()));
         binding.btnReset.setOnClickListener(this::resetDialog);
         binding.btnUpgrade.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Helper.getResString(R.string.link_github_release)));

@@ -337,7 +337,7 @@ public class xw extends qA {
                 });
 
                 binding.imgPresetSetting.setOnClickListener(view -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         layoutPosition = getLayoutPosition();
                         Intent intent = new Intent(getActivity(), PresetSettingActivity.class);
                         int requestCode;

@@ -9,7 +9,7 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.Sp;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import pro.sketchware.R;
 
 public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActivity {
@@ -59,7 +59,7 @@ public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActiv
             dialog.setIcon(R.drawable.break_warning_96_red);
             dialog.setMessage(R.string.common_message_permission_storage);
             dialog.setPositiveButton(R.string.common_word_ok, (v, which) -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     requestStoragePermission(i);
                     v.dismiss();
                 }
@@ -94,7 +94,7 @@ public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActiv
             dialog.setIcon(R.drawable.break_warning_96_red);
             dialog.setMessage(R.string.common_message_permission_storage1);
             dialog.setPositiveButton(R.string.common_word_settings, (v, which) -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     h(i);
                     v.dismiss();
                 }

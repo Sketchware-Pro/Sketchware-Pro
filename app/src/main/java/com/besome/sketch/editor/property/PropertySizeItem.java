@@ -12,7 +12,7 @@ import android.widget.TextView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.PropertyInputItemBinding;
@@ -70,7 +70,7 @@ public class PropertySizeItem extends RelativeLayout implements View.OnClickList
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             if (key.equals("property_divider_height")) {
                 showDialog();
             }

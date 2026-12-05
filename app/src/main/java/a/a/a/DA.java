@@ -61,7 +61,7 @@ public abstract class DA extends qA {
             dialog.setIcon(R.drawable.break_warning_96_red);
             dialog.setMessage(R.string.common_message_permission_storage);
             dialog.setPositiveButton(R.string.common_word_ok, (view, which) -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     requestStoragePermission(var1);
                     view.dismiss();
                 }
@@ -95,7 +95,7 @@ public abstract class DA extends qA {
             builder.setIcon(R.drawable.break_warning_96_red);
             builder.setMessage(R.string.common_message_permission_storage1);
             builder.setPositiveButton(R.string.common_word_settings, (view, which) -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     c(var1);
                     view.dismiss();
                 }

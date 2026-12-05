@@ -10,7 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import pro.sketchware.databinding.CommonDialogLayoutBinding;
 
@@ -50,7 +50,7 @@ public class BaseDialogActivity extends BaseAppCompatActivity {
         r = binding.commonDialogOkButton;
         s = binding.commonDialogCancelButton;
         dialogContainerView.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 finish();
             }
         });
@@ -65,7 +65,7 @@ public class BaseDialogActivity extends BaseAppCompatActivity {
     public void a(boolean var1) {
         if (var1) {
             dialogContainerView.setOnClickListener(v -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     finish();
                 }
             });

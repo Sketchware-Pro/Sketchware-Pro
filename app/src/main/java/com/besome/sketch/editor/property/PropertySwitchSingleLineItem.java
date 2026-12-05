@@ -11,7 +11,7 @@ import android.widget.TextView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.PropertySwitchItemSinglelineBinding;
@@ -53,7 +53,7 @@ public class PropertySwitchSingleLineItem extends LinearLayout implements View.O
     }
 
     public void setKey(String key) {
-        mB.a(this);
+        UiUtils.a(this);
         this.key = key;
         int identifier = getResources().getIdentifier(key, "string", getContext().getPackageName());
         if (identifier > 0) {

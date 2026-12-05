@@ -39,7 +39,7 @@ import a.a.a.MA;
 import a.a.a.bB;
 import a.a.a.eC;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wq;
 import a.a.a.xw;
 import pro.sketchware.R;
@@ -221,7 +221,7 @@ public class ManageViewActivity extends BaseAppCompatActivity implements OnClick
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             int viewId = v.getId();
             if (viewId == R.id.btn_cancel) {
                 if (selecting) {

@@ -15,7 +15,7 @@ import com.google.android.gms.common.GoogleApiAvailability
 import java.util.Locale
 
 @Suppress("DEPRECATION")
-object GB {
+object DeviceUtils {
     @JvmStatic
     fun a(context: Context): Int = wB.a(context, 48.0f).toInt()
 

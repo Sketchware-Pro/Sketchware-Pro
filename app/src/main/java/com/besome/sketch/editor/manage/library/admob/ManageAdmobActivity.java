@@ -29,9 +29,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 
 import a.a.a.DB;
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.bB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ManageLibraryManageAdmobBinding;
@@ -105,7 +105,7 @@ public class ManageAdmobActivity extends BaseAppCompatActivity implements View.O
     }
 
     private void n() {
-        if (GB.h(getApplicationContext())) {
+        if (DeviceUtils.h(getApplicationContext())) {
             try {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -140,7 +140,7 @@ public class ManageAdmobActivity extends BaseAppCompatActivity implements View.O
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             int id = v.getId();
             if (id == binding.btnConsole.getId()) {
                 n();
@@ -244,7 +244,7 @@ public class ManageAdmobActivity extends BaseAppCompatActivity implements View.O
         dialog.setMessage(R.string.design_library_admob_dialog_description_confirm_uncheck);
         dialog.setCancelable(false);
         dialog.setPositiveButton(R.string.common_word_delete, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 admobLibraryBean.useYn = "N";
                 binding.libSwitch.setChecked(false);
                 v.dismiss();
@@ -260,7 +260,7 @@ public class ManageAdmobActivity extends BaseAppCompatActivity implements View.O
         dialog.setTitle(R.string.title_compatible_chrome_browser);
         dialog.setMessage(R.string.message_compatible_chrome_brower);
         dialog.setPositiveButton(R.string.common_word_ok, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse("market://details?id=com.android.chrome"));
                 startActivity(intent);

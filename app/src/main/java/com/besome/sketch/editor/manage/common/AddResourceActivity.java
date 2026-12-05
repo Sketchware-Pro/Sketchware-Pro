@@ -45,7 +45,7 @@ import a.a.a.Qp;
 import a.a.a.ResNameValidator;
 import a.a.a.bB;
 import a.a.a.iB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.uq;
 import a.a.a.wq;
@@ -417,7 +417,7 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
 
         fontPreviewController.setOnSelectClickListener(v -> {
             // Project font editing may replace the font file; collection editing only renames it.
-            if ((!editing || !isCollectionMode) && !mB.a()) {
+            if ((!editing || !isCollectionMode) && !UiUtils.a()) {
                 launchPicker();
             }
         });

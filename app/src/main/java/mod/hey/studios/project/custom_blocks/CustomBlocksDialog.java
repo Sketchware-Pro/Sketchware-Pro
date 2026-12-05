@@ -1,7 +1,7 @@
 package mod.hey.studios.project.custom_blocks;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.view.Gravity;
@@ -15,12 +15,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.beans.BlockBean;
 import com.besome.sketch.lib.ui.ColorPickerDialog;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -39,79 +43,125 @@ import pro.sketchware.utility.SketchwareUtil;
 public class CustomBlocksDialog {
 
     private ViewUsedCustomBlocksBinding dialogBinding;
+    private AlertDialog dialog;
     private String sc_id;
 
     private CustomBlocksManager customBlocksManager;
     private ArrayList<BlockBean> customBlocks;
+    private BlocksAdapter blocksAdapter;
+    private final Set<String> importableOpCodes = new HashSet<>();
+    private final Set<String> missingOpCodes = new HashSet<>();
 
     public void show(Activity context, String sc_id) {
         this.sc_id = sc_id;
 
-        dialogBinding = ViewUsedCustomBlocksBinding.inflate(context.getLayoutInflater());
-
-        var dialog = new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.used_custom_blocks)
-                .setPositiveButton(R.string.common_word_import, null)
-                .setNegativeButton(R.string.common_word_dismiss, (dialogInterface, which) -> dialogInterface.dismiss())
-                .setView(dialogBinding.getRoot())
-                .show();
-
-        Executors.newSingleThreadExecutor().execute(() -> {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            if (context.isFinishing() || context.isDestroyed()) return;
             customBlocksManager = new CustomBlocksManager(context, sc_id);
             customBlocks = customBlocksManager.getUsedBlocks();
+            if (context.isFinishing() || context.isDestroyed()) return;
+
+            importableOpCodes.clear();
+            missingOpCodes.clear();
+            for (BlockBean block : customBlocks) {
+                ExtraBlockInfo globalInfo = BlockLoader.getBlockInfo(block.opCode);
+                if (globalInfo.isMissing) {
+                    boolean inProject = (customBlocksManager != null && customBlocksManager.contains(block.opCode))
+                            || !BlockLoader.getBlockFromProject(sc_id, block.opCode).isMissing;
+                    if (inProject) {
+                        importableOpCodes.add(block.opCode);
+                    } else {
+                        missingOpCodes.add(block.opCode);
+                    }
+                }
+            }
 
             int missingBlocks = (int) customBlocks.stream().filter(this::isMissingBlock).count();
 
+            HashMap<Integer, Rs> preloadedBlocks = new HashMap<>();
             if (!customBlocks.isEmpty()) {
-
-                HashMap<Integer, Rs> preloadedBlocks = new HashMap<>();
                 for (int i = 0; i < customBlocks.size(); i++) {
                     BlockBean block = customBlocks.get(i);
                     preloadedBlocks.put(i, createBlock(context, block));
                 }
+            }
 
-                context.runOnUiThread(() -> {
+            context.runOnUiThread(() -> {
+                if (context.isFinishing() || context.isDestroyed()) return;
 
-                    String subtitle = Helper.getResString(R.string.custom_blocks_used_count, customBlocks.size());
+                dialogBinding = ViewUsedCustomBlocksBinding.inflate(context.getLayoutInflater());
+                dialog = new MaterialAlertDialogBuilder(context)
+                        .setTitle(R.string.used_custom_blocks)
+                        .setPositiveButton(R.string.common_word_import, null)
+                        .setNegativeButton(R.string.common_word_dismiss, (dialogInterface, which) -> dialogInterface.dismiss())
+                        .setView(dialogBinding.getRoot())
+                        .show();
 
-                    if (missingBlocks > 0) {
-                        String errorMsg = (missingBlocks == 1)
-                                ? Helper.getResString(R.string.custom_blocks_one_missing_block)
-                                : Helper.getResString(R.string.custom_blocks_missing_blocks_count, missingBlocks);
-                        SketchwareUtil.toastError(errorMsg);
-                    }
+                if (missingBlocks > 0) {
+                    String errorMsg = (missingBlocks == 1)
+                            ? Helper.getResString(R.string.custom_blocks_one_missing_block)
+                            : Helper.getResString(R.string.custom_blocks_missing_blocks_count, missingBlocks);
+                    SketchwareUtil.toastError(errorMsg);
+                }
 
-                    dialogBinding.subtitle.setText(subtitle);
-                    BlocksAdapter adapter = new BlocksAdapter(customBlocks, preloadedBlocks);
-                    dialogBinding.recyclerView.setAdapter(adapter);
-                    dialogBinding.progressIndicator.setVisibility(View.GONE);
+                if (!customBlocks.isEmpty()) {
+                    dialogBinding.selectionRow.setVisibility(View.VISIBLE);
+                    blocksAdapter = new BlocksAdapter(customBlocks, preloadedBlocks, this::updateSelectionButtons);
+                    dialogBinding.recyclerView.setAdapter(blocksAdapter);
+                    updateSelectionButtons();
+                    dialogBinding.selectAll.setOnClickListener(v -> {
+                        blocksAdapter.selectAll();
+                        updateSelectionButtons();
+                    });
+                    dialogBinding.clearSelection.setOnClickListener(v -> {
+                        blocksAdapter.clear();
+                        updateSelectionButtons();
+                    });
 
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                         ArrayList<BlockBean> selectedBeans = new ArrayList<>();
                         for (BlockBean bean : customBlocks) {
-                            if (bean.isSelected) {
-                                selectedBeans.add(bean);
-                            }
+                            if (bean.isSelected && canImport(bean)) selectedBeans.add(bean);
                         }
-
                         if (selectedBeans.isEmpty()) {
                             SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_select_at_least_one_block));
                             return;
                         }
-
                         importAll(context, customBlocksManager, selectedBeans);
                         dialog.dismiss();
                     });
-                });
-
-            } else {
-                context.runOnUiThread(() -> {
+                } else {
+                    View titleView = dialog.findViewById(R.id.alertTitle);
+                    if (titleView != null) titleView.setVisibility(View.GONE);
+                    dialogBinding.emptyState.setVisibility(View.VISIBLE);
                     dialogBinding.subtitle.setText(R.string.custom_blocks_no_custom_blocks_used);
-                    dialogBinding.progressIndicator.setVisibility(View.GONE);
-                });
-            }
-
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
+                }
+            });
         });
+        executor.shutdown();
+    }
+
+    private void updateSelectionButtons() {
+        if (dialogBinding == null) return;
+        int selectedCount = 0;
+        for (BlockBean bean : customBlocks) {
+            if (bean.isSelected && canImport(bean)) selectedCount++;
+        }
+        dialogBinding.selectionCount.setText(
+                Helper.getResString(R.string.code_shrinking_full_mode_selected_count, selectedCount));
+        dialogBinding.clearSelection.setEnabled(selectedCount > 0);
+        if (dialog != null) {
+            var positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (positiveButton != null) {
+                positiveButton.setEnabled(selectedCount > 0);
+            }
+        }
+    }
+
+    private boolean canImport(BlockBean block) {
+        return importableOpCodes.contains(block.opCode);
     }
 
     private void importAll(Context context, CustomBlocksManager customBlocksManager, ArrayList<BlockBean> list) {
@@ -227,8 +277,7 @@ public class CustomBlocksDialog {
     }
 
     private boolean isMissingBlock(@NonNull BlockBean block) {
-        ExtraBlockInfo blockInfo = BlockLoader.getBlockInfo(block.opCode);
-        return blockInfo.isMissing && BlockLoader.getBlockFromProject(sc_id, block.opCode).isMissing;
+        return missingOpCodes.contains(block.opCode);
     }
 
     private boolean validateInput(DialogPaletteBinding binding, String name, String color) {
@@ -294,11 +343,28 @@ public class CustomBlocksDialog {
 
         private final ArrayList<BlockBean> blockBeans;
         private final HashMap<Integer, Rs> preloadedBlocks;
+        private final Runnable onSelectionChanged;
 
         public BlocksAdapter(ArrayList<BlockBean> blockBeans,
-                             HashMap<Integer, Rs> preloadedBlocks) {
+                             HashMap<Integer, Rs> preloadedBlocks,
+                             Runnable onSelectionChanged) {
             this.blockBeans = blockBeans;
             this.preloadedBlocks = preloadedBlocks;
+            this.onSelectionChanged = onSelectionChanged;
+        }
+
+        public void selectAll() {
+            for (BlockBean block : blockBeans) {
+                if (canImport(block)) block.isSelected = true;
+            }
+            notifyDataSetChanged();
+        }
+
+        public void clear() {
+            for (BlockBean block : blockBeans) {
+                block.isSelected = false;
+            }
+            notifyDataSetChanged();
         }
 
         @NonNull
@@ -334,7 +400,15 @@ public class CustomBlocksDialog {
                 binding.tvBlockId.setText(blockInfo);
                 addCustomBlockView(binding.customBlocksContainer, itemView.getContext(), block, position);
                 setupCheckBox(block);
-                setupClickListener(block, blockInfo);
+                setupClickListener(block);
+
+                boolean isImportable = canImport(block);
+                itemView.setAlpha(isImportable ? 1.0f : 0.6f);
+                if (isMissingBlock(block)) {
+                    binding.tvBlockId.setTextColor(MaterialColors.getColor(binding.tvBlockId, R.attr.colorError));
+                } else {
+                    binding.tvBlockId.setTextColor(MaterialColors.getColor(binding.tvBlockId, R.attr.colorOnSurface));
+                }
             }
 
             private void addCustomBlockView(ViewGroup container, Context context, BlockBean block, int position) {
@@ -353,40 +427,52 @@ public class CustomBlocksDialog {
             }
 
             private void setupCheckBox(@NonNull BlockBean block) {
-                boolean canImport = isBlockImportable(block);
-                binding.checkBox.setEnabled(canImport);
+                boolean isImportable = canImport(block);
+                binding.checkBox.setEnabled(isImportable);
 
-                if (canImport) {
+                if (isImportable) {
                     binding.checkBox.setChecked(block.isSelected);
                 } else {
-                    binding.checkBox.setOnCheckedChangeListener(null);
                     binding.checkBox.setChecked(false);
                 }
-            }
 
-            private void setupClickListener(@NonNull BlockBean block, String blockInfo) {
-                boolean canImport = isBlockImportable(block);
-                binding.transparentOverlay.setOnClickListener(view -> {
-                    if (canImport) {
-                        boolean reversedState = !binding.checkBox.isChecked();
-                        binding.checkBox.setChecked(reversedState);
-                        block.isSelected = reversedState;
-                    } else if (blockInfo.equals("Missing")) {
-                        SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_is_missing));
+                binding.checkBox.setOnClickListener(v -> {
+                    if (isImportable) {
+                        block.isSelected = binding.checkBox.isChecked();
+                        onSelectionChanged.run();
                     } else {
-                        SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_already_in_collection));
+                        binding.checkBox.setChecked(false);
+                        handleNonImportableClick(block);
                     }
                 });
             }
 
-            private boolean isBlockImportable(@NonNull BlockBean block) {
-                ExtraBlockInfo blockInfo = BlockLoader.getBlockInfo(block.opCode);
-                return blockInfo.isMissing && !BlockLoader.getBlockFromProject(sc_id, block.opCode).isMissing;
+            private void setupClickListener(@NonNull BlockBean block) {
+                boolean isImportable = canImport(block);
+                View.OnClickListener toggleListener = view -> {
+                    if (isImportable) {
+                        boolean reversedState = !binding.checkBox.isChecked();
+                        binding.checkBox.setChecked(reversedState);
+                        block.isSelected = reversedState;
+                        onSelectionChanged.run();
+                    } else {
+                        handleNonImportableClick(block);
+                    }
+                };
+                binding.transparentOverlay.setOnClickListener(toggleListener);
+                itemView.setOnClickListener(toggleListener);
+            }
+
+            private void handleNonImportableClick(@NonNull BlockBean block) {
+                if (isMissingBlock(block)) {
+                    SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_is_missing));
+                } else {
+                    SketchwareUtil.toastError(Helper.getResString(R.string.custom_blocks_block_already_in_collection));
+                }
             }
 
             private String getBlockInfo(@NonNull BlockBean block) {
-                ExtraBlockInfo blockInfo = BlockLoader.getBlockInfo(block.opCode);
-                if (BlockLoader.getBlockFromProject(sc_id, block.opCode).isMissing && blockInfo.isMissing) {
+                if (isMissingBlock(block)) {
                     return "Missing";
                 }
                 return block.opCode;

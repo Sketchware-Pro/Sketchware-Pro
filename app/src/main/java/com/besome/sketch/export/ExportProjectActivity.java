@@ -38,7 +38,7 @@ import a.a.a.kC;
 import a.a.a.lC;
 import a.a.a.oB;
 import a.a.a.wq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import a.a.a.yq;
 import kellinwood.security.zipsigner.ZipSigner;
 import kellinwood.security.zipsigner.optional.CustomKeySigner;
@@ -58,6 +58,24 @@ import pro.sketchware.utility.AnalyticsHelper;
 import pro.sketchware.utility.FilePathUtil;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
 public class ExportProjectActivity extends BaseAppCompatActivity {
 
@@ -166,6 +184,123 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         SketchwareUtil.toast(Helper.getResString(R.string.sign_apk_title_export_apk_file));
     }
 
+    /**
+     * SK's in-app build links resources with --auto-add-overlay, so style declarations from
+     * imported resources override generated ones item by item. Gradle merges every values/*.xml
+     * into one table and rejects a style declared in more than one file, so declarations of the same
+     * name are merged into one style while keeping the higher-precedence item values.
+     */
+    private static void deduplicateValuesStyles(File resDirectory) {
+        File[] entries = resDirectory.listFiles();
+        if (entries == null) return;
+
+        try {
+            var documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Set<File> changed = new HashSet<>();
+            Map<File, Document> documents = new HashMap<>();
+
+            /* Only files in the same qualifier directory conflict with each other: values-night/
+             * is a separate overlay and may legitimately redefine the same style. */
+            for (File valueDir : entries) {
+                if (!valueDir.isDirectory() || !valueDir.getName().startsWith("values")) continue;
+                File[] xmlFiles = valueDir.listFiles((dir, name) -> name.endsWith(".xml"));
+                if (xmlFiles == null) continue;
+
+                Map<String, List<StyleDeclaration>> byName = new HashMap<>();
+                for (File xmlFile : xmlFiles) {
+                    Document document = documentBuilder.parse(xmlFile);
+                    documents.put(xmlFile, document);
+                    NodeList styles = document.getElementsByTagName("style");
+                    for (int i = 0; i < styles.getLength(); i++) {
+                        Element style = (Element) styles.item(i);
+                        String name = style.getAttribute("name");
+                        if (!name.isEmpty()) {
+                            byName.computeIfAbsent(name, key -> new ArrayList<>())
+                                    .add(new StyleDeclaration(xmlFile, style));
+                        }
+                    }
+                }
+
+                for (List<StyleDeclaration> declarations : byName.values()) {
+                    if (declarations.size() < 2) continue;
+                    /* Merge in descending precedence so imported items always replace generated
+                     * ones, regardless of the order the files were read from disk. */
+                    declarations.sort((a, b) -> {
+                        int priority = Integer.compare(stylePriority(b.file), stylePriority(a.file));
+                        if (priority != 0) return priority;
+                        int items = Integer.compare(b.itemCount(), a.itemCount());
+                        if (items != 0) return items;
+                        return b.file.getName().compareTo(a.file.getName());
+                    });
+                    StyleDeclaration winner = declarations.get(0);
+                    for (int i = 1; i < declarations.size(); i++) {
+                        StyleDeclaration declaration = declarations.get(i);
+                        mergeStyleItems(winner.element, declaration.element);
+                        declaration.element.getParentNode().removeChild(declaration.element);
+                        changed.add(declaration.file);
+                    }
+                    changed.add(winner.file);
+                }
+            }
+
+            if (!changed.isEmpty()) {
+                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+                for (File file : changed) {
+                    transformer.transform(new DOMSource(documents.get(file)), new StreamResult(file));
+                }
+            }
+        } catch (Exception e) {
+            Log.e("ProjectExporter", "Could not deduplicate values styles", e);
+        }
+    }
+
+    /** Generated styles live in styles.xml; imported styles in other value files override them. */
+    private static int stylePriority(File file) {
+        return file.getName().equals("styles.xml") ? 0 : 1;
+    }
+
+    private static void mergeStyleItems(Element winner, Element other) {
+        /* An imported partial style may omit parent; keep the inherited parent from the
+         * generated declaration. An explicit parent, including parent="", stays untouched. */
+        if (!winner.hasAttribute("parent") && other.hasAttribute("parent")) {
+            winner.setAttribute("parent", other.getAttribute("parent"));
+        }
+        NodeList items = other.getElementsByTagName("item");
+        for (int i = 0; i < items.getLength(); i++) {
+            Element item = (Element) items.item(i);
+            String name = item.getAttribute("name");
+            if (name.isEmpty() || hasItem(winner, name)) continue;
+            winner.appendChild(winner.getOwnerDocument().importNode(item, true));
+        }
+    }
+
+    private static boolean hasItem(Element style, String name) {
+        NodeList children = style.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child
+                    && child.getTagName().equals("item")
+                    && name.equals(child.getAttribute("name"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static class StyleDeclaration {
+        final File file;
+        final Element element;
+
+        StyleDeclaration(File file, Element element) {
+            this.file = file;
+            this.element = element;
+        }
+
+        int itemCount() {
+            return element.getElementsByTagName("item").getLength();
+        }
+    }
+
     private void exportSrc() {
         try {
             FileUtil.deleteFile(project_metadata.projectMyscPath);
@@ -188,9 +323,10 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             project_metadata.a(iCVar, hCVar, eCVar, yq.ExportType.ANDROID_STUDIO);
             builder.buildBuiltInLibraryInformation();
             project_metadata.b(hCVar, eCVar, iCVar, builder.getBuiltInLibraryManager());
-            if (yB.a(lC.b(sc_id), "custom_icon")) {
+
+            if (MapUtils.a(lC.b(sc_id), "custom_icon")) {
                 project_metadata.aa(wq.e() + File.separator + sc_id + File.separator + "mipmaps");
-                if (yB.a(lC.b(sc_id), "isIconAdaptive", false)) {
+                if (MapUtils.a(lC.b(sc_id), "isIconAdaptive", false)) {
                     project_metadata.createLauncherIconXml("""
                             <?xml version="1.0" encoding="utf-8"?>
                             <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android" >
@@ -198,6 +334,8 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                             <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
                             <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
                             </adaptive-icon>""");
+                } else {
+                    project_metadata.a(wq.e() + File.separator + sc_id + File.separator + "icon.png");
                 }
             }
             project_metadata.a();
@@ -219,6 +357,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             if (pathResources.exists()) {
                 FileUtil.copyDirectory(pathResources, new File(project_metadata.resDirectoryPath));
             }
+            deduplicateValuesStyles(new File(project_metadata.resDirectoryPath));
             String pathProguard = util.getPathProguard(sc_id);
             if (FileUtil.isExistFile(pathProguard)) {
                 FileUtil.copyFile(pathProguard, project_metadata.proguardFilePath);
@@ -232,20 +371,16 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
 
             ArrayList<String> toCompress = new ArrayList<>();
             toCompress.add(project_metadata.projectMyscPath);
-            String exportedFilename = yB.c(sc_metadata, "my_ws_name") + ".zip";
+            String exportedFilename = MapUtils.c(sc_metadata, "my_ws_name") + ".zip";
 
             String exportedSourcesZipPath = wq.s() + File.separator + "export_src" + File.separator + exportedFilename;
             if (file_utility.e(exportedSourcesZipPath)) {
                 file_utility.c(exportedSourcesZipPath);
             }
 
-            ArrayList<String> toExclude = new ArrayList<>();
-            if (!new File(new FilePathUtil().getPathJava(sc_id) + File.separator + "SketchApplication.java").exists()) {
-                toExclude.add("SketchApplication.java");
-            }
-            toExclude.add("DebugActivity.java");
-
-            new KB().a(exportedSourcesZipPath, toCompress, toExclude);
+            /* The generated manifest references DebugActivity and the Application class, so both
+             * must remain in the exported source or the app crashes at launch. */
+            new KB().a(exportedSourcesZipPath, toCompress, new ArrayList<>());
             project_metadata.e();
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -505,9 +640,9 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     cancel(true);
                     return;
                 }
-                if (yB.a(lC.b(sc_id), "custom_icon")) {
+                if (MapUtils.a(lC.b(sc_id), "custom_icon")) {
                     project_metadata.aa(wq.e() + File.separator + sc_id + File.separator + "mipmaps");
-                    if (yB.a(lC.b(sc_id), "isIconAdaptive", false)) {
+                    if (MapUtils.a(lC.b(sc_id), "isIconAdaptive", false)) {
                         project_metadata.createLauncherIconXml("""
                                 <?xml version="1.0" encoding="utf-8"?>
                                 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android" >

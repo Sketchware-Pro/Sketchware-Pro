@@ -32,10 +32,10 @@ import java.util.stream.Collectors;
 
 import a.a.a.iC;
 import a.a.a.lC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import a.a.a.wq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import pro.sketchware.R;
 
 public class LibrarySettingsImporter {
@@ -80,7 +80,7 @@ public class LibrarySettingsImporter {
         }).start();
         dialog.setView(root);
         dialog.setPositiveButton(R.string.common_word_select, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 if (adapter.selectedProjectIndex >= 0) {
                     var settings = (ProjectLibraryBean) projects.get(adapter.selectedProjectIndex).get("settings");
                     for (var listener : onProjectSelectedListeners) {
@@ -97,7 +97,7 @@ public class LibrarySettingsImporter {
     private void loadProjects() {
         projects = lC.a().stream()
                 .filter(project -> {
-                    var projectSc_id = yB.c(project, "sc_id");
+                    var projectSc_id = MapUtils.c(project, "sc_id");
                     if (!sc_id.equals(projectSc_id)) {
                         var projectLibraryHandler = new iC(projectSc_id);
                         projectLibraryHandler.i();
@@ -124,8 +124,8 @@ public class LibrarySettingsImporter {
         @Override
         public void onBindViewHolder(@NonNull ProjectAdapter.ViewHolder viewHolder, int position) {
             Map<String, Object> projectMap = projects.get(position);
-            String sc_id = yB.c(projectMap, "sc_id");
-            if (yB.a(projectMap, "custom_icon")) {
+            String sc_id = MapUtils.c(projectMap, "sc_id");
+            if (MapUtils.a(projectMap, "custom_icon")) {
                 String iconPath = wq.e() + File.separator + sc_id;
                 Uri iconUri;
                 iconUri = FileProvider.getUriForFile(activity.getApplicationContext(), activity.getPackageName() + ".provider", new File(iconPath, "icon.png"));
@@ -134,11 +134,11 @@ public class LibrarySettingsImporter {
                 viewHolder.imgIcon.setImageResource(R.drawable.default_icon);
             }
 
-            viewHolder.appName.setText(yB.c(projectMap, "my_app_name"));
-            viewHolder.projectName.setText(yB.c(projectMap, "my_ws_name"));
-            viewHolder.pkgName.setText(yB.c(projectMap, "my_sc_pkg_name"));
-            viewHolder.projectVersion.setText(String.format("%s(%s)", yB.c(projectMap, "sc_ver_name"), yB.c(projectMap, "sc_ver_code")));
-            viewHolder.imgSelected.setVisibility(yB.a(projectMap, "selected") ? View.VISIBLE : View.GONE);
+            viewHolder.appName.setText(MapUtils.c(projectMap, "my_app_name"));
+            viewHolder.projectName.setText(MapUtils.c(projectMap, "my_ws_name"));
+            viewHolder.pkgName.setText(MapUtils.c(projectMap, "my_sc_pkg_name"));
+            viewHolder.projectVersion.setText(String.format("%s(%s)", MapUtils.c(projectMap, "sc_ver_name"), MapUtils.c(projectMap, "sc_ver_code")));
+            viewHolder.imgSelected.setVisibility(MapUtils.a(projectMap, "selected") ? View.VISIBLE : View.GONE);
         }
 
         @Override
@@ -170,7 +170,7 @@ public class LibrarySettingsImporter {
 
             @Override
             public void onClick(View v) {
-                if (!mB.a() && v.getId() == R.id.project_layout) {
+                if (!UiUtils.a() && v.getId() == R.id.project_layout) {
                     selectedProjectIndex = getLayoutPosition();
                     selectProject(selectedProjectIndex);
                 }

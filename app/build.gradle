@@ -7,8 +7,10 @@ apply plugin: "com.google.firebase.crashlytics"
 android {
     compileSdk = 37
 
-    def gitCommitHash = "git rev-parse HEAD".execute().text.trim()
-    def shortCommitHash = "git rev-parse --short HEAD".execute().text.trim()
+    def gitCommitHash = providers.exec {
+        commandLine("git", "rev-parse", "HEAD")
+        ignoreExitValue = true
+    }.standardOutput.asText.get().trim()
 
     defaultConfig {
         applicationId = "pro.sketchware"
@@ -32,7 +34,7 @@ android {
         }
     }
 
-    packagingOptions {
+    packaging {
         resources.excludes += "license/*"
         resources.excludes += "META-INF/DEPENDENCIES"
         resources.pickFirsts += "api_database/*"

@@ -41,7 +41,7 @@ import java.util.Map;
 import a.a.a.Kw;
 import a.a.a.cC;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.ro;
 import mod.hey.studios.project.ProjectSettings;
 import pro.sketchware.R;
@@ -331,7 +331,7 @@ public class PropertyActivity extends BaseAppCompatActivity implements Kw {
 
             @Override
             public void onClick(View var1) {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     if (getLayoutPosition() != -1) {
                         if (getLayoutPosition() != layoutPosition) {
                             notifyItemChanged(layoutPosition);

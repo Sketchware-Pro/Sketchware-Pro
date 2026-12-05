@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import a.a.a.eC;
 import a.a.a.hC;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.rq;
 import a.a.a.wq;
 import pro.sketchware.R;
@@ -230,7 +230,7 @@ public class ViewSelectorActivity extends BaseAppCompatActivity {
             }
         });
         binding.createNewView.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 if (selectedTab == TAB_ACTIVITY) {
                     Intent intent = new Intent(getApplicationContext(), AddViewActivity.class);
                     intent.putStringArrayListExtra("screen_names", getScreenNames());
@@ -409,7 +409,7 @@ public class ViewSelectorActivity extends BaseAppCompatActivity {
                 super(binding.getRoot());
                 itemBinding = binding;
                 itemBinding.cardView.setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         selectedItem = getLayoutPosition();
                         hC hC = jC.b(sc_id);
                         ArrayList<ProjectFileBean> list = switch (selectedTab) {
@@ -427,7 +427,7 @@ public class ViewSelectorActivity extends BaseAppCompatActivity {
                     }
                 });
                 itemBinding.actionContainer.setOnClickListener(v -> {
-                    if (selectedTab == TAB_ACTIVITY && !mB.a()) {
+                    if (selectedTab == TAB_ACTIVITY && !UiUtils.a()) {
                         selectedItem = getLayoutPosition();
                         Intent intent = new Intent(getApplicationContext(), AddViewActivity.class);
                         intent.putExtra("project_file", jC.b(sc_id).b().get(getLayoutPosition()));
@@ -436,7 +436,7 @@ public class ViewSelectorActivity extends BaseAppCompatActivity {
                     }
                 });
                 itemBinding.imgPresetSetting.setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         selectedItem = getLayoutPosition();
                         // Pick the list matching the current tab: the custom-view tab holds
                         // its beans in c(), not in the activities list b().

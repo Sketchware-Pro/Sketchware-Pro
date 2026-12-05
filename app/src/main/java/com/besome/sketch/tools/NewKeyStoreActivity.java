@@ -18,7 +18,7 @@ import a.a.a.RB;
 import a.a.a.SB;
 import a.a.a.VB;
 import a.a.a.bB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
@@ -69,7 +69,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
         }
 
         dialog.setPositiveButton(R.string.common_word_close, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 v.dismiss();
                 if (success) {
                     Intent intent = new Intent();
@@ -172,7 +172,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             int id = v.getId();
             if (id == R.id.btn_keystore_cancel) {
                 finish();

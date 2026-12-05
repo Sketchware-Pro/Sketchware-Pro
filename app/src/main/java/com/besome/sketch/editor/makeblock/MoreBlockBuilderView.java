@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import a.a.a.Rs;
 import a.a.a.ZB;
 import a.a.a.bB;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.uq;
 import a.a.a.wB;
 import mod.hey.studios.moreblock.MoreblockValidator;
@@ -73,7 +73,7 @@ public class MoreBlockBuilderView extends LinearLayout {
         });
 
         binding.addVariable.setOnClickListener(view -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 if (variableNameValidator.b() && blockNameValidator.b()) {
                     Pair<String, String> variableSpec = addVariable.getSelectedItem();
                     String variableType = variableSpec.first;
@@ -131,7 +131,7 @@ public class MoreBlockBuilderView extends LinearLayout {
             }
         });
         binding.addLabel.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 if (labelTextValidator.b() && blockNameValidator.b()) {
                     variablesSpecAndNamePair.add(new Pair<>("t", Helper.getText(binding.edLabel)));
                     updateBlockPreview(binding.blockArea, binding.removeArea, block, Helper.getText(binding.edName), variablesSpecAndNamePair);

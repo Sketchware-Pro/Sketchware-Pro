@@ -22,7 +22,7 @@ public class mv extends LinearLayout implements nv {
 
     @Override
     public void a() {
-        mB.a(getContext(), binding.edInputStorageUrl);
+        UiUtils.a(getContext(), binding.edInputStorageUrl);
     }
 
     @Override

@@ -8,6 +8,8 @@ import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Vibrator;
+import android.text.TextUtils;
+import android.text.format.DateFormat;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Gravity;
@@ -45,13 +47,15 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import com.besome.sketch.beans.BlockBean;
 import com.besome.sketch.beans.EventBean;
 
 import a.a.a.DB;
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.Iw;
 import a.a.a.Op;
 import a.a.a.Rp;
@@ -108,7 +112,8 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
     private PaletteFavorite paletteFavorite;
     private LinearLayout bgStatus;
     private TextView fileName;
-    private ImageView imgPhoneTopBg;
+    private LinearLayout statusIcons;
+    private TextView statusTime;
     private LinearLayout toolbar;
     private ViewPane viewPane;
     private Vibrator vibrator;
@@ -382,7 +387,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                         arrayList.add(viewBean.clone());
                         String backgroundResource = viewBean.layout.backgroundResource;
                         String resName = viewBean.image.resName;
-                        if (!jC.d(a).l(backgroundResource) && Op.g().b(backgroundResource)) {
+                        if (backgroundResource != null && !backgroundResource.isEmpty()
+                                && !jC.d(a).l(backgroundResource)
+                                && Op.g().b(backgroundResource)) {
                             ProjectResourceBean a2 = Op.g().a(backgroundResource);
                             try {
                                 oBVar.a(wq.a() + File.separator + "image" + File.separator + "data" + File.separator + a2.resFullName, wq.g() + File.separator + a + File.separator + a2.resFullName);
@@ -392,7 +399,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                             jC.d(a).b.add(a2);
                             areImagesAdded = true;
                         }
-                        if (!jC.d(a).l(resName) && Op.g().b(resName)) {
+                        if (resName != null && !resName.isEmpty()
+                                && !jC.d(a).l(resName)
+                                && Op.g().b(resName)) {
                             ProjectResourceBean a3 = Op.g().a(resName);
                             try {
                                 oBVar.a(wq.a() + File.separator + "image" + File.separator + "data" + File.separator + a3.resFullName, wq.g() + File.separator + a + File.separator + a3.resFullName);
@@ -569,18 +578,37 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
 
         fileName = new TextView(context);
         fileName.setTextColor(Color.WHITE);
-        fileName.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        fileName.setSingleLine(true);
+        fileName.setEllipsize(TextUtils.TruncateAt.END);
+        fileName.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         fileName.setPadding((int) (dip * 8f), 0, 0, 0);
         fileName.setGravity(Gravity.CENTER_VERTICAL);
         bgStatus.addView(fileName);
 
-        imgPhoneTopBg = new ImageView(context);
-        imgPhoneTopBg.setImageResource(R.drawable.phone_bg_top);
-        imgPhoneTopBg.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        statusIcons = new LinearLayout(context);
+        statusIcons.setOrientation(LinearLayout.HORIZONTAL);
+        statusIcons.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        statusIcons.setPadding(0, 0, (int) (dip * 8f), 0);
+        statusIcons.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
-        imgPhoneTopBg.setScaleType(ImageView.ScaleType.FIT_END);
-        bgStatus.addView(imgPhoneTopBg);
+
+        int statusIconSize = (int) (dip * 12f);
+        int statusIconGap = (int) (dip * 4f);
+        addStatusIcon(R.drawable.ic_mtrl_wifi, statusIconSize, statusIconGap);
+        addStatusIcon(R.drawable.ic_mtrl_signal, statusIconSize, statusIconGap);
+        addStatusIcon(R.drawable.ic_mtrl_battery, statusIconSize, statusIconGap);
+
+        statusTime = new TextView(context);
+        statusTime.setTextColor(Color.WHITE);
+        statusTime.setTextSize(14f);
+        LinearLayout.LayoutParams timeParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        timeParams.setMargins(statusIconGap, 0, 0, 0);
+        statusTime.setLayoutParams(timeParams);
+        statusTime.setText(getStatusTime());
+        statusIcons.addView(statusTime);
+        bgStatus.addView(statusIcons);
         shape.addView(bgStatus);
 
         toolbar = new LinearLayout(context);
@@ -830,6 +858,21 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         return getContext().getString(res);
     }
 
+    private void addStatusIcon(int drawableRes, int size, int leftMargin) {
+        ImageView icon = new ImageView(getContext());
+        icon.setImageResource(drawableRes);
+        icon.setColorFilter(Color.WHITE);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+        params.setMargins(leftMargin, 0, 0, 0);
+        icon.setLayoutParams(params);
+        statusIcons.addView(icon);
+    }
+
+    private String getStatusTime() {
+        SimpleDateFormat timeFormat = (SimpleDateFormat) DateFormat.getTimeFormat(getContext());
+        return timeFormat.format(new Date());
+    }
+
     private void cancelAnimation() {
         if (animatorTranslateY.isRunning()) animatorTranslateY.cancel();
         if (animatorTranslateX.isRunning()) animatorTranslateX.cancel();
@@ -837,7 +880,6 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
 
     private void setPreviewColors(String str) {
         bgStatus.setBackgroundColor(ProjectFile.getColor(str, ProjectFile.COLOR_PRIMARY_DARK));
-        imgPhoneTopBg.setBackgroundColor(ProjectFile.getColor(str, ProjectFile.COLOR_PRIMARY_DARK));
         toolbar.setBackgroundColor(ProjectFile.getColor(str, ProjectFile.COLOR_PRIMARY));
     }
 
@@ -914,8 +956,8 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         boolean isLandscapeMode = displayWidth > displayHeight;
         int var4 = (int) (dip * (!isLandscapeMode ? 12.0F : 24.0F));
         int var5 = (int) (dip * (!isLandscapeMode ? 20.0F : 10.0F));
-        int statusBarHeight = GB.f(getContext());
-        int toolBarHeight = GB.a(getContext());
+        int statusBarHeight = DeviceUtils.f(getContext());
+        int toolBarHeight = DeviceUtils.a(getContext());
         int var9 = displayWidth - (int) (120.0F * dip);
         int var8 = displayHeight - statusBarHeight - toolBarHeight - (int) (dip * 48.0F) - (int) (dip * 48.0F);
         if (screenType == 0 && da) {

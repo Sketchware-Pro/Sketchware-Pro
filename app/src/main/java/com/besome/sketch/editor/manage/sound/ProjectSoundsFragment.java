@@ -35,7 +35,7 @@ import mod.jbk.util.AudioMetadata;
 import mod.jbk.util.SoundPlayingAdapter;
 
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.qA;
 
@@ -164,7 +164,7 @@ public class ProjectSoundsFragment extends qA {
         actBinding.btnDelete.setOnClickListener(view -> {
             if (sounds.isEmpty()) {
                 SketchwareUtil.toast(Helper.getResString(R.string.common_message_no_item_delete));
-            } else if (!mB.a() && isSelecting) {
+            } else if (!UiUtils.a() && isSelecting) {
                 for (int i = sounds.size() - 1; i >= 0; i--) {
                     ProjectResourceBean projectResourceBean = sounds.get(i);
                     projectResourceBean.curSoundPosition = 0;
@@ -184,7 +184,7 @@ public class ProjectSoundsFragment extends qA {
         adapter = new Adapter(binding.soundList);
         binding.soundList.setAdapter(adapter);
         actBinding.fab.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 setSelecting(false);
                 addSound();
             }
@@ -425,7 +425,7 @@ public class ProjectSoundsFragment extends qA {
                 binding.chkSelect.setVisibility(View.GONE);
 
                 binding.imgPlay.setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         lastSelectedSound = getLayoutPosition();
                         if (!isSelecting) {
                             soundPlayer.onPlayPressed(lastSelectedSound);
@@ -434,7 +434,7 @@ public class ProjectSoundsFragment extends qA {
                 });
 
                 binding.layoutItem.setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         lastSelectedSound = getLayoutPosition();
                     }
                     if (isSelecting) {

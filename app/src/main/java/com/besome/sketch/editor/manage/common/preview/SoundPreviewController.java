@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ManageSoundPreviewBinding;
 
@@ -60,7 +60,7 @@ public class SoundPreviewController {
 
     private void setupControls() {
         binding.imgPlay.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 togglePlayback();
             }
         });

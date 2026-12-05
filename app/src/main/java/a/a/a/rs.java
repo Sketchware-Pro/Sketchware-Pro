@@ -123,7 +123,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
 
     @Override
     public void onClick(View v) {
-        if (!mB.a() && v.getId() == R.id.fab) {
+        if (!UiUtils.a() && v.getId() == R.id.fab) {
             Intent intent = new Intent(requireActivity().getApplicationContext(), AddEventActivity.class);
             intent.putExtra("sc_id", sc_id);
             intent.putExtra("project_file", currentActivity);
@@ -369,12 +369,12 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
         aBVar.setPositiveButton(R.string.common_word_save, (v, which) -> {
             if (nb.b()) {
                 saveMoreBlockToCollection(Helper.getText(editText), moreBlocks.get(moreBlockPosition));
-                mB.a(requireContext(), editText);
+                UiUtils.a(requireContext(), editText);
                 v.dismiss();
             }
         });
         aBVar.setNegativeButton(R.string.common_word_cancel, (v, which) -> {
-            mB.a(requireContext(), editText);
+            UiUtils.a(requireContext(), editText);
             v.dismiss();
         });
         aBVar.show();
@@ -669,7 +669,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                 optionContainer = itemView.findViewById(R.id.event_option_layout);
                 optionsLayout = itemView.findViewById(R.id.event_option);
                 optionsLayout.setButtonOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         EventBean eventBean = getActiveList().get(getLayoutPosition());
                         if (v instanceof CollapsibleButton button) {
                             setAnimateNextTransformation(true);
@@ -713,7 +713,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                 });
                 onDoneInitializingViews();
                 root.setOnClickListener(v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         EventBean eventBean = getActiveList().get(getLayoutPosition());
                         openEvent(eventBean.targetId, eventBean.eventName, Helper.getText(description));
                     }

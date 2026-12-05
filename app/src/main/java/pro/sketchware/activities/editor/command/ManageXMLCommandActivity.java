@@ -33,7 +33,7 @@ import java.util.concurrent.Executors;
 import a.a.a.Jx;
 import a.a.a.hC;
 import a.a.a.jC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wq;
 import a.a.a.yq;
 import io.github.rosemoe.sora.widget.CodeEditor;
@@ -101,7 +101,7 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
         UI.addSystemWindowInsetToPadding(binding.list, false, false, false, true);
         binding.toolbar.setNavigationOnClickListener(
                 v -> {
-                    if (!mB.a()) {
+                    if (!UiUtils.a()) {
                         onBackPressed();
                     }
                 });

@@ -14,11 +14,11 @@ import com.besome.sketch.beans.ProjectLibraryBean;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.Uu;
 import a.a.a.bB;
 import a.a.a.iC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
 import mod.jbk.editor.manage.library.LibrarySettingsImporter;
 import pro.sketchware.R;
@@ -151,7 +151,7 @@ public class AdmobActivity extends BaseAppCompatActivity implements View.OnClick
     }
 
     private void goToConsole() {
-        if (GB.h(this)) {
+        if (DeviceUtils.h(this)) {
             try {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -235,7 +235,7 @@ public class AdmobActivity extends BaseAppCompatActivity implements View.OnClick
 
     private void goToDocumentation() {
         if (!step.getDocUrl().isEmpty()) {
-            if (GB.h(this)) {
+            if (DeviceUtils.h(this)) {
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -260,7 +260,7 @@ public class AdmobActivity extends BaseAppCompatActivity implements View.OnClick
         dialog.setTitle(R.string.title_compatible_chrome_browser);
         dialog.setMessage(R.string.message_compatible_chrome_brower);
         dialog.setPositiveButton(R.string.common_word_ok, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse("market://details?id=com.android.chrome"));
                 startActivity(intent);

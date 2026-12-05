@@ -29,7 +29,7 @@ import com.google.android.material.card.MaterialCardView;
 import java.io.File;
 import java.util.ArrayList;
 
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.Op;
 import a.a.a.qA;
 import a.a.a.wq;
@@ -139,7 +139,7 @@ public class CollectionImagesFragment extends qA implements View.OnClickListener
 
     @Override
     public void onClick(View v) {
-        if (!mB.a() && v.getId() == R.id.btn_import) {
+        if (!UiUtils.a() && v.getId() == R.id.btn_import) {
             layoutBtnImport.setVisibility(View.GONE);
             importImages();
         }

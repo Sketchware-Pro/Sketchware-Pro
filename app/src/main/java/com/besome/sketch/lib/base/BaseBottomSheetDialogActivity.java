@@ -17,7 +17,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.wB;
 import pro.sketchware.R;
 import pro.sketchware.databinding.CommonBottomSheetDialogLayoutBinding;
@@ -85,7 +85,7 @@ public class BaseBottomSheetDialogActivity extends BaseAppCompatActivity {
         });
 
         dialogContainerView.setOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 finish();
             }
         });
@@ -100,7 +100,7 @@ public class BaseBottomSheetDialogActivity extends BaseAppCompatActivity {
     public void a(boolean var1) {
         if (var1) {
             dialogContainerView.setOnClickListener(v -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     finish();
                 }
             });

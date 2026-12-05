@@ -8,53 +8,69 @@
     app:cardBackgroundColor="?colorSurfaceContainerHigh"
     app:cardCornerRadius="8dp"
     app:cardElevation="0dp"
+    app:strokeColor="?attr/colorOutlineVariant"
     app:strokeWidth="0.5dp">
 
-    <FrameLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <RelativeLayout
+        <CheckBox
+            android:id="@+id/checkBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="12dp"
+            android:layout_marginLeft="12dp" />
+
+        <TextView
+            android:id="@+id/tv_block_id"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toRightOf="@id/checkBox"
+            android:layout_toEndOf="@id/checkBox"
+            android:paddingVertical="8dp"
+            android:paddingLeft="4dp"
+            android:paddingStart="4dp"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            tools:text="Block ID" />
+
+        <HorizontalScrollView
+            android:id="@+id/horizontalScrollView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_below="@id/tv_block_id"
+            android:layout_alignStart="@id/tv_block_id"
+            android:layout_alignLeft="@id/tv_block_id"
+            android:paddingRight="8dp"
+            android:paddingEnd="8dp"
+            android:scrollbars="none">
 
-            <CheckBox
-                android:id="@+id/checkBox"
+            <FrameLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true" />
+                android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/tv_block_id"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_toRightOf="@id/checkBox"
-                android:paddingVertical="8dp"
-                android:paddingLeft="4dp"
-                android:singleLine="true"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                tools:text="Block ID" />
+                <LinearLayout
+                    android:id="@+id/customBlocksContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingLeft="4dp"
+                    android:paddingStart="4dp"
+                    android:paddingBottom="8dp" />
 
-            <LinearLayout
-                android:id="@+id/customBlocksContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/tv_block_id"
-                android:layout_alignStart="@id/tv_block_id"
-                android:orientation="horizontal"
-                android:paddingLeft="4dp"
-                android:paddingBottom="8dp"/>
+                <View
+                    android:id="@+id/transparentOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?selectableItemBackground"
+                    android:clickable="true" />
 
-        </RelativeLayout>
+            </FrameLayout>
 
-        <View
-            android:id="@+id/transparentOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="?selectableItemBackground"
-            android:clickable="true" />
+        </HorizontalScrollView>
 
-    </FrameLayout>
+    </RelativeLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -1,6 +1,6 @@
 package a.a.a
 
-object yB {
+object MapUtils {
     @JvmStatic
     fun a(map: Map<String, Any?>?, str: String, i: Int): Int {
         val value = a(map, str, i as Any?)

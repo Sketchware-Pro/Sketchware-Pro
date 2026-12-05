@@ -37,16 +37,16 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.MA;
 import a.a.a.VB;
 import a.a.a.lC;
-import a.a.a.mB;
-import a.a.a.nB;
+import a.a.a.UiUtils;
+import a.a.a.DateTimeUtils;
 import a.a.a.oB;
 import a.a.a.wB;
 import a.a.a.wq;
-import a.a.a.yB;
+import a.a.a.MapUtils;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
 import mod.hey.studios.util.ProjectFile;
@@ -156,7 +156,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
             colorView.color.setBackgroundColor(Color.WHITE);
             binding.layoutThemeColors.addView(colorView);
             colorView.setOnClickListener(v -> {
-                if (!mB.a()) {
+                if (!UiUtils.a()) {
                     pickColor(v, (Integer) v.getTag());
                 }
             });
@@ -165,25 +165,25 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
             /* Set the dialog's title & save button label */
             binding.toolbar.setTitle(R.string.common_word_project_settings);
             HashMap<String, Object> metadata = lC.b(sc_id);
-            binding.etPackageName.setText(yB.c(metadata, "my_sc_pkg_name"));
-            binding.etProjectName.setText(yB.c(metadata, "my_ws_name"));
-            binding.etAppName.setText(yB.c(metadata, "my_app_name"));
+            binding.etPackageName.setText(MapUtils.c(metadata, "my_sc_pkg_name"));
+            binding.etProjectName.setText(MapUtils.c(metadata, "my_ws_name"));
+            binding.etAppName.setText(MapUtils.c(metadata, "my_app_name"));
             binding.okButton.setText(R.string.common_word_save_changes);
-            projectVersionCode = parseInt(yB.c(metadata, "sc_ver_code"), 1);
-            parseVersion(yB.c(metadata, "sc_ver_name"));
-            binding.verCode.setText(yB.c(metadata, "sc_ver_code"));
-            binding.verName.setText(yB.c(metadata, "sc_ver_name"));
-            projectHasCustomIcon = yB.a(metadata, "custom_icon");
+            projectVersionCode = parseInt(MapUtils.c(metadata, "sc_ver_code"), 1);
+            parseVersion(MapUtils.c(metadata, "sc_ver_name"));
+            binding.verCode.setText(MapUtils.c(metadata, "sc_ver_code"));
+            binding.verName.setText(MapUtils.c(metadata, "sc_ver_name"));
+            projectHasCustomIcon = MapUtils.a(metadata, "custom_icon");
             // Read the adaptive-icon flag back, otherwise saving the settings unconditionally
             // writes the field default (false) and wipes the flag for projects created with
             // an adaptive icon (isIconAdaptive is only set from the icon-creator result).
-            isIconAdaptive = yB.a(metadata, "isIconAdaptive");
+            isIconAdaptive = MapUtils.a(metadata, "isIconAdaptive");
             if (projectHasCustomIcon) {
                 binding.appIcon.setImageURI(FileProvider.getUriForFile(getApplicationContext(), getApplicationContext().getPackageName() + ".provider", getCustomIcon()));
             }
 
             for (int i = 0; i < themeColorKeys.length; i++) {
-                projectThemeColors[i] = yB.a(metadata, themeColorKeys[i], projectThemeColors[i]);
+                projectThemeColors[i] = MapUtils.a(metadata, themeColorKeys[i], projectThemeColors[i]);
             }
         } else {
             /* Set the dialog's title & create button label */
@@ -229,7 +229,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
             intent.putExtra("sc_id", sc_id);
             createIconLauncher.launch(intent);
         } else if (id == R.id.ok_button) {
-            mB.a(v);
+            UiUtils.a(v);
             if (isInputValid()) {
                 new SaveProjectAsyncTask(this).execute();
                 if (icon != null) saveBitmapTo(icon, getCustomIconPath());
@@ -353,7 +353,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
             }
         });
         dialog.setPositiveButton(R.string.common_word_save, (v, which) -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 binding.verCode.setText(String.valueOf(versionCodePicker.getValue()));
                 binding.verName.setText(projectNewVersionNameFirstPart + "." + projectNewVersionNameSecondPart);
                 v.dismiss();
@@ -553,19 +553,19 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
                 data.put("isIconAdaptive", activity.isIconAdaptive);
                 data.put("sc_ver_code", Helper.getText(activity.binding.verCode));
                 data.put("sc_ver_name", Helper.getText(activity.binding.verName));
-                data.put("sketchware_ver", GB.d(activity.getApplicationContext()));
+                data.put("sketchware_ver", DeviceUtils.d(activity.getApplicationContext()));
                 for (int i = 0; i < activity.themeColorKeys.length; i++) {
                     data.put(activity.themeColorKeys[i], activity.projectThemeColors[i]);
                 }
                 lC.b(activity.sc_id, data);
                 updateProjectResourcesContents(activity, data);
             } else {
-                data.put("my_sc_reg_dt", new nB().a("yyyyMMddHHmmss"));
+                data.put("my_sc_reg_dt", new DateTimeUtils().a("yyyyMMddHHmmss"));
                 data.put("custom_icon", activity.projectHasCustomIcon);
                 data.put("isIconAdaptive", activity.isIconAdaptive);
                 data.put("sc_ver_code", Helper.getText(activity.binding.verCode));
                 data.put("sc_ver_name", Helper.getText(activity.binding.verName));
-                data.put("sketchware_ver", GB.d(activity.getApplicationContext()));
+                data.put("sketchware_ver", DeviceUtils.d(activity.getApplicationContext()));
                 for (int i = 0; i < activity.themeColorKeys.length; i++) {
                     data.put(activity.themeColorKeys[i], activity.projectThemeColors[i]);
                 }

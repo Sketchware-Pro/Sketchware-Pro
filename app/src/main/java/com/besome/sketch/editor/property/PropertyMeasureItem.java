@@ -11,7 +11,7 @@ import android.widget.TextView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.Kw;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.sq;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
@@ -84,7 +84,7 @@ public class PropertyMeasureItem extends RelativeLayout implements View.OnClickL
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             showDialog();
         }
     }

@@ -8,7 +8,7 @@ import java.io.FileInputStream
 import java.io.InputStream
 import java.io.OutputStream
 
-object zB {
+object NinePatchUtils {
     @JvmStatic
     @Throws(Exception::class)
     fun a(inputStream: InputStream): Bitmap {
@@ -33,8 +33,7 @@ object zB {
         }
     }
 
-    @JvmStatic
-    fun a(bitmap: Bitmap, bArr: ByteArray) {
+    private fun a(bitmap: Bitmap, bArr: ByteArray) {
         val xPixels = IntArray(bitmap.width - 2)
         bitmap.getPixels(xPixels, 0, xPixels.size, 1, bitmap.height - 1, xPixels.size, 1)
         for (i in xPixels.indices) {
@@ -65,24 +64,21 @@ object zB {
         }
     }
 
-    @JvmStatic
-    fun a(outputStream: OutputStream, i: Int) {
+    private fun a(outputStream: OutputStream, i: Int) {
         outputStream.write((i ushr 0) and 255)
         outputStream.write((i ushr 8) and 255)
         outputStream.write((i ushr 16) and 255)
         outputStream.write((i ushr 24) and 255)
     }
 
-    @JvmStatic
-    fun a(bArr: ByteArray, i: Int, i2: Int) {
+    private fun a(bArr: ByteArray, i: Int, i2: Int) {
         bArr[i + 0] = (i2 shr 0).toByte()
         bArr[i + 1] = (i2 shr 8).toByte()
         bArr[i + 2] = (i2 shr 16).toByte()
         bArr[i + 3] = (i2 shr 24).toByte()
     }
 
-    @JvmStatic
-    fun a(bitmap: Bitmap): ByteArray {
+    private fun a(bitmap: Bitmap): ByteArray {
         val width = bitmap.width
         val height = bitmap.height
         val baos = ByteArrayOutputStream()

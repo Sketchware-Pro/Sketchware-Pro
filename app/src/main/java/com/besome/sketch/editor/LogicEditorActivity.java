@@ -87,7 +87,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import a.a.a.DB;
 import a.a.a.FB;
 import a.a.a.Fx;
-import a.a.a.GB;
+import a.a.a.DeviceUtils;
 import a.a.a.MA;
 import a.a.a.Mp;
 import a.a.a.NB;
@@ -104,7 +104,7 @@ import a.a.a.eC;
 import a.a.a.jC;
 import a.a.a.jq;
 import a.a.a.kC;
-import a.a.a.mB;
+import a.a.a.UiUtils;
 import a.a.a.sq;
 import a.a.a.uq;
 import a.a.a.wB;
@@ -1675,7 +1675,7 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
             layoutParams = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
             layoutParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
             layoutParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-            layoutParams.topMargin = GB.a((Context) this);
+            layoutParams.topMargin = DeviceUtils.a((Context) this);
             orientation = LinearLayout.HORIZONTAL;
         } else {
             K.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) wB.a(this, 240.0f)));
@@ -1889,7 +1889,7 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
 
     @Override
     public void onClick(View v) {
-        if (!mB.a()) {
+        if (!UiUtils.a()) {
             Object tag = v.getTag();
             if (tag != null) {
                 if (tag.equals("variableAdd")) {
@@ -1963,7 +1963,7 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
         Toolbar toolbar = binding.toolbar;
         setSupportActionBar(toolbar);
         toolbar.setNavigationOnClickListener(v -> {
-            if (!mB.a()) {
+            if (!UiUtils.a()) {
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });

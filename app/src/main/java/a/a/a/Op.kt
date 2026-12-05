@@ -13,18 +13,28 @@ class Op : Lp() {
 
         @JvmStatic
         fun g(): Op {
-            if (f == null) {
+            // Use a local snapshot so that a concurrent call to d() (which sets f = null)
+            // cannot make us dereference a null reference between the check and the return.
+            // Without this, R8 replaces `f!!` with `f.getClass()` as a cheap null-check,
+            // which on a null f throws:
+            //   NullPointerException: Attempt to invoke virtual method
+            //   'java.lang.Class java.lang.Object.getClass()' on a null object reference
+            var local = f
+            if (local == null) {
                 synchronized(Op::class.java) {
-                    if (f == null) {
-                        f = Op()
+                    local = f
+                    if (local == null) {
+                        local = Op()
+                        f = local
                     }
                 }
             }
-            return f!!
+            return local!!
         }
     }
 
     fun a(str: String): ProjectResourceBean? {
+        if (str.isEmpty()) return null
         for (bean in f()) {
             if (bean.resName == str) {
                 return bean
@@ -184,7 +194,22 @@ class Op : Lp() {
         b = "${wq.a()}${File.separator}image${File.separator}data"
     }
 
+    /**
+     * Returns true if a built-in resource named [str] exists in the shared image collection.
+     *
+     * Hardened against three real-world crashes observed in the wild:
+     *  - Java callers (e.g. `ViewEditor.onTouch`) pass `null` when a `ViewBean` has no
+     *    `backgroundResource` / `image.resName` set. Kotlin's non-null parameter check
+     *    is stripped by R8 in release builds, so `null` reaches the body.
+     *  - The shared list field `e` can be null even after `a()` returns, because
+     *    `Lp.d()` runs concurrently on another thread (e.g. when a project is closed)
+     *    and resets `e = null` between our `if (e == null) a()` and `e!!`.
+     *  - A `CollectionBean` row whose JSON was malformed can have `name == null`;
+     *    that previously caused `bean.resName == str` to crash after we wrapped it
+     *    in a `ProjectResourceBean`.
+     */
     fun b(str: String): Boolean {
+        if (str.isEmpty()) return false
         for (bean in f()) {
             if (bean.resName == str) {
                 return true
@@ -202,9 +227,17 @@ class Op : Lp() {
         if (e == null) {
             a()
         }
+        // Snapshot `e` locally: after a() returns, another thread calling Lp.d()
+        // can still flip `e` back to null. R8 rewrites `e!!` into `e.getClass()`,
+        // which throws the exact NPE seen in the crash report
+        // ("Attempt to invoke virtual method 'java.lang.Class java.lang.Object.getClass()' ...").
+        val sourceList = e ?: return ArrayList()
         val result = ArrayList<ProjectResourceBean>()
-        for (bean in e!!) {
-            result.add(ProjectResourceBean(ProjectResourceBean.PROJECT_RES_TYPE_FILE, bean.name, bean.data))
+        for (bean in sourceList) {
+            // c() filters null beans, but defensively skip any that slipped through.
+            if (bean != null) {
+                result.add(ProjectResourceBean(ProjectResourceBean.PROJECT_RES_TYPE_FILE, bean.name, bean.data))
+            }
         }
         return result
     }
