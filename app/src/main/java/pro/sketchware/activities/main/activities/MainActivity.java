@@ -234,10 +234,10 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         binding.tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
-                int id = tab.getId();
-                if (id == R.id.item_projects) {
+                int position = tab.getPosition();
+                if (position == 0) {
                     navigateToProjectsFragment();
-                } else if (id == R.id.item_sketchub) {
+                } else if (position == 1) {
                     navigateToSketchubFragment();
                 }
             }
@@ -249,6 +249,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             public void onTabReselected(TabLayout.Tab tab) {}
         });
         UI.addSystemWindowInsetToMargin(binding.tabs, true, false, true, true);
+        UI.addSystemWindowInsetToMargin(binding.createNewProject, false, false, true, true);
 
         if (savedInstanceState != null) {
             projectsFragment = (ProjectsFragment) getSupportFragmentManager().findFragmentByTag(PROJECTS_FRAGMENT_TAG);
@@ -304,6 +305,10 @@ public class MainActivity extends BasePermissionAppCompatActivity {
 
         activeFragment = projectsFragment;
         currentNavItemId = R.id.item_projects;
+        TabLayout.Tab projectsTab = binding.tabs.getTabAt(0);
+        if (projectsTab != null && !projectsTab.isSelected()) {
+            projectsTab.select();
+        }
     }
 
     private void navigateToSketchubFragment() {
@@ -326,6 +331,10 @@ public class MainActivity extends BasePermissionAppCompatActivity {
 
         activeFragment = projectsStoreFragment;
         currentNavItemId = R.id.item_sketchub;
+        TabLayout.Tab storeTab = binding.tabs.getTabAt(1);
+        if (storeTab != null && !storeTab.isSelected()) {
+            storeTab.select();
+        }
     }
 
     @NonNull

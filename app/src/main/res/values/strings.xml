@@ -433,6 +433,7 @@ But, components should be added manually for working correctly."</string>
     <string name="logic_variable_type_number">Number</string>
     <string name="logic_variable_type_string">String</string>
     <string name="main_drawer_title_system_settings">System Settings</string>
+    <string name="main_drawer_title_storage">Storage Usage</string>
     <string name="manage_export_url_list_package_name">Package Name</string>
     <string name="message_compatible_chrome_brower">The following page is compatible with Google Chrome. Would you like to install Chrome?</string>
     <string name="message_device_not_support">Your device does not support this hardware. This component may not function properly</string>

@@ -111,7 +111,6 @@ import pro.sketchware.managers.inject.InjectRootLayoutManager;
 import pro.sketchware.utility.FilePathUtil;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.InjectAttributeHandler;
-import pro.sketchware.utility.InvokeUtil;
 import pro.sketchware.utility.PropertiesUtil;
 import pro.sketchware.utility.ResourceUtil;
 import pro.sketchware.utility.SvgUtils;
@@ -644,7 +643,10 @@ public class ViewPane extends RelativeLayout {
                             }
                         } else {
                             VectorDrawableLoader vectorDrawableLoader = new VectorDrawableLoader();
-                            vectorDrawableLoader.setImageVectorFromFile((ImageView) view, vectorDrawableLoader.getVectorFullPath(DesignActivity.sc_id, viewBean.image.resName));
+                            if (!vectorDrawableLoader.setImageVectorFromFile((ImageView) view, vectorDrawableLoader.getVectorFullPath(DesignActivity.sc_id, viewBean.image.resName))) {
+                                viewBean.image.resName = "default_image";
+                                ((ImageView) view).setImageResource(R.drawable.default_image);
+                            }
                         }
                     } catch (Exception unused2) {
                         Log.w("ViewPane", "Failed to load image: " + viewBean.image.resName, unused2);
@@ -1252,29 +1254,20 @@ public class ViewPane extends RelativeLayout {
         if (Boolean.parseBoolean(layout_centerInParent)
                 || parent.containsKey("android:layout_centerInParent")
                 && Boolean.parseBoolean(parent.get("android:layout_centerInParent")))
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.CENTER_IN_PARENT);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.CENTER_IN_PARENT);
 
         if (Boolean.parseBoolean(layout_centerVertical)
                 || parent.containsKey("android:layout_centerVertical")
                 && Boolean.parseBoolean(parent.get("android:layout_centerVertical")))
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.CENTER_VERTICAL);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.CENTER_VERTICAL);
 
         if (Boolean.parseBoolean(layout_centerHorizontal)
                 || parent.containsKey("android:layout_centerHorizontal")
                 && Boolean.parseBoolean(parent.get("android:layout_centerHorizontal")))
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.CENTER_HORIZONTAL);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.CENTER_HORIZONTAL);
 
         String layout_alignParentStart = handler.getAttributeValueOf("layout_alignParentStart");
         String layout_alignParentRight = handler.getAttributeValueOf("layout_alignParentRight");
@@ -1286,61 +1279,43 @@ public class ViewPane extends RelativeLayout {
         if (Boolean.parseBoolean(layout_alignParentStart)
                 || parent.containsKey("android:layout_alignParentStart")
                 && Boolean.parseBoolean(parent.get("android:layout_alignParentStart"))) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.ALIGN_PARENT_START);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.ALIGN_PARENT_START);
         }
 
         if (Boolean.parseBoolean(layout_alignParentRight)
                 || parent.containsKey("android:layout_alignParentRight")
                 && Boolean.parseBoolean(parent.get("android:layout_alignParentRight"))) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.ALIGN_PARENT_RIGHT);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
         }
 
         if (Boolean.parseBoolean(layout_alignParentTop)
                 || parent.containsKey("android:layout_alignParentTop")
                 && Boolean.parseBoolean(parent.get("android:layout_alignParentTop"))) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.ALIGN_PARENT_TOP);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.ALIGN_PARENT_TOP);
         }
 
         if (Boolean.parseBoolean(layout_alignParentEnd)
                 || parent.containsKey("android:layout_alignParentEnd")
                 && Boolean.parseBoolean(parent.get("android:layout_alignParentEnd"))) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.ALIGN_PARENT_END);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.ALIGN_PARENT_END);
         }
 
         if (Boolean.parseBoolean(layout_alignParentLeft)
                 || parent.containsKey("android:layout_alignParentLeft")
                 && Boolean.parseBoolean(parent.get("android:layout_alignParentLeft"))) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.ALIGN_PARENT_LEFT);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.ALIGN_PARENT_LEFT);
         }
 
         if (Boolean.parseBoolean(layout_alignParentBottom)
                 || parent.containsKey("android:layout_alignParentBottom")
                 && Boolean.parseBoolean(parent.get("android:layout_alignParentBottom"))) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class},
-                    RelativeLayout.ALIGN_PARENT_BOTTOM);
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
         }
 
         if (parent.containsKey("android:layout_alignStart")) {
@@ -1400,12 +1375,8 @@ public class ViewPane extends RelativeLayout {
     private void setRelativeRule(View view, String id, int rule) {
         View refView = rootLayout.findViewWithTag(id);
         if (refView != null) {
-            InvokeUtil.invoke(
-                    view.getLayoutParams(),
-                    "addRule",
-                    new Class[]{int.class, int.class},
-                    rule,
-                    refView.getId());
+            if (view.getLayoutParams() instanceof RelativeLayout.LayoutParams)
+                ((RelativeLayout.LayoutParams) view.getLayoutParams()).addRule(rule, refView.getId());
         }
     }
 

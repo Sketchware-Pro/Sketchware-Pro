@@ -23,6 +23,8 @@
     <string name="app_settings_local_library_manager_desc">Yerel kütüphaneleri yönetin ve indirin</string>
     <string name="app_settings_open_working_directory">Çalışma dizinini aç</string>
     <string name="app_settings_open_working_directory_desc">Sketchware Pro dizinini açın ve içindeki dosyaları düzenleyin</string>
+    <string name="app_settings_storage_desc">Depolama kullanımı, önbellek ve otomatik silme</string>
+    <string name="app_settings_device_category">Cihaz</string>
     <string name="app_settings_select_an_action">Bir işlem seçin</string>
     <string name="app_settings_select_apk_to_sign">Lütfen imzalanacak bir APK dosyası seçin</string>
     <string name="app_settings_select_entry_to_modify">Değiştirilecek bir öğe seçin</string>
@@ -523,6 +525,28 @@
     <string name="show_more_block_collection_cant_open_corrupt_more_block">Bozuk MoreBlock açılamıyor</string>
     <string name="sound_playing_failed_to_play_sound">Ses çalınamadı: %1$s</string>
     <string name="src_viewer_apply">Uygula</string>
+    <string name="storage_app_cache">Uygulama önbelleği</string>
+    <string name="storage_auto_delete">Otomatik silme</string>
+    <plurals name="storage_auto_delete_days">
+        <item quantity="other">%d gün</item>
+    </plurals>
+    <string name="storage_auto_delete_after">Otomatik silme zamanı</string>
+    <string name="storage_auto_delete_build_success">Build başarılı olduktan sonra</string>
+    <string name="storage_auto_delete_desc">Sketchware Pro geçici derleme dosyalarını ve uygulama önbelleğini otomatik olarak silin</string>
+    <string name="storage_clean">Temizle</string>
+    <string name="storage_clean_done">Depolama temizlendi</string>
+    <string name="storage_clean_message">Sketchware Pro geçici derleme dosyaları ve uygulama önbelleği silinsin mi? Bir sonraki derlemede yeniden oluşturulacak.</string>
+    <string name="storage_cleaning">Depolama temizleniyor...</string>
+    <string name="storage_calculating">Hesaplanıyor…</string>
+    <string name="storage_free">Boş</string>
+    <string name="storage_other_used">Diğer</string>
+    <string name="storage_section_auto_delete">Otomatik silme</string>
+    <string name="storage_section_cache">Önbellek</string>
+    <string name="storage_sketchware_used">Sketchware Pro kullanımı</string>
+    <string name="storage_sketchware_folder">.sketchware klasörü</string>
+    <string name="storage_app_files">Uygulama dosyaları</string>
+    <string name="storage_app_databases">Uygulama veritabanları</string>
+    <string name="storage_temp_files">Geçici derleme dosyaları</string>
     <string name="styles_editor_create_new_attribute">Yeni öznitelik oluştur</string>
     <string name="styles_editor_edit_attribute">Özniteliği düzenle</string>
     <string name="styles_editor_style_name_empty">Stil adı boş</string>

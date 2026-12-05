@@ -410,6 +410,7 @@
     <string name="logic_variable_type_number">شمیره</string>
     <string name="logic_variable_type_string">متن (String)</string>
     <string name="main_drawer_title_system_settings">د سیسټم تنظیمات</string>
+    <string name="main_drawer_title_storage">د حافظې کارونه</string>
     <string name="manage_export_url_list_package_name">د کڅوړې نوم (Package Name)</string>
     <string name="message_compatible_chrome_brower">لاندې پاڼه د ګوګل کروم سره مطابقت لري. آیا غواړئ کروم نصب کړئ؟</string>
     <string name="message_device_not_support">ستاسو وسیله له دې هارډویر سره ملاتړ نه کوي. دا برخه ممکن په سمه توګه کار ونکړي</string>

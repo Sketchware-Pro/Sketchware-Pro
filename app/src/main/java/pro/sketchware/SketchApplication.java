@@ -85,5 +85,12 @@ public class SketchApplication extends Application {
         ThemeManager.applyTheme(this, ThemeManager.getCurrentTheme(this));
         LanguageManager.applyLanguage(this);
         AnalyticsHelper.logDeviceAbi(this);
+        new Thread(() -> {
+            try {
+                FileUtil.cleanOldStorageFiles(getApplicationContext());
+            } catch (Throwable t) {
+                Log.e("FileUtil", "Startup storage sweep failed", t);
+            }
+        }).start();
     }
 }

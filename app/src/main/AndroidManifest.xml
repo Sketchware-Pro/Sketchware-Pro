@@ -58,6 +58,9 @@
         <activity android:name="com.besome.sketch.help.LicenseActivity" />
         <activity android:name="com.besome.sketch.help.ProgramInfoActivity" />
         <activity
+            android:name="com.besome.sketch.help.StorageUsageActivity"
+            android:configChanges="orientation|screenSize" />
+        <activity
             android:name="com.besome.sketch.help.SystemSettingActivity"
             android:configChanges="orientation|screenSize" />
         <activity android:name="com.besome.sketch.help.SystemInfoActivity" />

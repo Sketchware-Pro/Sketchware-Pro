@@ -1,5 +1,9 @@
 package pro.sketchware.utility;
 
+import a.a.a.DB;
+import a.a.a.wq;
+import com.besome.sketch.help.StorageConstants;
+
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentUris;
@@ -51,11 +55,18 @@ import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 @SuppressWarnings("unused")
 public class FileUtil {
+    /**
+     * Set while a project build is running. The storage sweep checks it before each
+     * deletion so a build in flight is never left with files it just generated.
+     */
+    public static volatile boolean buildInFlight;
+
     public static long getFileSize(File file) {
         if (file == null || !file.exists()) {
             return 0;
@@ -367,6 +378,175 @@ public class FileUtil {
         if (!file.delete()) {
             Log.e("FileUtil", "Failed to delete directory: " + file.getAbsolutePath());
         }
+    }
+
+    public static long getMyScTempSize() {
+        File myscRoot = new File(wq.getAbsolutePathOf(wq.b));
+        File listDir = new File(wq.getAbsolutePathOf(wq.c));
+        File[] children = myscRoot.listFiles();
+        if (children == null) {
+            return 0;
+        }
+        long size = 0;
+        for (File child : children) {
+            if (!listDir.equals(child)) {
+                size += getFileSize(child);
+            }
+        }
+        return size;
+    }
+
+    public static void cleanAllMyScFiles() {
+        File myscRoot = new File(wq.getAbsolutePathOf(wq.b));
+        File listDir = new File(wq.getAbsolutePathOf(wq.c));
+        File[] children = myscRoot.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            if (listDir.equals(child)) {
+                continue;
+            }
+            deleteFile(child.getAbsolutePath());
+        }
+    }
+
+    public static void cleanMyScKeepApk(String scId, String apkPath) {
+        File myscDir = new File(wq.d(scId));
+        File[] children = myscDir.listFiles();
+        if (children == null) {
+            Log.e("FileUtil", "mysc dir missing: " + myscDir.getAbsolutePath());
+            return;
+        }
+        for (File child : children) {
+            deleteChildKeepFile(child, apkPath);
+        }
+    }
+
+    private static boolean deleteChildKeepFile(File child, String keepPath) {
+        if (child.getAbsolutePath().equals(keepPath)) {
+            return true;
+        }
+        if (child.isDirectory()) {
+            boolean containsKept = false;
+            File[] subFiles = child.listFiles();
+            if (subFiles != null) {
+                for (File subFile : subFiles) {
+                    if (deleteChildKeepFile(subFile, keepPath)) {
+                        containsKept = true;
+                    }
+                }
+            }
+            if (!containsKept && !child.delete()) {
+                Log.e("FileUtil", "Failed to delete directory: " + child.getAbsolutePath());
+            }
+            return containsKept;
+        }
+        if (!child.delete()) {
+            Log.e("FileUtil", "Failed to delete file: " + child.getAbsolutePath());
+        }
+        return false;
+    }
+
+    public static void deleteOldMyScFolders(long cutoffMillis) {
+        File myscRoot = new File(wq.getAbsolutePathOf(wq.b));
+        File listDir = new File(wq.getAbsolutePathOf(wq.c));
+        File[] children = myscRoot.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            if (listDir.equals(child) || child.lastModified() >= cutoffMillis) {
+                continue;
+            }
+            if (buildInFlight || (child.isDirectory() && containsNewerFile(child, cutoffMillis))) {
+                continue;
+            }
+            deleteFile(child.getAbsolutePath());
+        }
+    }
+
+    /**
+     * Deletes every entry of the app cache, including the extracted aapt2 binary,
+     * which is re-extracted on the next build.
+     */
+    public static void deleteAllCacheFiles(File cacheDir) {
+        if (cacheDir == null) {
+            return;
+        }
+        File[] children = cacheDir.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            deleteFile(child.getAbsolutePath());
+        }
+    }
+
+    public static void deleteOldCacheFiles(File cacheDir, long cutoffMillis) {
+        if (cacheDir == null) {
+            return;
+        }
+        File[] children = cacheDir.listFiles();
+        if (children == null) {
+            return;
+        }
+        File aapt2 = new File(cacheDir, "aapt2");
+        for (File child : children) {
+            if (aapt2.equals(child)) {
+                continue;
+            }
+            if (child.lastModified() >= cutoffMillis) {
+                continue;
+            }
+            if (child.isDirectory() && containsNewerFile(child, cutoffMillis)) {
+                continue;
+            }
+            deleteFile(child.getAbsolutePath());
+        }
+    }
+
+    private static boolean containsNewerFile(File dir, long cutoffMillis) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return false;
+        }
+        for (File file : files) {
+            if (file.isDirectory()) {
+                if (containsNewerFile(file, cutoffMillis)) {
+                    return true;
+                }
+            } else if (file.lastModified() >= cutoffMillis) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Deletes Sketchware build files and app cache entries older than the auto delete period set in settings.
+     * Runs at most once per day; the last run time is stored in the storage preferences.
+     */
+    public static void cleanOldStorageFiles(Context context) {
+        DB storagePrefs = new DB(context, StorageConstants.NAME);
+        if (!storagePrefs.c(StorageConstants.AUTO_DELETE_ENABLED)) {
+            return;
+        }
+        int days = storagePrefs.d(StorageConstants.AUTO_DELETE_AFTER_DAYS);
+        if (days == 0) {
+            days = StorageConstants.DEFAULT_DAYS;
+        }
+        if (days <= 0) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - storagePrefs.e(StorageConstants.LAST_SWEEP_TIME) < TimeUnit.DAYS.toMillis(1)) {
+            return;
+        }
+        long cutoff = now - TimeUnit.DAYS.toMillis(days);
+        deleteOldMyScFolders(cutoff);
+        deleteOldCacheFiles(context.getCacheDir(), cutoff);
+        storagePrefs.b.putLong(StorageConstants.LAST_SWEEP_TIME, now).apply();
     }
 
     public static boolean isExistFile(String path) {
