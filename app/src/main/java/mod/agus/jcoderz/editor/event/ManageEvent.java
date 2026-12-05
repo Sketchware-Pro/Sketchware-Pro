@@ -553,8 +553,7 @@ public class ManageEvent {
                     eventLogic + "\r\n" +
                     "return super.onContextItemSelected(item);\r\n" +
                     "}";
-            case "onRequestPermissionsResult" -> "@Override\r\n" +
-                    "public void onRequestPermissionsResultEvent(int requestCode, String[] permissions, int[] grantResults) {\r\n" +
+            case "onRequestPermissionsResult" -> "public void onRequestPermissionsResultEvent(int requestCode, String[] permissions, int[] grantResults) {\r\n" +
                     "int _requestCode = requestCode;\r\n" +
                     "String _permissions = java.util.Arrays.toString(permissions);\r\n" +
                     "String _grantResults = java.util.Arrays.toString(grantResults);\r\n" +
