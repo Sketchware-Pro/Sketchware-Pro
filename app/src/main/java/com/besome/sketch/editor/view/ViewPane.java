@@ -644,7 +644,10 @@ public class ViewPane extends RelativeLayout {
                             }
                         } else {
                             VectorDrawableLoader vectorDrawableLoader = new VectorDrawableLoader();
-                            vectorDrawableLoader.setImageVectorFromFile((ImageView) view, vectorDrawableLoader.getVectorFullPath(DesignActivity.sc_id, viewBean.image.resName));
+                            if (!vectorDrawableLoader.setImageVectorFromFile((ImageView) view, vectorDrawableLoader.getVectorFullPath(DesignActivity.sc_id, viewBean.image.resName))) {
+                                viewBean.image.resName = "default_image";
+                                ((ImageView) view).setImageResource(R.drawable.default_image);
+                            }
                         }
                     } catch (Exception unused2) {
                         Log.w("ViewPane", "Failed to load image: " + viewBean.image.resName, unused2);
