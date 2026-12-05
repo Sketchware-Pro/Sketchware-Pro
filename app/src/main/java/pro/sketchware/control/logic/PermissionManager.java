@@ -60,6 +60,7 @@ public class PermissionManager {
                 if (block.opCode.equals("removePermission") && !block.parameters.get(0).trim().isEmpty()) {
                     String permission = block.parameters.get(0).startsWith("Manifest") ? block.parameters.get(0) : ("Manifest.permission." + block.parameters.get(0));
                     checkPerm.remove(formatPermission(isAppCompat, permission));
+                    checkPerm.remove("android.os.Build.VERSION.SDK_INT >= 31 && checkSelfPermission(" + permission + ") == PackageManager.PERMISSION_DENIED");
                     reqPerm.remove(permission);
                 }
             }
