@@ -404,18 +404,19 @@ public class Ix {
 
         a.addAttribute("", "package", c.packageName);
 
+        // INTERNET is not opt-in: any networked view (WebView, MapView, YouTubePlayerView)
+        // silently fails without it, and users have no reason to know a permission is
+        // required for a view they dragged into the layout.
+        if (c.hasPermission(jq.PERMISSION_INTERNET)
+                || c.x.isYoutubePlayerUsed
+                || c.x.isWebViewUsed
+                || c.x.isMapViewUsed) {
+            writePermission(a, Manifest.permission.INTERNET);
+        }
+
         if (!c.hasPermissions()) {
             if (c.hasPermission(jq.PERMISSION_CALL_PHONE)) {
                 writePermission(a, Manifest.permission.CALL_PHONE);
-            }
-            // INTERNET is not opt-in: any networked view (WebView, MapView, YouTubePlayerView)
-            // silently fails without it, and users have no reason to know a permission is
-            // required for a view they dragged into the layout.
-            if (c.hasPermission(jq.PERMISSION_INTERNET)
-                    || c.x.isYoutubePlayerUsed
-                    || c.x.isWebViewUsed
-                    || c.x.isMapViewUsed) {
-                writePermission(a, Manifest.permission.INTERNET);
             }
             if (c.hasPermission(jq.PERMISSION_VIBRATE)) {
                 writePermission(a, Manifest.permission.VIBRATE);
