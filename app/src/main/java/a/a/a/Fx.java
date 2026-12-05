@@ -197,7 +197,7 @@ public class Fx {
         ArrayList<String> params = new ArrayList<>();
         ArrayList<String> paramsTypes = extractParamsTypes(bean.spec);
         for (int i = 0; i < bean.parameters.size(); i++) {
-            String param = getParamValue(bean.parameters.get(i), paramsTypes.get(i));
+            String param = getParamValue(bean.parameters.get(i), i < paramsTypes.size() ? paramsTypes.get(i) : "");
             int type = getBlockType(bean, i);
             params.add(a(param, type, bean.opCode));
         }
@@ -254,7 +254,7 @@ public class Fx {
                     moreBlock = "_" + (space < 0 ? bean.spec : bean.spec.substring(0, space)) + "()" + ReturnMoreblockManager.getMbEnd(bean.type);
                 } else {
                     ArrayList<String> paramsTypes = extractParamsTypes(bean.spec);
-                    opcode = "_" + bean.spec.substring(0, space) + "(";
+                    opcode = "_" + (space < 0 ? bean.spec : bean.spec.substring(0, space)) + "(";
                     boolean hasStringParam = false;
 
                     for (int i = 0; i < params.size(); i++) {
@@ -1445,7 +1445,7 @@ public class Fx {
         ArrayList<String> paramsTypes = extractParamsTypes(blockBean.spec);
 
         for (int i = 0; i < blockBean.parameters.size(); i++) {
-            String parameterValue = getParamValue(blockBean.parameters.get(i), paramsTypes.get(i));
+            String parameterValue = getParamValue(blockBean.parameters.get(i), i < paramsTypes.size() ? paramsTypes.get(i) : "");
 
             switch (getBlockType(blockBean, i)) {
                 case 0:
