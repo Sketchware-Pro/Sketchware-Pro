@@ -1131,12 +1131,14 @@ public class ViewPane extends RelativeLayout {
         ViewBean bean = ((ItemView) view).getBean();
         if (rootLayout != null) {
             ViewGroup viewGroup = rootLayout.findViewWithTag(bean.parent);
-            viewGroup.addView(view, bean.index);
-            if (bean.parentType == ViewBean.VIEW_TYPE_LAYOUT_RELATIVE) {
-                updateRelativeParentViews(view, new InjectAttributeHandler(bean));
-            }
-            if (viewGroup instanceof ScrollContainer scrollContainer) {
-                scrollContainer.reindexChildren();
+            if (viewGroup != null) {
+                viewGroup.addView(view, Math.min(bean.index, viewGroup.getChildCount()));
+                if (bean.parentType == ViewBean.VIEW_TYPE_LAYOUT_RELATIVE) {
+                    updateRelativeParentViews(view, new InjectAttributeHandler(bean));
+                }
+                if (viewGroup instanceof ScrollContainer scrollContainer) {
+                    scrollContainer.reindexChildren();
+                }
             }
         }
     }
