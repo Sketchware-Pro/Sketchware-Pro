@@ -261,6 +261,7 @@ public class ProjectsFragment extends DA {
                 if (activity != null && !activity.isFinishing()) {
                     activity.runOnUiThread(() -> {
                         if (binding != null) {
+                            refreshProjectsList();
                             projectsList.add(0, newProject);
                             projectsAdapter.notifyDataSetChanged();
                             binding.myprojects.scrollToPosition(0);
@@ -283,6 +284,7 @@ public class ProjectsFragment extends DA {
                                 .findFirst()
                                 .orElse(-1);
                         if (index != -1) {
+                            refreshProjectsList();
                             projectsList.set(index, updatedProject);
                             projectsAdapter.notifyDataSetChanged();
                         }
