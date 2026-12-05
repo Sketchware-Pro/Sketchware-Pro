@@ -235,6 +235,7 @@ public class ProjectsAdapter extends RecyclerView.Adapter<ProjectsAdapter.Projec
                 shownProjects.remove(position);
                 notifyDataSetChanged();
                 allProjects.remove(projectMap);
+                projectsFragment.refreshProjectsList();
             });
         }).start();
     }

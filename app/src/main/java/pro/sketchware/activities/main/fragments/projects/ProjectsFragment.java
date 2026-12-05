@@ -216,7 +216,7 @@ public class ProjectsFragment extends DA {
 
     public void refreshProjectsList() {
         // Check if the fragment is still attached to the activity
-        if (!isAdded()) return;
+        if (!isAdded() || binding == null) return;
 
         // Don't load project list without having permissions
         if (!c()) {
@@ -264,6 +264,7 @@ public class ProjectsFragment extends DA {
                             projectsList.add(0, newProject);
                             projectsAdapter.notifyDataSetChanged();
                             binding.myprojects.scrollToPosition(0);
+                            refreshProjectsList();
                         }
                     });
                 }
@@ -278,6 +279,7 @@ public class ProjectsFragment extends DA {
                 Activity activity = getActivity();
                 if (activity != null && !activity.isFinishing()) {
                     activity.runOnUiThread(() -> {
+                        if (binding == null) return;
                         int index = IntStream.range(0, projectsList.size())
                                 .filter(i -> sc_id.equals(projectsList.get(i).get("sc_id")))
                                 .findFirst()
@@ -285,6 +287,7 @@ public class ProjectsFragment extends DA {
                         if (index != -1) {
                             projectsList.set(index, updatedProject);
                             projectsAdapter.notifyDataSetChanged();
+                            refreshProjectsList();
                         }
                     });
                 }
