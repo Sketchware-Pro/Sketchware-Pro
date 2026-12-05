@@ -481,8 +481,8 @@ public class Jx {
         }
         sb.append("}").append(EOL);
 
-        if (permissionManager.hasPermission && !isFragment) {
-            boolean hasPermissionResultEvent = false;
+        boolean hasPermissionResultEvent = false;
+        if (!isFragment) {
             ArrayList<EventBean> activityEvents = jC.a(projectDataManager.a).g(projectFileBean.getJavaName());
             for (EventBean eventBean : activityEvents) {
                 if (eventBean.eventType == EventBean.EVENT_TYPE_ACTIVITY
@@ -491,6 +491,8 @@ public class Jx {
                     break;
                 }
             }
+        }
+        if ((permissionManager.hasPermission || hasPermissionResultEvent) && !isFragment) {
             sb.append(EOL);
             sb.append("@Override").append(EOL);
             sb.append("public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {").append(EOL);
@@ -498,13 +500,15 @@ public class Jx {
             if (hasPermissionResultEvent) {
                 sb.append("onRequestPermissionsResultEvent(requestCode, permissions, grantResults);").append(EOL);
             }
-            sb.append("if (requestCode == 1000) {").append(EOL);
-            // The original _savedInstanceState is retained by the permission-request
-            // path so legacy bodies guarded by "_savedInstanceState != null" still
-            // restore their state after the grant (passing null here skipped it).
-            sb.append("initializeLogic(_savedInstanceStatePending);").append(EOL);
-            sb.append("_savedInstanceStatePending = null;").append(EOL);
-            sb.append("}").append(EOL);
+            if (permissionManager.hasPermission) {
+                sb.append("if (requestCode == 1000) {").append(EOL);
+                // The original _savedInstanceState is retained by the permission-request
+                // path so legacy bodies guarded by "_savedInstanceState != null" still
+                // restore their state after the grant (passing null here skipped it).
+                sb.append("initializeLogic(_savedInstanceStatePending);").append(EOL);
+                sb.append("_savedInstanceStatePending = null;").append(EOL);
+                sb.append("}").append(EOL);
+            }
             sb.append("}").append(EOL);
         }
         sb.append(EOL);
