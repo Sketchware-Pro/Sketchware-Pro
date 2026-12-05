@@ -188,6 +188,7 @@ public class ProjectImagesFragment extends qA {
     private void deleteSelected() {
         for (int i = images.size() - 1; i >= 0; i--) {
             if (images.get(i).isSelected) {
+                colorMap.remove(images.get(i).resName);
                 images.remove(i);
             }
         }
