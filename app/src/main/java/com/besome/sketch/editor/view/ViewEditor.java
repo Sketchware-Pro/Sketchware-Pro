@@ -1126,6 +1126,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
             selectedItem.setSelection(false);
         }
         selectedItem = syVar;
+        if (selectedItem == null) {
+            return;
+        }
         selectedItem.setSelection(true);
         if (widgetSelectedListener != null) {
             widgetSelectedListener.a(z, selectedItem.getBean().id);
