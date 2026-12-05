@@ -445,6 +445,9 @@ public class FileUtil {
             if (listDir.equals(child) || child.lastModified() >= cutoffMillis) {
                 continue;
             }
+            if (child.isDirectory() && containsNewerFile(child, cutoffMillis)) {
+                continue;
+            }
             deleteFile(child.getAbsolutePath());
         }
     }
@@ -474,8 +477,28 @@ public class FileUtil {
             if (child.lastModified() >= cutoffMillis) {
                 continue;
             }
+            if (child.isDirectory() && containsNewerFile(child, cutoffMillis)) {
+                continue;
+            }
             deleteFile(child.getAbsolutePath());
         }
+    }
+
+    private static boolean containsNewerFile(File dir, long cutoffMillis) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return false;
+        }
+        for (File file : files) {
+            if (file.isDirectory()) {
+                if (containsNewerFile(file, cutoffMillis)) {
+                    return true;
+                }
+            } else if (file.lastModified() >= cutoffMillis) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
