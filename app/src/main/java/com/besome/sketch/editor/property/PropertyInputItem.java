@@ -1042,7 +1042,6 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
                             manager.removeShortcut(attr);
                             attributes.remove(attr);
                             adapter.submitList(new ArrayList<>(attributes.keySet()));
-                            adapter.notifyDataSetChanged();
                         })
                         .setNegativeButton(R.string.common_word_cancel, null)
                         .show();
@@ -1076,7 +1075,6 @@ public class PropertyInputItem extends RelativeLayout implements View.OnClickLis
                 }
                 adapter.setAttributes(shortcutsMap);
                 adapter.submitList(new ArrayList<>(shortcutsMap.keySet()));
-                adapter.notifyDataSetChanged();
             }
         });
 
