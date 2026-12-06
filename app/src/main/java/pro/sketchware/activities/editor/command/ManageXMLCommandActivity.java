@@ -153,10 +153,7 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
                                             (d, w) -> {
                                                 if (position != -1) {
                                                     commands.remove(position);
-                                                    FileUtil.writeFile(
-                                                            commandPath,
-                                                            getGson().toJson(commands));
-                                                    adapter.notifyDataSetChanged();
+                                                    save();
                                                 }
                                             });
                                     dialog.setNegativeButton(R.string.common_word_no, null);
@@ -201,8 +198,7 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
 
     private void save() {
         FileUtil.writeFile(commandPath, getGson().toJson(commands));
-        adapter.submitList(null);
-        adapter.submitList(commands);
+        adapter.submitList(new ArrayList<>(commands));
     }
 
     private void dialog(boolean edit, int position) {
@@ -379,7 +375,7 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
             try {
                 commands =
                         getGson().fromJson(FileUtil.readFile(commandPath), Helper.TYPE_MAP_LIST);
-                adapter.submitList(commands);
+                adapter.submitList(new ArrayList<>(commands));
             } catch (Exception ignored) {
             }
         }
