@@ -8,10 +8,13 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.List;
+
 import pro.sketchware.databinding.LayoutBlockSelectorBinding;
 import pro.sketchware.utility.UI;
 
 public class BlockSelectorAdapter extends ListAdapter<Selector, BlockSelectorAdapter.BlockSelectorAdapterViewHolder> {
+    private static final Object BACKGROUND_UPDATE = new Object();
 
     public final OnClickListener onClick;
     public final OnLongClickListener onLongClick;
@@ -32,9 +35,25 @@ public class BlockSelectorAdapter extends ListAdapter<Selector, BlockSelectorAda
     }
 
     @Override
+    public void onBindViewHolder(@NonNull BlockSelectorAdapterViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (!payloads.isEmpty() && payloads.contains(BACKGROUND_UPDATE)) {
+            holder.itemView.setBackgroundResource(UI.getShapedBackgroundForList(getCurrentList(), position));
+            return;
+        }
+        super.onBindViewHolder(holder, position, payloads);
+    }
+
+    @Override
     public void onBindViewHolder(@NonNull BlockSelectorAdapterViewHolder holder, int position) {
-        holder.bind(getItem(position), position);
+        holder.bind(getItem(position));
         holder.itemView.setBackgroundResource(UI.getShapedBackgroundForList(getCurrentList(), position));
+    }
+
+    // The item shape depends on the position (rounded top/bottom of the group),
+    // so after a move or filter the backgrounds are re-applied with a payload
+    // (notifyItemRangeChanged) instead of a full rebind.
+    public void refreshItemBackgrounds() {
+        notifyItemRangeChanged(0, getCurrentList().size(), BACKGROUND_UPDATE);
     }
 
     public interface OnClickListener {
@@ -50,7 +69,6 @@ public class BlockSelectorAdapter extends ListAdapter<Selector, BlockSelectorAda
         public final OnClickListener onClick;
         public final OnLongClickListener onLongClick;
         public Selector currentSelector;
-        public Integer currentIndex;
 
         public BlockSelectorAdapterViewHolder(LayoutBlockSelectorBinding binding, OnClickListener onClick, OnLongClickListener onLongClick) {
             super(binding.getRoot());
@@ -59,22 +77,23 @@ public class BlockSelectorAdapter extends ListAdapter<Selector, BlockSelectorAda
             this.onLongClick = onLongClick;
 
             itemView.setOnClickListener(v -> {
-                if (currentSelector != null && currentIndex != null) {
-                    onClick.onClick(currentSelector, currentIndex);
+                int position = getBindingAdapterPosition();
+                if (currentSelector != null && position != RecyclerView.NO_POSITION) {
+                    onClick.onClick(currentSelector, position);
                 }
             });
 
             itemView.setOnLongClickListener(v -> {
-                if (currentSelector != null && currentIndex != null) {
-                    onLongClick.onLongClick(currentSelector, currentIndex);
+                int position = getBindingAdapterPosition();
+                if (currentSelector != null && position != RecyclerView.NO_POSITION) {
+                    onLongClick.onLongClick(currentSelector, position);
                 }
                 return true;
             });
         }
 
-        public void bind(Selector selector, int index) {
+        public void bind(Selector selector) {
             currentSelector = selector;
-            currentIndex = index;
             binding.name.setText(selector.getName());
         }
     }

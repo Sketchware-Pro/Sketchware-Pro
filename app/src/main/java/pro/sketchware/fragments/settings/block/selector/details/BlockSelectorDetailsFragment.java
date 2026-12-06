@@ -73,7 +73,7 @@ public class BlockSelectorDetailsFragment extends qA {
                 (selector, indexA) -> showActionsDialog(indexA)
         );
 
-        adapter.submitList(selectors.get(index).getData());
+        adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
         binding.list.setAdapter(adapter);
 
         binding.createNew.setOnClickListener(v -> showCreateEditDialog(false, 0));
@@ -140,7 +140,7 @@ public class BlockSelectorDetailsFragment extends qA {
                     selectors.get(index).getData().set(indexA, newItem);
                 }
                 saveAll();
-                adapter.notifyDataSetChanged();
+                submitData();
             }
             v.dismiss();
         });
@@ -170,7 +170,7 @@ public class BlockSelectorDetailsFragment extends qA {
                     confirmDialog -> {
                         selectors.get(index).getData().remove(indexA);
                         saveAll();
-                        adapter.notifyDataSetChanged();
+                        submitData();
                         confirmDialog.dismiss();
                     },
                     DialogInterface::dismiss
@@ -193,6 +193,13 @@ public class BlockSelectorDetailsFragment extends qA {
     private void saveAll() {
         FileUtil.writeFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath(), getGson().toJson(selectors));
         SketchwareUtil.toast(Helper.getResString(R.string.block_selector_saved_excl));
+    }
+
+    private void submitData() {
+        adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
+        // Run after the pending diff dispatch so moved items get the right shape.
+        if (binding != null)
+            binding.list.post(adapter::refreshItemBackgrounds);
     }
 
     @Override
