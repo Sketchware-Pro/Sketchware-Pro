@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.export.ExportProjectActivity;
@@ -39,75 +40,66 @@ import pro.sketchware.activities.main.fragments.projects.ProjectsFragment;
 import pro.sketchware.databinding.BottomSheetProjectOptionsBinding;
 import pro.sketchware.databinding.MyprojectsItemBinding;
 
-public class ProjectsAdapter extends RecyclerView.Adapter<ProjectsAdapter.ProjectViewHolder> {
+public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, ProjectsAdapter.ProjectViewHolder> {
+    private static final DiffUtil.ItemCallback<HashMap<String, Object>> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull HashMap<String, Object> oldItem, @NonNull HashMap<String, Object> newItem) {
+            String oldScId = MapUtils.c(oldItem, "sc_id");
+            String newScId = MapUtils.c(newItem, "sc_id");
+            return oldScId.equalsIgnoreCase(newScId);
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull HashMap<String, Object> oldItem, @NonNull HashMap<String, Object> newItem) {
+            for (String key : Arrays.asList("my_app_name", "my_ws_name", "sc_ver_name", "sc_ver_code", "my_sc_pkg_name")) {
+                if (!MapUtils.c(oldItem, key).equals(MapUtils.c(newItem, key))) {
+                    return false;
+                }
+            }
+            boolean oldCustomIcon = MapUtils.a(oldItem, "custom_icon");
+            boolean newCustomIcon = MapUtils.a(newItem, "custom_icon");
+            return oldCustomIcon == newCustomIcon;
+        }
+    };
+
     private final ProjectsFragment projectsFragment;
     private final Activity activity;
     private final DB preference;
-    private List<HashMap<String, Object>> shownProjects = new ArrayList<>();
     private List<HashMap<String, Object>> allProjects;
 
     public ProjectsAdapter(ProjectsFragment projectsFragment, List<HashMap<String, Object>> allProjects) {
+        super(DIFF_CALLBACK);
         this.projectsFragment = projectsFragment;
         activity = projectsFragment.requireActivity();
         this.allProjects = allProjects;
         preference = new DB(activity, "project");
-
     }
 
     public void setAllProjects(List<HashMap<String, Object>> projects) {
         allProjects = projects;
+        submitList(new ArrayList<>(projects));
     }
 
     public void filterData(String query) {
-        List<HashMap<String, Object>> newProjects = query.isEmpty() ? allProjects : new ArrayList<>();
-        if (!query.isEmpty()) {
+        List<HashMap<String, Object>> newProjects;
+        if (query.isEmpty()) {
+            newProjects = new ArrayList<>(allProjects);
+        } else {
+            newProjects = new ArrayList<>();
             for (HashMap<String, Object> project : allProjects) {
                 if (matchesQuery(project, query)) {
                     newProjects.add(project);
                 }
             }
         }
-
-        DiffUtil.DiffResult result = DiffUtil.calculateDiff(new DiffUtil.Callback() {
-            @Override
-            public int getOldListSize() {
-                return shownProjects.size();
-            }
-
-            @Override
-            public int getNewListSize() {
-                return newProjects.size();
-            }
-
-            @Override
-            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                String oldScId = MapUtils.c(shownProjects.get(oldItemPosition), "sc_id");
-                String newScId = MapUtils.c(newProjects.get(newItemPosition), "sc_id");
-                return oldScId.equalsIgnoreCase(newScId);
-            }
-
-            @Override
-            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                HashMap<String, Object> oldMap = shownProjects.get(oldItemPosition);
-                HashMap<String, Object> newMap = newProjects.get(newItemPosition);
-                for (String key : Arrays.asList("my_app_name", "my_ws_name", "sc_ver_name", "sc_ver_code", "my_sc_pkg_name")) {
-                    if (!MapUtils.c(oldMap, key).equals(MapUtils.c(newMap, key))) {
-                        return false;
-                    }
-                }
-                boolean oldCustomIcon = MapUtils.a(oldMap, "custom_icon");
-                boolean newCustomIcon = MapUtils.a(newMap, "custom_icon");
-                return oldCustomIcon == newCustomIcon;
-            }
-        }, true);
-        shownProjects = newProjects;
-        result.dispatchUpdatesTo(this);
-        notifyDataSetChanged();
+        submitList(newProjects);
     }
 
-    @Override
-    public int getItemCount() {
-        return shownProjects.size();
+    // A diff may move items without re-binding them, but the item UI (rounded
+    // shape, pin icon) depends on the position and on state outside the item,
+    // so re-bind the visible items after the diff dispatch.
+    public void refreshItems() {
+        notifyItemRangeChanged(0, getCurrentList().size());
     }
 
     private boolean matchesQuery(HashMap<String, Object> projectMap, String searchQuery) {
@@ -135,8 +127,8 @@ public class ProjectsAdapter extends RecyclerView.Adapter<ProjectsAdapter.Projec
 
     @Override
     public void onBindViewHolder(@NonNull ProjectViewHolder holder, int position) {
-        holder.itemView.setBackgroundResource(getShapedBackgroundForList(shownProjects, position));
-        HashMap<String, Object> projectMap = shownProjects.get(position);
+        holder.itemView.setBackgroundResource(getShapedBackgroundForList(getCurrentList(), position));
+        HashMap<String, Object> projectMap = getCurrentList().get(position);
         String scId = MapUtils.c(projectMap, "sc_id");
 
         holder.binding.imgIcon.setImageResource(R.drawable.default_icon);
@@ -232,9 +224,6 @@ public class ProjectsAdapter extends RecyclerView.Adapter<ProjectsAdapter.Projec
             lC.a(activity, scId);
             activity.runOnUiThread(() -> {
                 progressDialog.dismiss();
-                if (shownProjects.removeIf(item -> scId.equals(MapUtils.c(item, "sc_id")))) {
-                    notifyDataSetChanged();
-                }
                 allProjects.removeIf(item -> scId.equals(MapUtils.c(item, "sc_id")));
                 projectsFragment.refreshProjectsList();
             });

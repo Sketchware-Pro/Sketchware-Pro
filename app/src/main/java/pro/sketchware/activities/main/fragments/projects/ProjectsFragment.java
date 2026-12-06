@@ -21,7 +21,6 @@ import androidx.appcompat.widget.SearchView;
 import androidx.core.view.MenuProvider;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
-import androidx.recyclerview.widget.DiffUtil;
 
 import com.besome.sketch.adapters.ProjectsAdapter;
 import com.besome.sketch.design.DesignActivity;
@@ -180,6 +179,8 @@ public class ProjectsFragment extends DA {
                         @Override
                         public boolean onQueryTextChange(String s) {
                             projectsAdapter.filterData(s);
+                            // Run after the pending diff dispatch so moved items re-bind.
+                            binding.myprojects.post(projectsAdapter::refreshItems);
                             return false;
                         }
 
@@ -226,12 +227,9 @@ public class ProjectsFragment extends DA {
         }
 
         final int generation = ++refreshGeneration;
-        List<HashMap<String, Object>> oldProjectsSnapshot = new ArrayList<>(projectsList);
         executorService.execute(() -> {
             List<HashMap<String, Object>> loadedProjects = lC.a();
             loadedProjects.sort(new ProjectComparator(preference.d("sortBy"),preference.a("pinnedProject", "-1")));
-
-            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProjectDiffCallback(oldProjectsSnapshot, loadedProjects));
 
             Activity activity = getActivity();
             if (activity != null && !activity.isFinishing()) {
@@ -244,9 +242,11 @@ public class ProjectsFragment extends DA {
                         }
                         projectsList.clear();
                         projectsList.addAll(loadedProjects);
-                        diffResult.dispatchUpdatesTo(projectsAdapter);
+                        projectsAdapter.setAllProjects(projectsList);
                         if (projectsSearchView != null)
                             projectsAdapter.filterData(projectsSearchView.getQuery().toString());
+                        // Run after the pending diff dispatch so moved items re-bind.
+                        binding.myprojects.post(projectsAdapter::refreshItems);
                     }
                 });
             }
@@ -262,7 +262,6 @@ public class ProjectsFragment extends DA {
                     activity.runOnUiThread(() -> {
                         if (binding != null) {
                             projectsList.add(0, newProject);
-                            projectsAdapter.notifyDataSetChanged();
                             binding.myprojects.scrollToPosition(0);
                             refreshProjectsList();
                         }
@@ -286,7 +285,6 @@ public class ProjectsFragment extends DA {
                                 .orElse(-1);
                         if (index != -1) {
                             projectsList.set(index, updatedProject);
-                            projectsAdapter.notifyDataSetChanged();
                             refreshProjectsList();
                         }
                     });
@@ -338,39 +336,5 @@ public class ProjectsFragment extends DA {
         });
         dialog.setNegativeButton(R.string.common_word_cancel, null);
         dialog.show();
-    }
-
-    private static class ProjectDiffCallback extends DiffUtil.Callback {
-        private final List<HashMap<String, Object>> oldList;
-        private final List<HashMap<String, Object>> newList;
-
-        public ProjectDiffCallback(List<HashMap<String, Object>> oldList, List<HashMap<String, Object>> newList) {
-            this.oldList = oldList;
-            this.newList = newList;
-        }
-
-        @Override
-        public int getOldListSize() {
-            return oldList.size();
-        }
-
-        @Override
-        public int getNewListSize() {
-            return newList.size();
-        }
-
-        @Override
-        public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-            String oldId = (String) oldList.get(oldItemPosition).get("sc_id");
-            String newId = (String) newList.get(newItemPosition).get("sc_id");
-            return oldId.equals(newId);
-        }
-
-        @Override
-        public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-            HashMap<String, Object> oldItem = oldList.get(oldItemPosition);
-            HashMap<String, Object> newItem = newList.get(newItemPosition);
-            return oldItem.equals(newItem);
-        }
     }
 }
