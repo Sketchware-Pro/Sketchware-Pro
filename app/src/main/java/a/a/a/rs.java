@@ -13,8 +13,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
@@ -32,16 +30,9 @@ import com.besome.sketch.beans.ProjectFileBean;
 import com.besome.sketch.beans.ViewBean;
 import com.besome.sketch.editor.LogicEditorActivity;
 import com.besome.sketch.editor.event.AddEventActivity;
-import com.besome.sketch.editor.event.CollapsibleEventLayout;
 import com.besome.sketch.lib.base.CollapsibleViewHolder;
 import com.besome.sketch.lib.ui.CollapsibleButton;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.navigationrail.NavigationRailView;
-import com.google.android.material.textfield.TextInputLayout;
-import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,25 +45,21 @@ import mod.hey.studios.moreblock.importer.MoreblockImporterDialog;
 import mod.hey.studios.util.Helper;
 import mod.jbk.editor.manage.MoreblockImporter;
 import pro.sketchware.R;
+import pro.sketchware.databinding.FrLogicListBinding;
+import pro.sketchware.databinding.FrLogicListItemBinding;
 
 public class rs extends qA implements View.OnClickListener, MoreblockImporterDialog.CallBack {
 
+    private FrLogicListBinding binding;
     private ProjectFileBean currentActivity;
-    private NavigationRailView paletteView;
     private EventAdapter eventAdapter;
-    private FloatingActionButton fab;
     private HashMap<Integer, ArrayList<EventBean>> events;
     private ArrayList<EventBean> moreBlocks;
     private ArrayList<EventBean> viewEvents;
     private ArrayList<EventBean> componentEvents;
     private ArrayList<EventBean> activityEvents;
     private ArrayList<EventBean> drawerViewEvents;
-    private TextView noEvents;
-    private MaterialButton importMoreBlockFromCollection;
     private String sc_id;
-    private TextInputEditText searchInput;
-    private TextInputLayout searchEventsBox;
-    private View searchContainer;
     private final ActivityResultLauncher<Intent> addEventLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
             result -> refreshEvents());
     private final ActivityResultLauncher<Intent> openEvent = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -118,7 +105,10 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
     }
 
     private int getPaletteIndex() {
-        return getPaletteIndex(paletteView.getSelectedItemId());
+        if (binding == null) {
+            return -1;
+        }
+        return getPaletteIndex(binding.palette.getSelectedItemId());
     }
 
     @Override
@@ -134,14 +124,23 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        ViewGroup view = (ViewGroup) inflater.inflate(R.layout.fr_logic_list, container, false);
-        initialize(view);
+        binding = FrLogicListBinding.inflate(inflater, container, false);
+        initialize();
         if (savedInstanceState != null) {
             sc_id = savedInstanceState.getString("sc_id");
         } else {
             sc_id = requireActivity().getIntent().getStringExtra("sc_id");
         }
-        return view;
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (binding != null) {
+            binding.eventList.setAdapter(null);
+        }
+        binding = null;
     }
 
     @Override
@@ -159,7 +158,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
     }
 
     public void refreshEvents() {
-        if (currentActivity != null) {
+        if (currentActivity != null && binding != null) {
             moreBlocks.clear();
             viewEvents.clear();
             componentEvents.clear();
@@ -188,12 +187,12 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             }
             if (getPaletteIndex() == -1) {
                 eventAdapter.a(events.get(0));
-                paletteView.setSelectedItemId(R.id.activity);
+                binding.palette.setSelectedItemId(R.id.activity);
             }
             if (getPaletteIndex() == 4) {
-                importMoreBlockFromCollection.setVisibility(View.VISIBLE);
+                binding.tvImport.setVisibility(View.VISIBLE);
             } else {
-                importMoreBlockFromCollection.setVisibility(View.GONE);
+                binding.tvImport.setVisibility(View.GONE);
             }
             if (eventAdapter != null) {
                 eventAdapter.a(events.get(getPaletteIndex()));
@@ -204,13 +203,13 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
     }
 
     private void restoreSearchState() {
-        if (eventAdapter != null && searchInput != null) {
+        if (eventAdapter != null && binding != null) {
             String currentQuery = eventAdapter.getCurrentSearchQuery();
-            if (!currentQuery.isEmpty() && searchContainer != null) {
-                searchInput.setText(currentQuery);
-                searchInput.setSelection(currentQuery.length());
-                if (searchContainer.getVisibility() != View.VISIBLE) {
-                    searchContainer.setVisibility(View.VISIBLE);
+            if (!currentQuery.isEmpty()) {
+                binding.searchEvents.setText(currentQuery);
+                binding.searchEvents.setSelection(currentQuery.length());
+                if (binding.searchContainer.getVisibility() != View.VISIBLE) {
+                    binding.searchContainer.setVisibility(View.VISIBLE);
                 }
             }
         }
@@ -238,32 +237,26 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
         }
     }
 
-    private void initialize(ViewGroup parent) {
-        noEvents = parent.findViewById(R.id.tv_no_events);
-        RecyclerView eventList = parent.findViewById(R.id.event_list);
-        searchEventsBox = parent.findViewById(R.id.search_container);
-        searchContainer = searchEventsBox;
-        searchInput = parent.findViewById(R.id.search_events);
-        paletteView = parent.findViewById(R.id.palette);
-        paletteView.setOnItemSelectedListener(
+    private void initialize() {
+        RecyclerView eventList = binding.eventList;
+        binding.palette.setOnItemSelectedListener(
                 item -> {
                     initializeEvents(events.get(getPaletteIndex(item.getItemId())));
                     if (getPaletteIndex(item.getItemId()) == 4) {
-                        importMoreBlockFromCollection.setVisibility(View.VISIBLE);
+                        binding.tvImport.setVisibility(View.VISIBLE);
                     } else {
-                        importMoreBlockFromCollection.setVisibility(View.GONE);
+                        binding.tvImport.setVisibility(View.GONE);
                     }
                     eventAdapter.a(events.get(getPaletteIndex(item.getItemId())));
                     eventAdapter.notifyDataSetChanged();
                     return true;
                 });
-        fab = parent.findViewById(R.id.fab);
-        noEvents.setVisibility(View.GONE);
-        noEvents.setText(R.string.event_message_no_events);
+        binding.tvNoEvents.setVisibility(View.GONE);
+        binding.tvNoEvents.setText(R.string.event_message_no_events);
         eventList.setLayoutManager(new LinearLayoutManager(null, RecyclerView.VERTICAL, false));
         eventAdapter = new EventAdapter();
         eventList.setAdapter(eventAdapter);
-        fab.setOnClickListener(this);
+        binding.fab.setOnClickListener(this);
         events = new HashMap<>();
         moreBlocks = new ArrayList<>();
         viewEvents = new ArrayList<>();
@@ -275,14 +268,13 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
         events.put(2, componentEvents);
         events.put(3, drawerViewEvents);
         events.put(4, moreBlocks);
-        importMoreBlockFromCollection = parent.findViewById(R.id.tv_import);
-        importMoreBlockFromCollection.setText(R.string.logic_button_import_more_block);
-        importMoreBlockFromCollection.setOnClickListener(v -> showImportMoreBlockFromCollectionsDialog());
-        setupSearchAndSort(parent);
+        binding.tvImport.setText(R.string.logic_button_import_more_block);
+        binding.tvImport.setOnClickListener(v -> showImportMoreBlockFromCollectionsDialog());
+        setupSearchAndSort();
     }
 
-    private void setupSearchAndSort(ViewGroup parent) {
-        searchInput.addTextChangedListener(new TextWatcher() {
+    private void setupSearchAndSort() {
+        binding.searchEvents.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
@@ -297,7 +289,7 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             public void afterTextChanged(Editable s) {}
         });
 
-        searchEventsBox.setEndIconOnClickListener(v -> {
+        binding.searchContainer.setEndIconOnClickListener(v -> {
             PopupMenu popup = new PopupMenu(requireContext(), v);
             popup.getMenuInflater().inflate(R.menu.logic_sort_menu, popup.getMenu());
             popup.setOnMenuItemClickListener(item -> {
@@ -316,36 +308,36 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
     }
 
     public boolean isSearchBarVisible() {
-        return searchContainer != null && searchContainer.getVisibility() == View.VISIBLE;
+        return binding != null && binding.searchContainer.getVisibility() == View.VISIBLE;
     }
 
     public void toggleSearchBar() {
-        if (searchContainer == null) return;
+        if (binding == null) return;
         
-        if (searchContainer.getVisibility() == View.VISIBLE) {
-            searchContainer.setVisibility(View.GONE);
-            searchInput.setText("");
-            searchInput.clearFocus();
+        if (binding.searchContainer.getVisibility() == View.VISIBLE) {
+            binding.searchContainer.setVisibility(View.GONE);
+            binding.searchEvents.setText("");
+            binding.searchEvents.clearFocus();
             InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) {
-                imm.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
+                imm.hideSoftInputFromWindow(binding.searchEvents.getWindowToken(), 0);
             }
         } else {
-            searchContainer.setVisibility(View.VISIBLE);
-            searchInput.requestFocus();
+            binding.searchContainer.setVisibility(View.VISIBLE);
+            binding.searchEvents.requestFocus();
             InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) {
-                imm.showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT);
+                imm.showSoftInput(binding.searchEvents, InputMethodManager.SHOW_IMPLICIT);
             }
         }
     }
 
     public void hideSearchKeyboard() {
-        if (searchInput == null || getView() == null) {
+        if (binding == null || getView() == null) {
             return;
         }
-        if (searchInput.hasFocus()) {
-            searchInput.clearFocus();
+        if (binding.searchEvents.hasFocus()) {
+            binding.searchEvents.clearFocus();
         }
         InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
@@ -489,75 +481,75 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             EventBean eventBean = getActiveList().get(position);
-            holder.targetType.setVisibility(View.VISIBLE);
-            holder.previewContainer.setVisibility(View.VISIBLE);
-            holder.preview.setVisibility(View.VISIBLE);
-            holder.preview.setImageResource(oq.getEventIconResource(eventBean.eventName));
-            holder.optionsLayout.showDelete();
+            holder.itemBinding.tvTargetType.setVisibility(View.VISIBLE);
+            holder.itemBinding.llPreview.setVisibility(View.VISIBLE);
+            holder.itemBinding.imgPreview.setVisibility(View.VISIBLE);
+            holder.itemBinding.imgPreview.setImageResource(oq.getEventIconResource(eventBean.eventName));
+            holder.itemBinding.eventOption.showDelete();
             if (eventBean.eventType == EventBean.EVENT_TYPE_ETC) {
-                holder.optionsLayout.showAddToCollection();
+                holder.itemBinding.eventOption.showAddToCollection();
             } else {
-                holder.optionsLayout.hideAddToCollection();
+                holder.itemBinding.eventOption.hideAddToCollection();
             }
             if (eventBean.eventType == EventBean.EVENT_TYPE_ACTIVITY) {
                 if (eventBean.eventName.equals("initializeLogic")) {
-                    holder.optionsLayout.hideDelete();
+                    holder.itemBinding.eventOption.hideDelete();
                 }
-                holder.targetId.setText(eventBean.targetId);
-                holder.type.setBackgroundResource(oq.getEventIconResource(eventBean.eventName));
-                holder.name.setText(eventBean.eventName);
-                holder.description.setText(oq.getEventName(eventBean.eventName));
-                holder.icon.setImageResource(R.drawable.ic_mtrl_code);
-                holder.preview.setVisibility(View.GONE);
-                holder.targetType.setVisibility(View.GONE);
+                holder.itemBinding.tvTargetId.setText(eventBean.targetId);
+                holder.itemBinding.tvEventType.setBackgroundResource(oq.getEventIconResource(eventBean.eventName));
+                holder.itemBinding.tvEventName.setText(eventBean.eventName);
+                holder.itemBinding.tvEventText.setText(oq.getEventName(eventBean.eventName));
+                holder.itemBinding.imgIcon.setImageResource(R.drawable.ic_mtrl_code);
+                holder.itemBinding.imgPreview.setVisibility(View.GONE);
+                holder.itemBinding.tvTargetType.setVisibility(View.GONE);
             } else {
-                holder.icon.setImageResource(EventBean.getEventIconResource(eventBean.eventType, eventBean.targetType));
+                holder.itemBinding.imgIcon.setImageResource(EventBean.getEventIconResource(eventBean.eventType, eventBean.targetType));
                 if (eventBean.eventType == EventBean.EVENT_TYPE_VIEW) {
-                    holder.targetType.setText(ViewBean.getViewTypeName(eventBean.targetType));
+                    holder.itemBinding.tvTargetType.setText(ViewBean.getViewTypeName(eventBean.targetType));
                 } else if (eventBean.eventType == EventBean.EVENT_TYPE_DRAWER_VIEW) {
-                    holder.targetType.setText(ViewBean.getViewTypeName(eventBean.targetType));
+                    holder.itemBinding.tvTargetType.setText(ViewBean.getViewTypeName(eventBean.targetType));
                 } else if (eventBean.eventType == EventBean.EVENT_TYPE_COMPONENT) {
-                    holder.targetType.setText(ComponentBean.getComponentName(requireContext(), eventBean.targetType));
+                    holder.itemBinding.tvTargetType.setText(ComponentBean.getComponentName(requireContext(), eventBean.targetType));
                 } else if (eventBean.eventType == EventBean.EVENT_TYPE_ETC) {
-                    holder.icon.setImageResource(R.drawable.ic_mtrl_code);
-                    holder.targetType.setVisibility(View.GONE);
-                    holder.preview.setVisibility(View.GONE);
+                    holder.itemBinding.imgIcon.setImageResource(R.drawable.ic_mtrl_code);
+                    holder.itemBinding.tvTargetType.setVisibility(View.GONE);
+                    holder.itemBinding.imgPreview.setVisibility(View.GONE);
                 }
                 if (eventBean.targetId.equals("_fab")) {
-                    holder.targetId.setText("fab");
+                    holder.itemBinding.tvTargetId.setText("fab");
                 } else {
-                    holder.targetId.setText(ReturnMoreblockManager.getMbName(eventBean.targetId));
+                    holder.itemBinding.tvTargetId.setText(ReturnMoreblockManager.getMbName(eventBean.targetId));
                 }
-                holder.type.setText(EventBean.getEventTypeName(eventBean.eventType));
-                holder.type.setBackgroundResource(EventBean.getEventTypeBgRes(eventBean.eventType));
-                holder.name.setText(eventBean.eventName);
-                holder.description.setText(oq.getEventName(eventBean.eventName));
+                holder.itemBinding.tvEventType.setText(EventBean.getEventTypeName(eventBean.eventType));
+                holder.itemBinding.tvEventType.setBackgroundResource(EventBean.getEventTypeBgRes(eventBean.eventType));
+                holder.itemBinding.tvEventName.setText(eventBean.eventName);
+                holder.itemBinding.tvEventText.setText(oq.getEventName(eventBean.eventName));
                 if (eventBean.eventType == EventBean.EVENT_TYPE_ETC) {
-                    holder.description.setText(ReturnMoreblockManager.getMbTypeList(eventBean.targetId));
+                    holder.itemBinding.tvEventText.setText(ReturnMoreblockManager.getMbTypeList(eventBean.targetId));
                 }
             }
             if (eventBean.isCollapsed) {
-                holder.optionContainer.setVisibility(View.GONE);
-                holder.menu.setRotation(0);
+                holder.itemBinding.eventOptionLayout.setVisibility(View.GONE);
+                holder.itemBinding.imgMenu.setRotation(0);
             } else {
-                holder.optionContainer.setVisibility(View.VISIBLE);
-                holder.menu.setRotation(-180);
+                holder.itemBinding.eventOptionLayout.setVisibility(View.VISIBLE);
+                holder.itemBinding.imgMenu.setRotation(-180);
             }
             if (eventBean.isConfirmation) {
                 if (holder.shouldAnimateNextTransformation()) {
-                    holder.optionsLayout.showConfirmation();
+                    holder.itemBinding.eventOption.showConfirmation();
                     holder.setAnimateNextTransformation(false);
                 } else {
-                    holder.optionsLayout.showConfirmationWithoutAnimation();
+                    holder.itemBinding.eventOption.showConfirmationWithoutAnimation();
                 }
             } else {
                 if (holder.shouldAnimateNextTransformation()) {
-                    holder.optionsLayout.hideConfirmation();
+                    holder.itemBinding.eventOption.hideConfirmation();
                 } else {
-                    holder.optionsLayout.hideConfirmationWithoutAnimation();
+                    holder.itemBinding.eventOption.hideConfirmationWithoutAnimation();
                 }
             }
-            holder.optionContainer.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            holder.itemBinding.eventOptionLayout.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
         }
 
         public void a(ArrayList<EventBean> arrayList) {
@@ -628,47 +620,25 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
 
         private void updateEmptyState() {
             if (getActiveList().isEmpty()) {
-                noEvents.setVisibility(View.VISIBLE);
+                binding.tvNoEvents.setVisibility(View.VISIBLE);
             } else {
-                noEvents.setVisibility(View.GONE);
+                binding.tvNoEvents.setVisibility(View.GONE);
             }
         }
 
         @Override
         @NonNull
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.fr_logic_list_item, parent, false));
+            return new ViewHolder(FrLogicListItemBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         }
 
         private class ViewHolder extends CollapsibleViewHolder {
-            public final MaterialCardView root;
-            public final ImageView menu;
-            public final ImageView preview;
-            public final LinearLayout previewContainer;
-            public final LinearLayout optionContainer;
-            public final CollapsibleEventLayout optionsLayout;
-            public final ImageView icon;
-            public final TextView targetType;
-            public final TextView targetId;
-            public final TextView type;
-            public final TextView name;
-            public final TextView description;
+            public final FrLogicListItemBinding itemBinding;
 
-            public ViewHolder(View itemView) {
-                super(itemView, 200);
-                root = (MaterialCardView) itemView;
-                icon = itemView.findViewById(R.id.img_icon);
-                targetType = itemView.findViewById(R.id.tv_target_type);
-                targetId = itemView.findViewById(R.id.tv_target_id);
-                type = itemView.findViewById(R.id.tv_event_type);
-                name = itemView.findViewById(R.id.tv_event_name);
-                description = itemView.findViewById(R.id.tv_event_text);
-                menu = itemView.findViewById(R.id.img_menu);
-                preview = itemView.findViewById(R.id.img_preview);
-                previewContainer = itemView.findViewById(R.id.ll_preview);
-                optionContainer = itemView.findViewById(R.id.event_option_layout);
-                optionsLayout = itemView.findViewById(R.id.event_option);
-                optionsLayout.setButtonOnClickListener(v -> {
+            public ViewHolder(FrLogicListItemBinding itemBinding) {
+                super(itemBinding.getRoot(), 200);
+                this.itemBinding = itemBinding;
+                itemBinding.eventOption.setButtonOnClickListener(v -> {
                     if (!UiUtils.a()) {
                         int position = getBindingAdapterPosition();
                         if (position == RecyclerView.NO_POSITION || position >= getActiveList().size()) {
@@ -710,20 +680,20 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                                         deleteMoreBlock(eventBean, originalPosition);
                                     }
                                 }
-                                fab.show();
+                                binding.fab.show();
                             }
                         }
                     }
                 });
                 onDoneInitializingViews();
-                root.setOnClickListener(v -> {
+                itemBinding.getRoot().setOnClickListener(v -> {
                     if (!UiUtils.a()) {
                         int position = getBindingAdapterPosition();
                         if (position == RecyclerView.NO_POSITION || position >= getActiveList().size()) {
                             return;
                         }
                         EventBean eventBean = getActiveList().get(position);
-                        openEvent(eventBean.targetId, eventBean.eventName, Helper.getText(description));
+                        openEvent(eventBean.targetId, eventBean.eventName, Helper.getText(itemBinding.tvEventText));
                     }
                 });
             }
@@ -749,19 +719,19 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
             @NonNull
             @Override
             protected ViewGroup getOptionsLayout() {
-                return optionContainer;
+                return itemBinding.eventOptionLayout;
             }
 
             @NonNull
             @Override
             protected Set<? extends View> getOnClickCollapseTriggerViews() {
-                return Set.of(menu);
+                return Set.of(itemBinding.imgMenu);
             }
 
             @NonNull
             @Override
             protected Set<? extends View> getOnLongClickCollapseTriggerViews() {
-                return Set.of(root);
+                return Set.of(itemBinding.getRoot());
             }
         }
     }
