@@ -670,7 +670,11 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                 optionsLayout = itemView.findViewById(R.id.event_option);
                 optionsLayout.setButtonOnClickListener(v -> {
                     if (!UiUtils.a()) {
-                        EventBean eventBean = getActiveList().get(getLayoutPosition());
+                        int position = getBindingAdapterPosition();
+                        if (position == RecyclerView.NO_POSITION || position >= getActiveList().size()) {
+                            return;
+                        }
+                        EventBean eventBean = getActiveList().get(position);
                         if (v instanceof CollapsibleButton button) {
                             setAnimateNextTransformation(true);
                             int id = button.getButtonId();
@@ -678,25 +682,25 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                                 eventBean.buttonPressed = id;
                                 eventBean.isConfirmation = false;
                                 eventBean.isCollapsed = false;
-                                notifyItemChanged(getLayoutPosition());
-                                showSaveMoreBlockToCollectionsDialog(getLayoutPosition());
+                                notifyItemChanged(position);
+                                showSaveMoreBlockToCollectionsDialog(position);
                             } else {
                                 eventBean.buttonPressed = id;
                                 eventBean.isConfirmation = true;
-                                notifyItemChanged(getLayoutPosition());
+                                notifyItemChanged(position);
                             }
                         } else {
                             if (v.getId() == R.id.confirm_no) {
                                 eventBean.isConfirmation = false;
                                 setAnimateNextTransformation(true);
-                                notifyItemChanged(getLayoutPosition());
+                                notifyItemChanged(position);
                             } else if (v.getId() == R.id.confirm_yes) {
                                 if (eventBean.buttonPressed == 0) {
                                     eventBean.isConfirmation = false;
                                     eventBean.isCollapsed = true;
                                     setAnimateNextTransformation(true);
                                     resetEvent(eventBean);
-                                    notifyItemChanged(getLayoutPosition());
+                                    notifyItemChanged(position);
                                 } else if (eventBean.buttonPressed == 1) {
                                     eventBean.isConfirmation = false;
                                     int originalPosition = currentCategoryEvents.indexOf(eventBean);
@@ -714,7 +718,11 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
                 onDoneInitializingViews();
                 root.setOnClickListener(v -> {
                     if (!UiUtils.a()) {
-                        EventBean eventBean = getActiveList().get(getLayoutPosition());
+                        int position = getBindingAdapterPosition();
+                        if (position == RecyclerView.NO_POSITION || position >= getActiveList().size()) {
+                            return;
+                        }
+                        EventBean eventBean = getActiveList().get(position);
                         openEvent(eventBean.targetId, eventBean.eventName, Helper.getText(description));
                     }
                 });
@@ -722,12 +730,20 @@ public class rs extends qA implements View.OnClickListener, MoreblockImporterDia
 
             @Override
             protected boolean isCollapsed() {
-                return getActiveList().get(getLayoutPosition()).isCollapsed;
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION || position >= getActiveList().size()) {
+                    return false;
+                }
+                return getActiveList().get(position).isCollapsed;
             }
 
             @Override
             protected void setIsCollapsed(boolean isCollapsed) {
-                getActiveList().get(getLayoutPosition()).isCollapsed = isCollapsed;
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION || position >= getActiveList().size()) {
+                    return;
+                }
+                getActiveList().get(position).isCollapsed = isCollapsed;
             }
 
             @NonNull
