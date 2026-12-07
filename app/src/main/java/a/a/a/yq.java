@@ -697,6 +697,25 @@ public class yq {
                 }
             }
 
+            if (activity.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER)) {
+                for (ViewBean view : eC.a(projectDataManager.d(activity.getDrawerXmlName()))) {
+                    var classNameParts = view.convert.split("\\.");
+                    var className = classNameParts[classNameParts.length - 1];
+                    switch (className) {
+                        case "CircleImageView" -> N.x.isCircleImageViewUsed = true;
+                        case "CodeView" -> N.x.isCodeViewUsed = true;
+                        case "LottieAnimationView" -> N.x.isLottieUsed = true;
+                        case "OTPView" -> N.x.isOTPViewUsed = true;
+                        case "PatternLockView" -> N.x.isPatternLockViewUsed = true;
+                        case "WaveSideBar" -> N.x.isWaveSideBarUsed = true;
+                        case "YouTubePlayerView" -> N.x.isYoutubePlayerUsed = true;
+                        case "WebView" -> N.x.isWebViewUsed = true;
+                        case "MapView" -> N.x.isMapViewUsed = true;
+                        case "SwipeRefreshLayout" -> N.x.isSwipeRefreshLayoutUsed = true;
+                    }
+                }
+            }
+
             for (Map.Entry<String, ArrayList<BlockBean>> entry : projectDataManager.b(activity.getJavaName()).entrySet()) {
                 for (BlockBean block : entry.getValue()) {
                     switch (block.opCode) {
