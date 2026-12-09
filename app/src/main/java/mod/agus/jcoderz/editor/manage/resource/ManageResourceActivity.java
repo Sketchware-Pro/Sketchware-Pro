@@ -29,6 +29,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -48,6 +49,7 @@ import pro.sketchware.utility.FilePathUtil;
 import pro.sketchware.utility.FileResConfig;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.SvgUtils;
 
 @SuppressLint("SetTextI18n")
 public class ManageResourceActivity extends BaseAppCompatActivity {
@@ -58,6 +60,8 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
     private FileResConfig frc;
     private String numProj;
     private String temp;
+
+    private SvgUtils svgUtils;
 
     private ManageFileBinding binding;
 
@@ -88,6 +92,7 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
         Helper.fixFileprovider();
         frc = new FileResConfig(numProj);
         fpu = new FilePathUtil();
+        svgUtils = new SvgUtils(this);
         setupDialog();
         checkDir();
         initToolbar();
@@ -391,7 +396,13 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
                 binding.icon.setImageResource(R.drawable.ic_mtrl_folder);
             } else {
                 try {
-                    if (FileUtil.isImageFile(path)) {
+                    if (path.toLowerCase(Locale.ROOT).endsWith(".svg")) {
+                        // Glide cannot decode SVG files: seed a file icon first so a
+                        // failed decode never leaves a recycled view's stale image,
+                        // then render the SVG with the shared Coil/SvgDecoder utility.
+                        binding.icon.setImageResource(R.drawable.ic_mtrl_file);
+                        svgUtils.loadImage(binding.icon, path);
+                    } else if (FileUtil.isImageFile(path)) {
                         Glide.with(ManageResourceActivity.this).load(new File(path)).into(binding.icon);
                     } else if (path.endsWith(".xml") && "drawable".equals(getLastDirectory(path))) {
                         if (!new VectorDrawableLoader().setImageVectorFromFile(binding.icon, path)) {
