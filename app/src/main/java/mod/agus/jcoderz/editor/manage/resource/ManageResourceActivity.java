@@ -25,7 +25,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -273,8 +272,14 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
                 executor.execute(() -> {
                     for (File file : files) {
                         try {
-                            FileUtil.copyDirectory(file, new File(temp + File.separator + file.getName()));
-                        } catch (IOException e) {
+                            if (file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".svg")) {
+                                // Android resources use VectorDrawable XML: convert the
+                                // imported SVG instead of storing the raw .svg file.
+                                svgUtils.convert(file.getAbsolutePath(), temp, null);
+                            } else {
+                                FileUtil.copyDirectory(file, new File(temp + File.separator + file.getName()));
+                            }
+                        } catch (Exception e) {
                             runOnUiThread(() -> SketchwareUtil.toastError(Helper.getResString(R.string.manage_resource_import_resource_failed, e.getMessage())));
                         }
                     }
