@@ -610,6 +610,8 @@ public class yq {
                     case "PatternLockView" -> N.x.isPatternLockViewUsed = true;
                     case "WaveSideBar" -> N.x.isWaveSideBarUsed = true;
                     case "YouTubePlayerView" -> N.x.isYoutubePlayerUsed = true;
+                    case "WebView" -> N.x.isWebViewUsed = true;
+                    case "MapView" -> N.x.isMapViewUsed = true;
                     case "SwipeRefreshLayout" -> N.x.isSwipeRefreshLayoutUsed = true;
                 }
             }
@@ -667,8 +669,10 @@ public class yq {
                     }
                     case ComponentBean.COMPONENT_TYPE_LOCATION_MANAGER ->
                             N.addPermission(activity.getActivityName(), jq.PERMISSION_ACCESS_FINE_LOCATION);
-                    case ComponentBean.COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE ->
-                            N.x.isFCMUsed = true;
+                    case ComponentBean.COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> {
+                        N.x.isFCMUsed = true;
+                        N.addPermission(activity.getActivityName(), jq.PERMISSION_INTERNET);
+                    }
                     case ComponentBean.COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN ->
                             N.x.isFBGoogleUsed = true;
                     default -> {
@@ -687,7 +691,28 @@ public class yq {
                     case "PatternLockView" -> N.x.isPatternLockViewUsed = true;
                     case "WaveSideBar" -> N.x.isWaveSideBarUsed = true;
                     case "YouTubePlayerView" -> N.x.isYoutubePlayerUsed = true;
+                    case "WebView" -> N.x.isWebViewUsed = true;
+                    case "MapView" -> N.x.isMapViewUsed = true;
                     case "SwipeRefreshLayout" -> N.x.isSwipeRefreshLayoutUsed = true;
+                }
+            }
+
+            if (activity.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER)) {
+                for (ViewBean view : eC.a(projectDataManager.d(activity.getDrawerXmlName()))) {
+                    var classNameParts = view.convert.split("\\.");
+                    var className = classNameParts[classNameParts.length - 1];
+                    switch (className) {
+                        case "CircleImageView" -> N.x.isCircleImageViewUsed = true;
+                        case "CodeView" -> N.x.isCodeViewUsed = true;
+                        case "LottieAnimationView" -> N.x.isLottieUsed = true;
+                        case "OTPView" -> N.x.isOTPViewUsed = true;
+                        case "PatternLockView" -> N.x.isPatternLockViewUsed = true;
+                        case "WaveSideBar" -> N.x.isWaveSideBarUsed = true;
+                        case "YouTubePlayerView" -> N.x.isYoutubePlayerUsed = true;
+                        case "WebView" -> N.x.isWebViewUsed = true;
+                        case "MapView" -> N.x.isMapViewUsed = true;
+                        case "SwipeRefreshLayout" -> N.x.isSwipeRefreshLayoutUsed = true;
+                    }
                 }
             }
 
@@ -749,6 +774,14 @@ public class yq {
                         case "setImageUrl":
                             N.isGlideUsed = true;
                             N.addPermission(jq.PERMISSION_INTERNET);
+                            break;
+
+                        case "YTPVSetListener":
+                        case "YTPVSetListenerAutoplay":
+                            // The YouTube player renders through a WebView that talks to
+                            // youtube.com — without INTERNET it just shows a black page.
+                            N.addPermission(jq.PERMISSION_INTERNET);
+                            N.addPermission(jq.PERMISSION_ACCESS_NETWORK_STATE);
                             break;
 
                         case "webViewLoadUrl":
