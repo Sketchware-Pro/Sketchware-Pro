@@ -382,7 +382,7 @@ public class VectorDrawableParser {
     }
 
     private ColorsEditorManager colors() {
-        if (colors == null) colors = new ColorsEditorManager();
+        if (colors == null) colors = new ColorsEditorManager(sc_id);
         ensureColorsXmlPath();
         if (!isEmpty(colorsXmlPath)) colors.contentPath = colorsXmlPath;
         return colors;

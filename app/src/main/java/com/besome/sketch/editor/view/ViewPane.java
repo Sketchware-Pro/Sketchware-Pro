@@ -284,7 +284,7 @@ public class ViewPane extends RelativeLayout {
 
         this.sc_id = sc_id;
         material3LibraryManager = new Material3LibraryManager(getContext(), sc_id);
-        colorsEditorManager = new ColorsEditorManager();
+        colorsEditorManager = new ColorsEditorManager(sc_id);
         int viewEditorThemeOverlay = material3LibraryManager.getViewEditorThemeOverlay();
         context = new ContextThemeWrapper(getContext(), viewEditorThemeOverlay);
         svgUtils = new SvgUtils(context);

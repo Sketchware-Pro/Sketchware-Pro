@@ -1,6 +1,5 @@
 package pro.sketchware.activities.resourceseditor.components.utils;
 
-import static com.besome.sketch.design.DesignActivity.sc_id;
 import static mod.hey.studios.util.ProjectFile.getDefaultColor;
 
 import android.annotation.SuppressLint;
@@ -51,8 +50,10 @@ public class ColorsEditorManager {
     private final ArrayList<ColorModel> resColorsNightList = new ArrayList<>();
 
     private final Material3LibraryManager material3LibraryManager;
+    private final String sc_id;
 
-    public ColorsEditorManager() {
+    public ColorsEditorManager(String sc_id) {
+        this.sc_id = sc_id;
         material3LibraryManager = new Material3LibraryManager(sc_id);
         initialize();
     }

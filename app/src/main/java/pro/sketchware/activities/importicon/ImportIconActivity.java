@@ -349,7 +349,7 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
             });
             colorPicker.materialColorAttr((attr, attrColor) -> {
                 attr = "?attr/" + attr;
-                selected_color = PropertiesUtil.parseColor(new ColorsEditorManager().getColorValue(getApplicationContext(), attr, 3));
+                selected_color = PropertiesUtil.parseColor(new ColorsEditorManager(sc_id).getColorValue(getApplicationContext(), attr, 3));
                 selected_color_hex = attr;
                 dialogBinding.selectColour.setText(selected_color_hex);
                 adapter.setSelectedColor(selected_color);
