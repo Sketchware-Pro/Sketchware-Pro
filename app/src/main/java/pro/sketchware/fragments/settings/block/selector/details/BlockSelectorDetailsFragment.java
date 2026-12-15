@@ -70,7 +70,7 @@ public class BlockSelectorDetailsFragment extends qA {
         configureToolbar(binding.toolbar);
 
         adapter = new BlockSelectorDetailsAdapter(
-                (selector, indexA) -> showActionsDialog(indexA)
+                (item, indexA) -> showActionsDialog(item)
         );
 
         adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
@@ -149,7 +149,11 @@ public class BlockSelectorDetailsFragment extends qA {
         dialog.show();
     }
 
-    private void showActionsDialog(int indexA) {
+    private void showActionsDialog(String item) {
+        var data = selectors.get(index).getData();
+        int indexA = data.indexOf(item);
+        if (indexA == -1)
+            return;
         DialogSelectorActionsBinding dialogBinding = DialogSelectorActionsBinding.inflate(LayoutInflater.from(requireContext()));
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity()).create();
@@ -168,7 +172,7 @@ public class BlockSelectorDetailsFragment extends qA {
             showConfirmationDialog(
                     Helper.getResString(R.string.block_selector_confirm_delete_selector_item),
                     confirmDialog -> {
-                        selectors.get(index).getData().remove(indexA);
+                        data.remove(indexA);
                         saveAll();
                         submitData();
                         confirmDialog.dismiss();
@@ -196,10 +200,7 @@ public class BlockSelectorDetailsFragment extends qA {
     }
 
     private void submitData() {
-        adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
-        // Run after the pending diff dispatch so moved items get the right shape.
-        if (binding != null)
-            binding.list.post(adapter::refreshItemBackgrounds);
+        adapter.submitList(new ArrayList<>(selectors.get(index).getData()), adapter::refreshItemBackgrounds);
     }
 
     @Override

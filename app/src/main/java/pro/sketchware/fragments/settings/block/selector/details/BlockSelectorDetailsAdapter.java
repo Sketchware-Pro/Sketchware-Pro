@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 import pro.sketchware.databinding.LayoutBlockSelectorBinding;
-import pro.sketchware.fragments.settings.block.selector.BlockSelectorAdapter.OnClickListener;
 import pro.sketchware.utility.UI;
 
 public class BlockSelectorDetailsAdapter extends ListAdapter<String, BlockSelectorDetailsAdapter.BlockSelectorDetailsAdapterViewHolder> {
@@ -22,6 +21,10 @@ public class BlockSelectorDetailsAdapter extends ListAdapter<String, BlockSelect
     public BlockSelectorDetailsAdapter(OnClickListener onClick) {
         super(new BlockSelectorDetailsAdapterDiffCallback());
         this.onClick = onClick;
+    }
+
+    public interface OnClickListener {
+        void onClick(String item, int position);
     }
 
     @NonNull
@@ -68,7 +71,7 @@ public class BlockSelectorDetailsAdapter extends ListAdapter<String, BlockSelect
             itemView.setOnClickListener(v -> {
                 int position = getBindingAdapterPosition();
                 if (currentString != null && position != RecyclerView.NO_POSITION) {
-                    onClick.onClick(null, position);
+                    onClick.onClick(currentString, position);
                 }
             });
         }

@@ -179,8 +179,6 @@ public class ProjectsFragment extends DA {
                         @Override
                         public boolean onQueryTextChange(String s) {
                             projectsAdapter.filterData(s);
-                            // Run after the pending diff dispatch so moved items re-bind.
-                            binding.myprojects.post(projectsAdapter::refreshItems);
                             return false;
                         }
 
@@ -245,8 +243,6 @@ public class ProjectsFragment extends DA {
                         projectsAdapter.setAllProjects(projectsList);
                         if (projectsSearchView != null)
                             projectsAdapter.filterData(projectsSearchView.getQuery().toString());
-                        // Run after the pending diff dispatch so moved items re-bind.
-                        binding.myprojects.post(projectsAdapter::refreshItems);
                     }
                 });
             }

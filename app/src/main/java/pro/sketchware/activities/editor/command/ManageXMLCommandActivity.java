@@ -121,6 +121,7 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
         adapter.setOnItemClickListener(
                 item -> {
                     int position = item.second;
+                    var command = adapter.getCurrentList().get(position);
                     PopupMenu popupMenu = new PopupMenu(this, item.first);
                     var menu = popupMenu.getMenu();
                     menu.add(Menu.NONE, 0, Menu.NONE, R.string.common_word_edit);
@@ -132,15 +133,18 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
                     popupMenu.setOnMenuItemClickListener(
                             itemMenu -> {
                                 if (itemMenu.getItemId() == 0) {
-                                    dialog(true, position);
+                                    int idx = commands.indexOf(command);
+                                    if (idx != -1) dialog(true, idx);
                                 } else if (itemMenu.getItemId() == 2) {
-                                    if (position > 0) {
-                                        Collections.swap(commands, position, position - 1);
+                                    int idx = commands.indexOf(command);
+                                    if (idx > 0) {
+                                        Collections.swap(commands, idx, idx - 1);
                                         save();
                                     }
                                 } else if (itemMenu.getItemId() == 3) {
-                                    if (position < adapter.getItemCount() - 1) {
-                                        Collections.swap(commands, position, position + 1);
+                                    int idx = commands.indexOf(command);
+                                    if (idx != -1 && idx < commands.size() - 1) {
+                                        Collections.swap(commands, idx, idx + 1);
                                         save();
                                     }
                                 } else {
@@ -151,8 +155,9 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
                                     dialog.setPositiveButton(
                                             R.string.common_word_yes,
                                             (d, w) -> {
-                                                if (position != -1) {
-                                                    commands.remove(position);
+                                                int idx = commands.indexOf(command);
+                                                if (idx != -1) {
+                                                    commands.remove(idx);
                                                     save();
                                                 }
                                             });

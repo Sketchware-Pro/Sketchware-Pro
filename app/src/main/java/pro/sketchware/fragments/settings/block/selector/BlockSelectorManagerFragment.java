@@ -57,7 +57,7 @@ public class BlockSelectorManagerFragment extends qA {
         super.onViewCreated(view, savedInstanceState);
         configureToolbar(binding.toolbar);
 
-        adapter = new BlockSelectorAdapter((selector, index) -> openFragment(BlockSelectorDetailsFragment.newInstance(index, selectors)), (selector, index) -> showActionsDialog(index));
+        adapter = new BlockSelectorAdapter((selector, index) -> openDetailsFor(selector), (selector, index) -> showActionsDialog(selector));
 
         if (FileUtil.isExistFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath())) {
             ArrayList<Selector> parsed = parseJson(FileUtil.readFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath()));
@@ -177,7 +177,16 @@ public class BlockSelectorManagerFragment extends qA {
         dialog.show();
     }
 
-    private void showActionsDialog(int index) {
+    private void openDetailsFor(Selector selector) {
+        int index = selectors.indexOf(selector);
+        if (index != -1)
+            openFragment(BlockSelectorDetailsFragment.newInstance(index, selectors));
+    }
+
+    private void showActionsDialog(Selector selector) {
+        int index = selectors.indexOf(selector);
+        if (index == -1)
+            return;
         DialogSelectorActionsBinding dialogBinding = DialogSelectorActionsBinding.inflate(LayoutInflater.from(requireContext()));
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity()).create();
         dialog.setTitle(R.string.common_word_actions);
@@ -254,10 +263,7 @@ public class BlockSelectorManagerFragment extends qA {
     }
 
     private void submitSelectors() {
-        adapter.submitList(new ArrayList<>(selectors));
-        // Run after the pending diff dispatch so moved items get the right shape.
-        if (binding != null)
-            binding.list.post(adapter::refreshItemBackgrounds);
+        adapter.submitList(new ArrayList<>(selectors), adapter::refreshItemBackgrounds);
     }
 
     private void saveAllSelectors(String path, String message) {

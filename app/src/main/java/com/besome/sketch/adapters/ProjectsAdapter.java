@@ -77,7 +77,7 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
 
     public void setAllProjects(List<HashMap<String, Object>> projects) {
         allProjects = projects;
-        submitList(new ArrayList<>(projects));
+        submitList(new ArrayList<>(projects), this::refreshItems);
     }
 
     public void filterData(String query) {
@@ -92,12 +92,12 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
                 }
             }
         }
-        submitList(newProjects);
+        submitList(newProjects, this::refreshItems);
     }
 
     // A diff may move items without re-binding them, but the item UI (rounded
     // shape, pin icon) depends on the position and on state outside the item,
-    // so re-bind the visible items after the diff dispatch.
+    // so re-bind the visible items once the submitted list commits.
     public void refreshItems() {
         notifyItemRangeChanged(0, getCurrentList().size());
     }
