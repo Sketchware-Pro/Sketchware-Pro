@@ -70,7 +70,7 @@ public class BlockSelectorDetailsFragment extends qA {
         configureToolbar(binding.toolbar);
 
         adapter = new BlockSelectorDetailsAdapter(
-                (item, indexA) -> showActionsDialog(item)
+                (item, indexA) -> showActionsDialog(item, indexA)
         );
 
         adapter.submitList(new ArrayList<>(selectors.get(index).getData()));
@@ -149,10 +149,12 @@ public class BlockSelectorDetailsFragment extends qA {
         dialog.show();
     }
 
-    private void showActionsDialog(String item) {
+    private void showActionsDialog(String item, int indexA) {
         var data = selectors.get(index).getData();
-        int indexA = data.indexOf(item);
-        if (indexA == -1)
+        int idx = (item == null) ? -1
+                : (indexA >= 0 && indexA < data.size() && data.get(indexA).equals(item)) ? indexA
+                : data.indexOf(item);
+        if (idx == -1)
             return;
         DialogSelectorActionsBinding dialogBinding = DialogSelectorActionsBinding.inflate(LayoutInflater.from(requireContext()));
 
@@ -162,7 +164,7 @@ public class BlockSelectorDetailsFragment extends qA {
 
         dialogBinding.edit.setOnClickListener(v -> {
             dialog.dismiss();
-            showCreateEditDialog(true, indexA);
+            showCreateEditDialog(true, idx);
         });
 
         dialogBinding.export.setVisibility(View.GONE);
@@ -172,7 +174,7 @@ public class BlockSelectorDetailsFragment extends qA {
             showConfirmationDialog(
                     Helper.getResString(R.string.block_selector_confirm_delete_selector_item),
                     confirmDialog -> {
-                        data.remove(indexA);
+                        data.remove(idx);
                         saveAll();
                         submitData();
                         confirmDialog.dismiss();

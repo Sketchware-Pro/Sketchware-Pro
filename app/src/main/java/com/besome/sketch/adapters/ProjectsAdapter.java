@@ -225,6 +225,7 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
             activity.runOnUiThread(() -> {
                 progressDialog.dismiss();
                 allProjects.removeIf(item -> scId.equals(MapUtils.c(item, "sc_id")));
+                setAllProjects(allProjects);
                 projectsFragment.refreshProjectsList();
             });
         }).start();

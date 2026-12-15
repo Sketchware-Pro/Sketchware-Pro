@@ -121,6 +121,8 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
         adapter.setOnItemClickListener(
                 item -> {
                     int position = item.second;
+                    if (position == -1)
+                        return;
                     var command = adapter.getCurrentList().get(position);
                     PopupMenu popupMenu = new PopupMenu(this, item.first);
                     var menu = popupMenu.getMenu();

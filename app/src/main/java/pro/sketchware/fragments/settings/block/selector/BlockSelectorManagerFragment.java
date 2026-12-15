@@ -177,14 +177,21 @@ public class BlockSelectorManagerFragment extends qA {
         dialog.show();
     }
 
+    private int indexInData(Selector selector) {
+        for (int i = 0; i < selectors.size(); i++)
+            if (selectors.get(i) == selector)
+                return i;
+        return -1;
+    }
+
     private void openDetailsFor(Selector selector) {
-        int index = selectors.indexOf(selector);
+        int index = indexInData(selector);
         if (index != -1)
             openFragment(BlockSelectorDetailsFragment.newInstance(index, selectors));
     }
 
     private void showActionsDialog(Selector selector) {
-        int index = selectors.indexOf(selector);
+        int index = indexInData(selector);
         if (index == -1)
             return;
         DialogSelectorActionsBinding dialogBinding = DialogSelectorActionsBinding.inflate(LayoutInflater.from(requireContext()));
