@@ -152,7 +152,7 @@ public class BlockSelectorDetailsFragment extends qA {
     private void showActionsDialog(String item, int indexA) {
         var data = selectors.get(index).getData();
         int idx = (item == null) ? -1
-                : (indexA >= 0 && indexA < data.size() && data.get(indexA).equals(item)) ? indexA
+                : (indexA >= 0 && indexA < data.size() && item.equals(data.get(indexA))) ? indexA
                 : data.indexOf(item);
         if (idx == -1)
             return;
