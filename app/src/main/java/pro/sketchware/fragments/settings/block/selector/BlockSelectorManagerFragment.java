@@ -167,7 +167,11 @@ public class BlockSelectorManagerFragment extends qA {
                     SketchwareUtil.toast(Helper.getResString(R.string.block_selector_item_name_exists));
                 }
             } else {
-                selectors.set(index, new Selector(selectorTitle, selectorName, selectors.get(index).getData()));
+                Selector existing = selectors.get(index);
+                // Only replace the instance when fields actually changed, so an
+                // unchanged save does not orphan the holder's reference.
+                if (!existing.getTitle().equals(selectorTitle) || !existing.getName().equals(selectorName))
+                    selectors.set(index, new Selector(selectorTitle, selectorName, existing.getData()));
             }
             saveAllSelectors();
             submitSelectors();
