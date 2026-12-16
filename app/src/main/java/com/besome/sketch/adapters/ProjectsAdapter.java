@@ -41,6 +41,7 @@ import pro.sketchware.databinding.BottomSheetProjectOptionsBinding;
 import pro.sketchware.databinding.MyprojectsItemBinding;
 
 public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, ProjectsAdapter.ProjectViewHolder> {
+    private static final Object REFRESH_ITEMS = new Object();
     private static final DiffUtil.ItemCallback<HashMap<String, Object>> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
         public boolean areItemsTheSame(@NonNull HashMap<String, Object> oldItem, @NonNull HashMap<String, Object> newItem) {
@@ -100,9 +101,11 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
 
     // A diff may move items without re-binding them, but the item UI (rounded
     // shape, pin icon) depends on the position and on state outside the item,
-    // so re-bind the visible items once the submitted list commits.
+    // so re-bind the visible items once the submitted list commits. The payload
+    // keeps the rebind in place so rows with no changes do not play the
+    // RecyclerView change animation.
     public void refreshItems() {
-        notifyItemRangeChanged(0, getCurrentList().size());
+        notifyItemRangeChanged(0, getCurrentList().size(), REFRESH_ITEMS);
     }
 
     private boolean matchesQuery(HashMap<String, Object> projectMap, String searchQuery) {
@@ -209,6 +212,15 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
             showProjectOptionsBottomSheet(projectMap, holder.getAbsoluteAdapterPosition());
             return true;
         });
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ProjectViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (!payloads.isEmpty() && payloads.contains(REFRESH_ITEMS)) {
+            onBindViewHolder(holder, position);
+            return;
+        }
+        super.onBindViewHolder(holder, position, new ArrayList<>());
     }
 
     @NonNull
