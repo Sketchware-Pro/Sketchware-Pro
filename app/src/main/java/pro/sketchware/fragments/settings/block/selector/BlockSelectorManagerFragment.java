@@ -170,7 +170,7 @@ public class BlockSelectorManagerFragment extends qA {
                 Selector existing = selectors.get(index);
                 // Only replace the instance when fields actually changed, so an
                 // unchanged save does not orphan the holder's reference.
-                if (!existing.getTitle().equals(selectorTitle) || !existing.getName().equals(selectorName))
+                if (!Objects.equals(existing.getTitle(), selectorTitle) || !Objects.equals(existing.getName(), selectorName))
                     selectors.set(index, new Selector(selectorTitle, selectorName, existing.getData()));
             }
             saveAllSelectors();

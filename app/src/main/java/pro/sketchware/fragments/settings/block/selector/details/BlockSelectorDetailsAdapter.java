@@ -39,6 +39,7 @@ public class BlockSelectorDetailsAdapter extends ListAdapter<String, BlockSelect
     @Override
     public void onBindViewHolder(@NonNull BlockSelectorDetailsAdapterViewHolder holder, int position, @NonNull List<Object> payloads) {
         if (!payloads.isEmpty() && payloads.contains(BACKGROUND_UPDATE)) {
+            holder.currentString = getItem(position);
             holder.itemView.setBackgroundResource(UI.getShapedBackgroundForList(getCurrentList(), position));
             return;
         }

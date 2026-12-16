@@ -66,6 +66,7 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
     private final Activity activity;
     private final DB preference;
     private List<HashMap<String, Object>> allProjects;
+    private String filterQuery = "";
 
     public ProjectsAdapter(ProjectsFragment projectsFragment, List<HashMap<String, Object>> allProjects) {
         super(DIFF_CALLBACK);
@@ -77,10 +78,12 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
 
     public void setAllProjects(List<HashMap<String, Object>> projects) {
         allProjects = projects;
+        filterQuery = "";
         submitList(new ArrayList<>(projects), this::refreshItems);
     }
 
     public void filterData(String query) {
+        filterQuery = query;
         List<HashMap<String, Object>> newProjects;
         if (query.isEmpty()) {
             newProjects = new ArrayList<>(allProjects);
@@ -225,7 +228,9 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
             activity.runOnUiThread(() -> {
                 progressDialog.dismiss();
                 allProjects.removeIf(item -> scId.equals(MapUtils.c(item, "sc_id")));
-                setAllProjects(allProjects);
+                // Resubmit with the active query so the displayed rows stay
+                // filtered while the disk reload is pending.
+                filterData(filterQuery);
                 projectsFragment.refreshProjectsList();
             });
         }).start();
