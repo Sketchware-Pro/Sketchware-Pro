@@ -173,7 +173,7 @@ class SvgUtils(private val context: Context) {
 
         // If fillColor is provided, create modified SVG in memory without overwriting input file
         if (fillColor != null) {
-            val modifiedSvgData = createModifiedSvg(inputData, fillColor)
+            val modifiedSvgData = applyFillColor(inputData, fillColor)
             val outputSvgPath = Paths.get(outputDir, File(inputFilePath).name).toAbsolutePath().normalize()
             val sourceSvgPath = Paths.get(inputFilePath).toAbsolutePath().normalize()
             if (outputSvgPath != sourceSvgPath) {
@@ -187,7 +187,11 @@ class SvgUtils(private val context: Context) {
         }
     }
 
-    private fun createModifiedSvg(
+    /**
+     * Recolors every fillable shape in [inputData] with [fillColor] and
+     * returns the modified markup; the input file is never modified.
+     */
+    fun applyFillColor(
         inputData: String,
         fillColor: String
     ): String {

@@ -217,8 +217,9 @@ public class ProjectImagesFragment extends qA {
                     if (image.resFullName.endsWith(".svg")) {
                         // convert the svg to vectors
                         String svgPath = fpu.getSvgFullPath(sc_id, image.resName);
-                        copyFile(path, svgPath);
-                        svgUtils.convert(svgPath, projectImagesDirectory, readColorHex(index));
+                        String colorHex = readColorHex(index);
+                        writeRecoloredSourceCopy(path, svgPath, colorHex);
+                        svgUtils.convert(svgPath, projectImagesDirectory, colorHex);
                     } else if (image.resFullName.endsWith(".xml")) {
                         // Vector drawable produced from a previously saved SVG.
                         // Regenerate it from the source SVG (covers renames and
@@ -226,7 +227,9 @@ public class ProjectImagesFragment extends qA {
                         // cannot read vector files.
                         String svgPath = fpu.getSvgFullPath(sc_id, image.resName);
                         if (new File(svgPath).exists()) {
-                            svgUtils.convert(svgPath, projectImagesDirectory, readColorHex(index));
+                            String colorHex = readColorHex(index);
+                            writeRecoloredSourceCopy(svgPath, svgPath, colorHex);
+                            svgUtils.convert(svgPath, projectImagesDirectory, colorHex);
                         }
                     } else {
                         iB.a(path, image.isNinePatch() ? str + ".9.png" : str + ".png", image.rotate, image.flipHorizontal, image.flipVertical);
@@ -266,6 +269,32 @@ public class ProjectImagesFragment extends qA {
         // jC.a(sc_id).b(jC.d(sc_id));
 
         jC.a(sc_id).k();
+    }
+
+    /**
+     * Copies [srcPath] to [destPath]; when a color-filter hex is set, the
+     * recolored SVG markup is stored instead of the raw source. The raw
+     * icon-pack SVG has no fill attribute, so keeping it as the
+     * converted-vectors source copy would render black in every preview that
+     * loads that copy (image manager, editor canvas, property panel).
+     */
+    private void writeRecoloredSourceCopy(String srcPath, String destPath, String colorHex) {
+        if (colorHex == null) {
+            if (!srcPath.equals(destPath)) {
+                try {
+                    copyFile(srcPath, destPath);
+                } catch (IOException e) {
+                    Log.d("ProjectImagesFragment.java", "Failed to copy source svg to: " + destPath);
+                }
+            }
+            return;
+        }
+        try {
+            String sourceSvg = new String(Files.readAllBytes(Paths.get(srcPath)), StandardCharsets.UTF_8);
+            Files.write(Paths.get(destPath), svgUtils.applyFillColor(sourceSvg, colorHex).getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Log.d("ProjectImagesFragment.java", "Failed to write recolored source copy at: " + destPath);
+        }
     }
 
     /**
@@ -543,8 +572,22 @@ public class ProjectImagesFragment extends qA {
             if (image.resFullName.endsWith(".svg")) {
                 svgUtils.loadImage(holder.binding.img, image.isNew ? image.resFullName : String.join(File.separator, projectImagesDirectory, image.resFullName));
             } else if (image.resFullName.endsWith(".xml")) {
-                Log.d("loading converted vector: ", fpu.getSvgFullPath(sc_id, image.resName));
-                svgUtils.loadImage(holder.binding.img, image.isNew ? image.resFullName : fpu.getSvgFullPath(sc_id, image.resName));
+                String previewPath;
+                if (image.isNew) {
+                    // Not saved yet: the raw source SVG is shown with the
+                    // in-memory color filter (colorMap) applied above.
+                    previewPath = image.resFullName;
+                } else {
+                    // Prefer the recolored SVG that SvgUtils.convert() stores
+                    // next to the project's image files; it keeps the
+                    // selected color. The raw source copy in
+                    // converted-vectors has no fill attribute and would
+                    // render black.
+                    String recoloredPath = projectImagesDirectory + File.separator + image.resName + ".svg";
+                    previewPath = new File(recoloredPath).exists() ? recoloredPath : fpu.getSvgFullPath(sc_id, image.resName);
+                }
+                Log.d("loading converted vector: ", previewPath);
+                svgUtils.loadImage(holder.binding.img, previewPath);
             } else {
                 Glide.with(requireActivity())
                         .asBitmap()
