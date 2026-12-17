@@ -507,7 +507,7 @@ public class Ix {
         }
 
         XmlBuilder applicationTag = new XmlBuilder("application");
-        applicationTag.addAttribute("android", "allowBackup", "true");
+        applicationTag.addAttribute("android", "allowBackup", "false");
         applicationTag.addAttribute("android", "icon", "@mipmap/ic_launcher");
         applicationTag.addAttribute("android", "label", "@string/app_name");
 
