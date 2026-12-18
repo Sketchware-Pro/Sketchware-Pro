@@ -1,3 +1,5 @@
+import org.gradle.api.attributes.java.TargetJvmEnvironment
+
 def secrets = System.getenv("GOOGLE_SERVICES_JSON")
 
 apply plugin: "com.android.application"
@@ -80,6 +82,15 @@ configurations.configureEach { configuration ->
         configuration.exclude group: "xmlpull", module: "xmlpull"
         configuration.exclude group: "net.sf.kxml", module: "kxml2"
     }
+    // bundletool is compiled against guava-jre (where Predicate extends java.util.function.Predicate);
+    // without preferring jreRuntimeElements, guava-android wins and throws IncompatibleClassChangeError at runtime.
+    configuration.resolutionStrategy.force "com.google.guava:guava:33.6.0-jre"
+    configuration.resolutionStrategy.capabilitiesResolution.withCapability("com.google.guava:guava") {
+        def jre = candidates.find { it.variantName.startsWith("jre") }
+        if (jre != null) {
+            select(jre)
+        }
+    }
 }
 
 dependencies {
@@ -128,6 +139,13 @@ dependencies {
     implementation libs.libsu
     implementation libs.libadb
     implementation libs.insetter
+
+    implementation("com.google.guava:guava:33.6.0-jre") {
+        attributes {
+            attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+                    objects.named(TargetJvmEnvironment, TargetJvmEnvironment.STANDARD_JVM))
+        }
+    }
 
     implementation(libs.javaparser.symbol.solver) {
         exclude group: "com.google.guava", module: "guava"
