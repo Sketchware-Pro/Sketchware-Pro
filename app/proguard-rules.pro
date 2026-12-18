@@ -204,3 +204,25 @@
 -keepclassmembers class org.xml.sax.helpers.** { *; }
 -keep class com.fasterxml.jackson.** { *; }
 -keep class org.jetbrains.kotlin.ir.** { *; }
+
+# ----------------------------------------------------------------------------
+# 14. Bundletool & Protobuf Generated Messages (AAB Export)
+# Bundletool uses Protobuf FieldAccessorTable reflection on generated message
+# and builder classes (e.g., Config$BundleConfig$Builder.setBundletool).
+# ----------------------------------------------------------------------------
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessage {
+    <fields>;
+    <methods>;
+}
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessage$Builder {
+    <fields>;
+    <methods>;
+}
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageV3 {
+    <fields>;
+    <methods>;
+}
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageV3$Builder {
+    <fields>;
+    <methods>;
+}
