@@ -37,11 +37,13 @@ public class SketchApplication extends Application {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(LanguageManager.wrap(base));
+        mApplicationContext = this;
     }
 
     @Override
     public void onCreate() {
-        mApplicationContext = getApplicationContext();
+        Context appContext = getApplicationContext();
+        mApplicationContext = appContext != null ? appContext : this;
         SharedPreferences prefs = getSharedPreferences(SHRINKER_PREFS, MODE_PRIVATE);
         String engine = prefs.getString(PREF_ENGINE, null);
         String path = prefs.getString(PREF_PATH, null);
