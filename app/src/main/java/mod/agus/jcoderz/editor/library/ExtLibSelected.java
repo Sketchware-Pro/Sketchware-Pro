@@ -37,9 +37,6 @@ public class ExtLibSelected {
         if (component.isPatternLockViewUsed) {
             kp.addLibrary(BuiltInLibraries.PATTERN_LOCK_VIEW);
         }
-        if (component.isWaveSideBarUsed) {
-            kp.addLibrary(BuiltInLibraries.WAVE_SIDE_BAR);
-        }
         if (component.isSwipeRefreshLayoutUsed) {
             kp.addLibrary(BuiltInLibraries.ANDROIDX_SWIPEREFRESHLAYOUT);
         }
