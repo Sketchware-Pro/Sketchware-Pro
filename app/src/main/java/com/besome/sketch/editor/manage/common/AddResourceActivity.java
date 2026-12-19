@@ -110,6 +110,7 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
     private ProjectResourceBean editingFontBean = null;
     private boolean validFontPicked = false;
     private int fontPickGeneration = 0;
+    private String resFontDir = null;
 
     // ---------------------------------------------------------------------
     // Activity Result Launchers
@@ -393,6 +394,11 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
         }
         if (fontNames == null) {
             fontNames = new ArrayList<>();
+        }
+
+        resFontDir = intent.getStringExtra("res_font_dir");
+        if (resFontDir != null) {
+            binding.chkCollection.setVisibility(View.GONE);
         }
 
         editing = editingFontBean != null;
@@ -985,6 +991,12 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
 
         String fontName = Helper.getText(binding.edInput);
         String pickedFontFilePath = fontUri.getPath();
+
+        if (resFontDir != null) {
+            saveFontToResDir(fontName, pickedFontFilePath);
+            return;
+        }
+
         ProjectResourceBean resourceBean = new ProjectResourceBean(
                 ProjectResourceBean.PROJECT_RES_TYPE_FILE, fontName, pickedFontFilePath);
         resourceBean.savedPos = 1;
@@ -1009,6 +1021,33 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
             intent.putExtra("resource_bean", resourceBean);
             setResult(RESULT_OK, intent);
         }
+        finish();
+    }
+
+    private void saveFontToResDir(String fontName, String pickedFontFilePath) {
+        String extension = FileUtil.getFileExtension(pickedFontFilePath);
+        if (extension.isEmpty()) {
+            extension = "ttf";
+        }
+
+        File fontDir = new File(resFontDir);
+        if (!fontDir.exists() && !fontDir.mkdirs()) {
+            Log.e("AddResourceActivity", "Failed to create res/font directory: " + resFontDir);
+            SketchwareUtil.toastError("Couldn't create res/font folder");
+            return;
+        }
+
+        File destination = new File(fontDir, fontName + "." + extension.toLowerCase(Locale.ROOT));
+        try {
+            FileUtil.copyFile(pickedFontFilePath, destination.getAbsolutePath());
+        } catch (Exception e) {
+            Log.e("AddResourceActivity", "Failed to save font to res/font", e);
+            SketchwareUtil.toastError("Couldn't add font to res/font");
+            return;
+        }
+
+        SketchwareUtil.toast(Helper.getResString(R.string.design_manager_message_add_complete));
+        setResult(RESULT_OK);
         finish();
     }
 

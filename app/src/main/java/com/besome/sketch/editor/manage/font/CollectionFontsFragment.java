@@ -66,7 +66,11 @@ public class CollectionFontsFragment extends qA {
 
         if (!processedResources.isEmpty()) {
             ManageFontActivity activity = (ManageFontActivity) requireActivity();
-            activity.projectFontsFragment.handleResourceImport(processedResources);
+            if (activity.projectFontsFragment.isResFontTab) {
+                activity.projectFontsFragment.handleResFontImport(processedResources);
+            } else {
+                activity.projectFontsFragment.handleResourceImport(processedResources);
+            }
             activity.binding.viewPager.setCurrentItem(0);
         }
     }
@@ -124,10 +128,14 @@ public class CollectionFontsFragment extends qA {
         }
 
         if (!selectedFonts.isEmpty()) {
-            ArrayList<ProjectResourceBean> fontCollection = ((ManageFontActivity) requireActivity()).projectFontsFragment.getProjectResourceBeans();
+            ProjectFontsFragment projectFontsFragment = ((ManageFontActivity) requireActivity()).projectFontsFragment;
             Intent intent = new Intent(requireContext(), CollectionImportActivity.class);
             intent.putExtra(ResourceType.EXTRA_RESOURCE_TYPE, ResourceType.FONT.name());
-            intent.putParcelableArrayListExtra("project_fonts", fontCollection);
+            intent.putParcelableArrayListExtra(
+                    "project_fonts",
+                    projectFontsFragment.isResFontTab
+                            ? projectFontsFragment.getResFontBeans()
+                            : projectFontsFragment.getProjectResourceBeans());
             intent.putParcelableArrayListExtra("selected_collections", selectedFonts);
             fontImportLauncher.launch(intent);
         }

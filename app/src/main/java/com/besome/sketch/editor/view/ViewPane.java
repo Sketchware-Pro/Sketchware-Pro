@@ -1384,7 +1384,12 @@ public class ViewPane extends RelativeLayout {
             str = viewBean.text.text.replaceAll("\\\\n", "\n");
         }
         textView.setText(str.startsWith(stringsStart) ? getXmlString(str) : str);
-        String textFont = new InjectAttributeHandler(viewBean).getAttributeValueOf("fontFamily");
+        String textFont = viewBean.parentAttributes != null
+                ? viewBean.parentAttributes.get("android:fontFamily")
+                : null;
+        if (textFont == null || textFont.isEmpty()) {
+            textFont = new InjectAttributeHandler(viewBean).getAttributeValueOf("fontFamily");
+        }
         if (textFont != null && !textFont.isEmpty()) {
             if (textFont.startsWith("@font/")) {
                 textFont = textFont.substring(6);

@@ -175,6 +175,9 @@
     <string name="design_manager_block_hint_enter_block_name">نام بلوک را وارد کنید</string>
     <string name="design_manager_change_name_button">تغییر نام</string>
     <string name="design_manager_font_description_guide_add_font">فایل‌های فونت با پسوند .ttf اضافه کنید</string>
+    <string name="design_manager_font_description_guide_add_font_res">برای استفاده از ویژگی fontFamily، فایل‌های فونت را در res/font اضافه کنید</string>
+    <string name="design_manager_font_nav_asset">سروانه</string>
+    <string name="design_manager_font_nav_res">Res/font</string>
     <string name="design_manager_font_hint_enter_font_name">نام فونت را وارد کنید</string>
     <string name="design_manager_font_title_add_font">افزودن فونت</string>
     <string name="design_manager_font_title_apply_same_naming">اعمال سبک نام‌گذاری یکسان به فونت‌های موجود دیگر</string>
@@ -501,6 +504,7 @@ ACTION_VIEW
     <string name="property_description_edittext_ime_options">"وقتی single_line برابر 'false' و input_type برابر 'text' باشد کار نمی‌کند"</string>
     <string name="property_divider_height">ارتفاع جداکننده</string>
     <string name="property_first_day_of_week">اولین روز هفته</string>
+    <string name="property_font">فونت</string>
     <string name="property_gravity">جاذبه</string>
     <string name="property_group_basic">پایه</string>
     <string name="property_group_event">رویداد</string>
