@@ -175,6 +175,9 @@ Haritanın normal çalışması için API anahtarını girmeniz gerekir."</strin
     <string name="design_manager_block_hint_enter_block_name">Blok adını girin</string>
     <string name="design_manager_change_name_button">ADI DEĞİŞTİR</string>
     <string name="design_manager_font_description_guide_add_font">.ttf uzantılı yazı tipi dosyaları ekleyin</string>
+    <string name="design_manager_font_description_guide_add_font_res">fontFamily özniteliğini kullanmak için yazı tipi dosyalarını res/font\'a ekleyin</string>
+    <string name="design_manager_font_nav_asset">Varlık</string>
+    <string name="design_manager_font_nav_res">Res/font</string>
     <string name="design_manager_font_hint_enter_font_name">Yazı tipi adını girin</string>
     <string name="design_manager_font_title_add_font">Yazı Tipi Ekle</string>
     <string name="design_manager_font_title_apply_same_naming">Aynı adlandırma stilini diğer yazı tiplerine de uygula</string>
@@ -498,6 +501,7 @@ ACTION_VIEW
     <string name="property_description_edittext_ime_options">"single_line 'false' ve input_type 'text' olduğunda çalışmaz"</string>
     <string name="property_divider_height">Ayırıcı yüksekliği</string>
     <string name="property_first_day_of_week">firstDayOfWeek</string>
+    <string name="property_font">Yazı Tipi</string>
     <string name="property_gravity">Hizalama (gravity)</string>
     <string name="property_group_basic">Temel</string>
     <string name="property_group_event">Olay</string>

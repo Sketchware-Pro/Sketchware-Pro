@@ -174,6 +174,9 @@
     <string name="design_manager_block_hint_enter_block_name">د بلاک نوم دننه کړئ</string>
     <string name="design_manager_change_name_button">نوم بدل کړئ</string>
     <string name="design_manager_font_description_guide_add_font">د .ttf پراختیا سره د فټ (لیکبڼې) دوتنې اضافه کړئ</string>
+    <string name="design_manager_font_description_guide_add_font_res">د fontFamily کارولو لپاره د فټ (لیکبڼې) دوتنې په res/font کې اضافه کړئ</string>
+    <string name="design_manager_font_nav_asset">ذایده</string>
+    <string name="design_manager_font_nav_res">Res/font</string>
     <string name="design_manager_font_hint_enter_font_name">د فټ (لیکبڼې) نوم دننه کړئ</string>
     <string name="design_manager_font_title_add_font">فټ (لیکبڼه) اضافه کول</string>
     <string name="design_manager_font_title_apply_same_naming">ورته نومتونې سټایل په نورو شاتنیو فټونو هم تطبیق کړئ</string>
@@ -499,6 +502,7 @@ ACTION_VIEW
     <string name="property_description_edittext_ime_options">"دا کار نه کوي کله چې single_line د 'false' په توګه وي او input_type د 'text' په توګه وي"</string>
     <string name="property_divider_height">د بېلوونکي لوړوالی</string>
     <string name="property_first_day_of_week">د اونۍ لومړۍ ورځ</string>
+    <string name="property_font">فټ (لیکبڼه)</string>
     <string name="property_gravity">محوریت (Gravity)</string>
     <string name="property_group_basic">اساسي</string>
     <string name="property_group_event">پېښه (Event)</string>
