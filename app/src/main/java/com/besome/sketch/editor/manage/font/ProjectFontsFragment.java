@@ -709,7 +709,7 @@ public class ProjectFontsFragment extends qA {
                     }
                     binding.chkSelect.setChecked(newState);
 
-                    return false;
+                    return true;
                 });
             }
         }
