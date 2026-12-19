@@ -955,12 +955,14 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                         bean.parentAttributes = new HashMap<>();
                     }
                     String value = fontItem.getValue();
+                    boolean removeInjectedFont;
                     if (PropertyFontItem.NONE_VALUE.equals(value)) {
-                        bean.parentAttributes.remove("android:fontFamily");
+                        removeInjectedFont = bean.parentAttributes.remove("android:fontFamily") != null;
                     } else {
                         bean.parentAttributes.put("android:fontFamily", "@font/" + value);
+                        removeInjectedFont = true;
                     }
-                    if (new InjectAttributeHandler(bean).contains("fontFamily")) {
+                    if (removeInjectedFont && new InjectAttributeHandler(bean).contains("fontFamily")) {
                         bean.inject = removeInjectedFontFamily(bean.inject);
                     }
                 }
@@ -1181,7 +1183,7 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
             }
         }
         matcher.appendTail(result);
-        return result.toString().replaceAll("\\s{2,}", " ").trim();
+        return result.toString().trim();
     }
 
     public void setProjectSettings(ProjectSettings settings) {
