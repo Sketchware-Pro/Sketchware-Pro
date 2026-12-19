@@ -325,26 +325,41 @@ public class ProjectFontsFragment extends qA {
         }
 
         int importedCount = 0;
+        int conflictCount = 0;
+        int failedCount = 0;
+        int unsupportedCount = 0;
         for (ProjectResourceBean resourceBean : resourceBeans) {
             if (findResFontFile(resourceBean.resName) != null) {
+                conflictCount++;
                 continue;
             }
 
-            String extension = FileUtil.getFileExtension(resourceBean.resFullName);
+            String extension = FileUtil.getFileExtension(resourceBean.resFullName).toLowerCase(Locale.ROOT);
             if (extension.isEmpty()) {
                 extension = "ttf";
             }
-            File destination = new File(fontDir, resourceBean.resName + "." + extension.toLowerCase(Locale.ROOT));
+            if (!FontUtil.isFontExtension(extension)) {
+                unsupportedCount++;
+                Log.e("ProjectFontsFragment", "Unsupported font extension for res/font import: " + resourceBean.resFullName);
+                continue;
+            }
+            File destination = new File(fontDir, resourceBean.resName + "." + extension);
             if (FileUtil.copyFileChecked(resourceBean.resFullName, destination.getAbsolutePath())) {
                 importedCount++;
             } else {
+                failedCount++;
                 Log.e("ProjectFontsFragment", "Failed to import font to res/font: " + destination);
             }
         }
 
-        if (importedCount == 0) {
+        if (failedCount > 0 || unsupportedCount > 0) {
+            String message = importedCount > 0
+                    ? "Imported " + importedCount + " font(s); " + (failedCount + unsupportedCount) + " failed or unsupported"
+                    : "Couldn't import font(s) to res/font (" + (failedCount + unsupportedCount) + " failed or unsupported)";
+            SketchwareUtil.toastError(message);
+        } else if (importedCount == 0 && conflictCount > 0) {
             SketchwareUtil.toast(Helper.getResString(R.string.common_message_name_unavailable));
-        } else {
+        } else if (importedCount > 0) {
             SketchwareUtil.toast(Helper.getResString(R.string.design_manager_message_import_complete));
         }
 
@@ -655,6 +670,7 @@ public class ProjectFontsFragment extends qA {
             holder.binding.chkSelect.setChecked(selected);
             holder.binding.tvFontName.setText(fontName);
 
+            holder.binding.tvFontPreview.setTypeface(Typeface.DEFAULT);
             File fontFile = findResFontFile(fontName);
             if (fontFile != null) {
                 try {
