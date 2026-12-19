@@ -23,6 +23,7 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import io.github.muntashirakon.adb.AbsAdbConnectionManager;
@@ -52,11 +53,19 @@ final class RemoteAdbClient extends AbsAdbConnectionManager {
             cert.setSerialNumber(new BigInteger(128, new SecureRandom()).add(BigInteger.ONE));
             cert.setIssuerDN(name);
             cert.setSubjectDN(name);
-            cert.setNotBefore(new Date(System.currentTimeMillis() - 86400000L));
-            cert.setNotAfter(new Date(System.currentTimeMillis() + 10L * 365 * 86400000));
-            cert.setPublicKey(pair.getPublic());
-            cert.setSignatureAlgorithm("SHA256withRSA");
-            certificate = cert.generate(privateKey, "SC");
+            synchronized (Locale.class) {
+                Locale previousLocale = Locale.getDefault();
+                try {
+                    Locale.setDefault(Locale.US);
+                    cert.setNotBefore(new Date(System.currentTimeMillis() - 86400000L));
+                    cert.setNotAfter(new Date(System.currentTimeMillis() + 10L * 365 * 86400000));
+                    cert.setPublicKey(pair.getPublic());
+                    cert.setSignatureAlgorithm("SHA256withRSA");
+                    certificate = cert.generate(privateKey, "SC");
+                } finally {
+                    Locale.setDefault(previousLocale);
+                }
+            }
             FileOutputStream file = identity.startWrite();
             try {
                 DataOutputStream output = new DataOutputStream(file);
