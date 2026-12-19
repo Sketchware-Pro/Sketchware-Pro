@@ -21,9 +21,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.besome.sketch.beans.ProjectResourceBean;
 import com.besome.sketch.editor.manage.common.AddResourceActivity;
 import com.besome.sketch.editor.manage.common.ResourceType;
+import com.google.android.material.tabs.TabLayout;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import a.a.a.jC;
@@ -32,10 +35,12 @@ import a.a.a.qA;
 
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
-import pro.sketchware.databinding.FrManageFontListBinding;
+import pro.sketchware.databinding.FrManageFontProjectBinding;
 import pro.sketchware.databinding.ManageFontBinding;
 import pro.sketchware.databinding.ManageFontListItemBinding;
 import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FontUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
 public class ProjectFontsFragment extends qA {
@@ -45,9 +50,15 @@ public class ProjectFontsFragment extends qA {
     public String dirPath = "";
     public oB oB;
     public ArrayList<ProjectResourceBean> projectResourceBeans;
-    private FrManageFontListBinding binding;
+    private FrManageFontProjectBinding binding;
     private fontAdapter adapter;
+    private resFontAdapter resAdapter;
     private ManageFontBinding actBinding;
+
+    private String resFontDir = "";
+    private ArrayList<String> resFontNames = new ArrayList<>();
+    private final HashSet<String> selectedResFonts = new HashSet<>();
+    public boolean isResFontTab = false;
 
     private final ActivityResultLauncher<Intent> addFontLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -64,6 +75,13 @@ public class ProjectFontsFragment extends qA {
                         }
                         SketchwareUtil.toast(Helper.getResString(R.string.design_manager_message_add_complete));
                     }
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> addResFontLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    loadResFonts();
                 }
             });
 
@@ -129,9 +147,13 @@ public class ProjectFontsFragment extends qA {
 
         if (!isSelecting) {
             projectResourceBeans.forEach(bean -> bean.isSelected = false);
+            selectedResFonts.clear();
         }
 
         adapter.notifyDataSetChanged();
+        if (resAdapter != null) {
+            resAdapter.notifyDataSetChanged();
+        }
     }
 
     public boolean isResourceNameExist(String resourceName) {
@@ -188,14 +210,32 @@ public class ProjectFontsFragment extends qA {
     }
 
     public final void toggleEmptyStateVisibility() {
-        if (projectResourceBeans.isEmpty()) {
+        updateTabVisibility();
+    }
+
+    private void updateTabVisibility() {
+        if (binding == null) {
+            return;
+        }
+
+        binding.assetContent.setVisibility(isResFontTab ? View.GONE : View.VISIBLE);
+        binding.resContent.setVisibility(isResFontTab ? View.VISIBLE : View.GONE);
+
+        if (isResFontTab) {
+            if (resFontNames.isEmpty()) {
+                binding.resTvGuide.setVisibility(View.VISIBLE);
+                binding.resFontList.setVisibility(View.GONE);
+            } else {
+                binding.resTvGuide.setVisibility(View.GONE);
+                binding.resFontList.setVisibility(View.VISIBLE);
+            }
+        } else if (projectResourceBeans.isEmpty()) {
             binding.tvGuide.setVisibility(View.VISIBLE);
             binding.fontList.setVisibility(View.GONE);
         } else {
-            binding.fontList.setVisibility(View.VISIBLE);
             binding.tvGuide.setVisibility(View.GONE);
+            binding.fontList.setVisibility(View.VISIBLE);
         }
-
     }
 
     public void toFontActivity() {
@@ -204,6 +244,101 @@ public class ProjectFontsFragment extends qA {
         intent.putExtra("sc_id", sc_id);
         intent.putStringArrayListExtra("font_names", getResourceNames());
         addFontLauncher.launch(intent);
+    }
+
+    public void loadResFonts() {
+        resFontNames = FontUtil.listResFontNames(sc_id);
+        selectedResFonts.clear();
+        if (resAdapter != null) {
+            resAdapter.notifyDataSetChanged();
+        }
+        updateTabVisibility();
+    }
+
+    public File findResFontFile(String fontName) {
+        File fontDir = new File(resFontDir);
+        File[] files = fontDir.listFiles();
+        if (files == null) {
+            return null;
+        }
+        for (File file : files) {
+            String name = file.getName();
+            int dot = name.lastIndexOf('.');
+            if (dot > 0 && name.substring(0, dot).equalsIgnoreCase(fontName)) {
+                return file;
+            }
+        }
+        return null;
+    }
+
+    public void toResFontActivity() {
+        Intent intent = new Intent(requireContext(), AddResourceActivity.class);
+        intent.putExtra(ResourceType.EXTRA_RESOURCE_TYPE, ResourceType.FONT.name());
+        intent.putExtra("sc_id", sc_id);
+        intent.putStringArrayListExtra("font_names", new ArrayList<>(resFontNames));
+        intent.putExtra("res_font_dir", resFontDir);
+        addResFontLauncher.launch(intent);
+    }
+
+    public ArrayList<ProjectResourceBean> getResFontBeans() {
+        ArrayList<ProjectResourceBean> beans = new ArrayList<>();
+        File fontDir = new File(resFontDir);
+        File[] files = fontDir.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                String name = file.getName();
+                int dot = name.lastIndexOf('.');
+                if (dot <= 0 || !file.isFile()) {
+                    continue;
+                }
+                if (FontUtil.isFontExtension(name.substring(dot + 1).toLowerCase(Locale.ROOT))) {
+                    beans.add(new ProjectResourceBean(
+                            ProjectResourceBean.PROJECT_RES_TYPE_FILE,
+                            name.substring(0, dot),
+                            file.getAbsolutePath()
+                    ));
+                }
+            }
+        }
+        return beans;
+    }
+
+    public void handleResFontImport(ArrayList<ProjectResourceBean> resourceBeans) {
+        if (resourceBeans == null || resourceBeans.isEmpty()) {
+            return;
+        }
+
+        File fontDir = new File(resFontDir);
+        if (!fontDir.exists() && !fontDir.mkdirs()) {
+            SketchwareUtil.toastError("Couldn't create res/font folder");
+            return;
+        }
+
+        int importedCount = 0;
+        for (ProjectResourceBean resourceBean : resourceBeans) {
+            if (findResFontFile(resourceBean.resName) != null) {
+                continue;
+            }
+
+            String extension = FileUtil.getFileExtension(resourceBean.resFullName);
+            if (extension.isEmpty()) {
+                extension = "ttf";
+            }
+            File destination = new File(fontDir, resourceBean.resName + "." + extension.toLowerCase(Locale.ROOT));
+            try {
+                FileUtil.copyFile(resourceBean.resFullName, destination.getAbsolutePath());
+                importedCount++;
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (importedCount == 0) {
+            SketchwareUtil.toast(Helper.getResString(R.string.common_message_name_unavailable));
+        } else {
+            SketchwareUtil.toast(Helper.getResString(R.string.design_manager_message_import_complete));
+        }
+
+        loadResFonts();
     }
 
     @Override
@@ -224,6 +359,9 @@ public class ProjectFontsFragment extends qA {
             dirPath = bundle.getString("dir_path");
             projectResourceBeans = bundle.getParcelableArrayList("fonts");
         }
+
+        resFontDir = new FilePathUtil().getPathResourceFont(sc_id);
+        loadResFonts();
 
         adapter.notifyDataSetChanged();
         toggleEmptyStateVisibility();
@@ -246,7 +384,7 @@ public class ProjectFontsFragment extends qA {
     @Override
     public View onCreateView(@NonNull LayoutInflater layoutInflater, ViewGroup root, Bundle bundle) {
 
-        binding = FrManageFontListBinding.inflate(layoutInflater, root, false);
+        binding = FrManageFontProjectBinding.inflate(layoutInflater, root, false);
 
         setHasOptionsMenu(true);
 
@@ -255,9 +393,19 @@ public class ProjectFontsFragment extends qA {
         actBinding.btnDelete.setOnClickListener(view -> {
             if (isSelecting) {
 
-                for (int i = projectResourceBeans.size() - 1; i >= 0; i--) {
-                    if (projectResourceBeans.get(i).isSelected) {
-                        projectResourceBeans.remove(i);
+                if (isResFontTab) {
+                    for (String name : new ArrayList<>(selectedResFonts)) {
+                        File fontFile = findResFontFile(name);
+                        if (fontFile != null) {
+                            fontFile.delete();
+                        }
+                    }
+                    loadResFonts();
+                } else {
+                    for (int i = projectResourceBeans.size() - 1; i >= 0; i--) {
+                        if (projectResourceBeans.get(i).isSelected) {
+                            projectResourceBeans.remove(i);
+                        }
                     }
                 }
 
@@ -289,10 +437,55 @@ public class ProjectFontsFragment extends qA {
             }
         });
 
+        binding.resFontList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        resAdapter = new resFontAdapter();
+        binding.resFontList.setAdapter(resAdapter);
+
+        binding.resFontList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+
+                if (dy > 2) {
+                    if (actBinding.fab.isEnabled()) {
+                        actBinding.fab.hide();
+                    }
+                } else if (dy < -2) {
+                    if (actBinding.fab.isEnabled()) {
+                        actBinding.fab.show();
+                    }
+                }
+            }
+        });
+
+        binding.fontTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                isResFontTab = tab.getPosition() == 1;
+                if (isResFontTab) {
+                    loadResFonts();
+                } else {
+                    updateTabVisibility();
+                }
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
+
         actBinding.fab.setVisibility(View.VISIBLE);
         actBinding.fab.setOnClickListener(view -> {
             setSelectingMode(false);
-            toFontActivity();
+            if (isResFontTab) {
+                toResFontActivity();
+            } else {
+                toFontActivity();
+            }
         });
 
         return binding.getRoot();
@@ -303,9 +496,11 @@ public class ProjectFontsFragment extends qA {
         super.onDestroyView();
         if (binding != null) {
             binding.fontList.setAdapter(null);
+            binding.resFontList.setAdapter(null);
         }
         binding = null;
         actBinding = null;
+        resAdapter = null;
     }
 
     @Override
@@ -409,6 +604,101 @@ public class ProjectFontsFragment extends qA {
                     boolean newState = !binding.chkSelect.isChecked();
                     binding.chkSelect.setChecked(newState);
                     projectResourceBeans.get(selectedPosition).isSelected = newState;
+
+                    return false;
+                });
+            }
+        }
+    }
+
+    public class resFontAdapter extends RecyclerView.Adapter<resFontAdapter.ViewHolder> {
+        public int selectedPosition;
+
+        public resFontAdapter() {
+            selectedPosition = -1;
+        }
+
+        @Override
+        public int getItemCount() {
+            return resFontNames.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            String fontName = resFontNames.get(position);
+            boolean selected = selectedResFonts.contains(fontName);
+
+            if (isSelecting) {
+                holder.binding.imgFont.setVisibility(View.GONE);
+                holder.binding.deleteImgContainer.setVisibility(View.VISIBLE);
+            } else {
+                holder.binding.imgFont.setVisibility(View.VISIBLE);
+                holder.binding.deleteImgContainer.setVisibility(View.GONE);
+            }
+
+            if (selected) {
+                holder.binding.imgDelete.setImageResource(R.drawable.ic_checkmark_green_48dp);
+            } else {
+                holder.binding.imgDelete.setImageResource(R.drawable.ic_trashcan_white_48dp);
+            }
+
+            holder.binding.chkSelect.setChecked(selected);
+            holder.binding.tvFontName.setText(fontName);
+
+            File fontFile = findResFontFile(fontName);
+            if (fontFile != null) {
+                try {
+                    holder.binding.tvFontPreview.setTypeface(Typeface.createFromFile(fontFile));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            ManageFontListItemBinding itemBinding = ManageFontListItemBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+            return new ViewHolder(itemBinding);
+        }
+
+        public class ViewHolder extends RecyclerView.ViewHolder {
+            public ManageFontListItemBinding binding;
+
+            public ViewHolder(ManageFontListItemBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
+
+                binding.tvFontPreview.setText(Helper.getResString(R.string.common_word_preview));
+                binding.chkSelect.setVisibility(View.GONE);
+
+                binding.layoutItem.setOnClickListener(view -> {
+                    selectedPosition = getLayoutPosition();
+
+                    if (isSelecting) {
+                        String fontName = resFontNames.get(selectedPosition);
+                        boolean newState = !binding.chkSelect.isChecked();
+                        binding.chkSelect.setChecked(newState);
+                        if (newState) {
+                            selectedResFonts.add(fontName);
+                        } else {
+                            selectedResFonts.remove(fontName);
+                        }
+                        notifyItemChanged(selectedPosition);
+                    }
+                });
+
+                binding.layoutItem.setOnLongClickListener(view -> {
+                    setSelectingMode(true);
+                    selectedPosition = getLayoutPosition();
+
+                    String fontName = resFontNames.get(selectedPosition);
+                    boolean newState = !selectedResFonts.contains(fontName);
+                    if (newState) {
+                        selectedResFonts.add(fontName);
+                    } else {
+                        selectedResFonts.remove(fontName);
+                    }
+                    binding.chkSelect.setChecked(newState);
 
                     return false;
                 });
