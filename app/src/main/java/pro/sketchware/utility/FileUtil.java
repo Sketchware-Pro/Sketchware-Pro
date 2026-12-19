@@ -278,6 +278,28 @@ public class FileUtil {
         }
     }
 
+    public static boolean copyFileChecked(String sourcePath, String destPath) {
+        File source = new File(sourcePath);
+        if (!source.isFile()) {
+            return false;
+        }
+
+        try (FileInputStream fis = new FileInputStream(source);
+             FileOutputStream fos = new FileOutputStream(new File(destPath), false)) {
+            byte[] buffer = new byte[32768];
+            int length;
+
+            while ((length = fis.read(buffer)) > 0) {
+                fos.write(buffer, 0, length);
+            }
+            return true;
+        } catch (IOException e) {
+            new File(destPath).delete();
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     /**
      * Copies an entire directory, recursively.
      *
