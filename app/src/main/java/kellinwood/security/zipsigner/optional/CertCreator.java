@@ -12,6 +12,7 @@ import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Date;
+import java.util.Locale;
 
 import kellinwood.security.zipsigner.KeySet;
 
@@ -115,14 +116,23 @@ public class CertCreator {
             }
             v3CertGen.setSerialNumber(serialNumber);
             v3CertGen.setIssuerDN( principal);
-            v3CertGen.setNotBefore(new Date(System.currentTimeMillis() - 1000L * 60L * 60L * 24L * 30L));
-            v3CertGen.setNotAfter(new Date(System.currentTimeMillis() + (1000L * 60L * 60L * 24L * 366L * (long)certValidityYears)));
-            v3CertGen.setSubjectDN(principal);
+            X509Certificate PKCertificate;
+            synchronized (Locale.class) {
+                Locale previousLocale = Locale.getDefault();
+                try {
+                    Locale.setDefault(Locale.US);
+                    v3CertGen.setNotBefore(new Date(System.currentTimeMillis() - 1000L * 60L * 60L * 24L * 30L));
+                    v3CertGen.setNotAfter(new Date(System.currentTimeMillis() + (1000L * 60L * 60L * 24L * 366L * (long)certValidityYears)));
+                    v3CertGen.setSubjectDN(principal);
 
-            v3CertGen.setPublicKey(KPair.getPublic());
-            v3CertGen.setSignatureAlgorithm(certSignatureAlgorithm);
+                    v3CertGen.setPublicKey(KPair.getPublic());
+                    v3CertGen.setSignatureAlgorithm(certSignatureAlgorithm);
 
-            X509Certificate PKCertificate = v3CertGen.generate(KPair.getPrivate(),"BC");
+                    PKCertificate = v3CertGen.generate(KPair.getPrivate(),"BC");
+                } finally {
+                    Locale.setDefault(previousLocale);
+                }
+            }
 
             KeySet keySet = new KeySet();
             keySet.setName(keyName);
