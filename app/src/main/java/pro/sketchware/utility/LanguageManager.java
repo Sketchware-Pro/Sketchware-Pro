@@ -19,6 +19,7 @@ public class LanguageManager {
     public static final String LANGUAGE_ENGLISH = "en";
     public static final String LANGUAGE_TURKISH = "tr";
     public static final String LANGUAGE_PERSIAN = "fa";
+    public static final String LANGUAGE_PASHTO = "ps";
     private static final String LANGUAGE_PREF = "languagedata";
     private static final String LANGUAGE_KEY = "language";
 
