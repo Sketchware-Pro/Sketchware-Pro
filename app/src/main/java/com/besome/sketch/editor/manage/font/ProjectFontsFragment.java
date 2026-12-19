@@ -262,9 +262,18 @@ public class ProjectFontsFragment extends qA {
             return null;
         }
         for (File file : files) {
+            if (!file.isFile()) {
+                continue;
+            }
             String name = file.getName();
             int dot = name.lastIndexOf('.');
-            if (dot > 0 && name.substring(0, dot).equalsIgnoreCase(fontName)) {
+            if (dot <= 0) {
+                continue;
+            }
+            if (!FontUtil.isFontExtension(name.substring(dot + 1).toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            if (name.substring(0, dot).equalsIgnoreCase(fontName)) {
                 return file;
             }
         }
