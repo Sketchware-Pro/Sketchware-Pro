@@ -39,12 +39,13 @@ import pro.sketchware.R;
 import pro.sketchware.utility.FontUtil;
 import pro.sketchware.utility.InjectAttributeHandler;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickListener {
 
-    private static final Pattern FONT_FAMILY_INJECT_PATTERN =
-            Pattern.compile("\\s*android:fontFamily=(\"[^\"]*\"|'[^']*')");
+    private static final Pattern INJECT_ATTR_PATTERN =
+            Pattern.compile("([\\w:.-]+)\\s*=\\s*(?:\"[^\"]*\"|'[^']*')");
     private final boolean b = false;
     private final HashMap<String, View> f = new HashMap<>();
     private String sc_id;
@@ -958,9 +959,9 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                         bean.parentAttributes.remove("android:fontFamily");
                     } else {
                         bean.parentAttributes.put("android:fontFamily", "@font/" + value);
-                        if (new InjectAttributeHandler(bean).contains("fontFamily")) {
-                            bean.inject = FONT_FAMILY_INJECT_PATTERN.matcher(bean.inject).replaceAll("");
-                        }
+                    }
+                    if (new InjectAttributeHandler(bean).contains("fontFamily")) {
+                        bean.inject = removeInjectedFontFamily(bean.inject);
                     }
                 }
             } else if (view instanceof PropertySizeItem sizeItem) {
@@ -1165,6 +1166,23 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
         }
     }
 
+
+    private static String removeInjectedFontFamily(String inject) {
+        if (inject == null || inject.isEmpty()) {
+            return inject;
+        }
+        Matcher matcher = INJECT_ATTR_PATTERN.matcher(inject);
+        StringBuffer result = new StringBuffer();
+        while (matcher.find()) {
+            if ("android:fontFamily".equals(matcher.group(1))) {
+                matcher.appendReplacement(result, "");
+            } else {
+                matcher.appendReplacement(result, Matcher.quoteReplacement(matcher.group(0)));
+            }
+        }
+        matcher.appendTail(result);
+        return result.toString().replaceAll("\\s{2,}", " ").trim();
+    }
 
     public void setProjectSettings(ProjectSettings settings) {
         this.settings = settings;
