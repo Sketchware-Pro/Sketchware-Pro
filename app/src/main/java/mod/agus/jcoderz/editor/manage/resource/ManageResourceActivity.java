@@ -121,11 +121,11 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
             new File(resPath, "anim").mkdirs();
             new File(resPath, "drawable").mkdirs();
             new File(resPath, "drawable-xhdpi").mkdirs();
-            new File(resPath, "font").mkdirs();
             new File(resPath, "layout").mkdirs();
             new File(resPath, "menu").mkdirs();
             new File(resPath, "values").mkdirs();
         }
+        new File(resPath, "font").mkdirs();
         temp = resPath;
         handleAdapter(temp);
         handleFab();
