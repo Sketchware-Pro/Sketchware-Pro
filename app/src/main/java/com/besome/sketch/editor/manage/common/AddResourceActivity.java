@@ -57,6 +57,7 @@ import pro.sketchware.databinding.ManageResourceAddBinding;
 import pro.sketchware.lib.validator.FontNameValidator;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FontUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
 /**
@@ -1025,9 +1026,14 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
     }
 
     private void saveFontToResDir(String fontName, String pickedFontFilePath) {
-        String extension = FileUtil.getFileExtension(pickedFontFilePath);
+        String extension = FileUtil.getFileExtension(pickedFontFilePath).toLowerCase(Locale.ROOT);
         if (extension.isEmpty()) {
             extension = "ttf";
+        }
+        if (!FontUtil.isFontExtension(extension)) {
+            Log.e("AddResourceActivity", "Unsupported font file extension: " + extension);
+            SketchwareUtil.toastError("Unsupported font file: use .ttf, .otf or .ttc");
+            return;
         }
 
         File fontDir = new File(resFontDir);
@@ -1037,11 +1043,9 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
             return;
         }
 
-        File destination = new File(fontDir, fontName + "." + extension.toLowerCase(Locale.ROOT));
-        try {
-            FileUtil.copyFile(pickedFontFilePath, destination.getAbsolutePath());
-        } catch (Exception e) {
-            Log.e("AddResourceActivity", "Failed to save font to res/font", e);
+        File destination = new File(fontDir, fontName + "." + extension);
+        if (!FileUtil.copyFileChecked(pickedFontFilePath, destination.getAbsolutePath())) {
+            Log.e("AddResourceActivity", "Failed to save font to res/font: " + destination);
             SketchwareUtil.toastError("Couldn't add font to res/font");
             return;
         }
