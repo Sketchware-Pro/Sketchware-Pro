@@ -958,6 +958,9 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                         bean.parentAttributes.remove("android:fontFamily");
                     } else {
                         bean.parentAttributes.put("android:fontFamily", "@font/" + value);
+                        if (new InjectAttributeHandler(bean).contains("android:fontFamily")) {
+                            bean.inject = FONT_FAMILY_INJECT_PATTERN.matcher(bean.inject).replaceAll("");
+                        }
                     }
                 }
             } else if (view instanceof PropertySizeItem sizeItem) {
