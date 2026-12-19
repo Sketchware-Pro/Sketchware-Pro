@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -334,10 +335,10 @@ public class ProjectFontsFragment extends qA {
                 extension = "ttf";
             }
             File destination = new File(fontDir, resourceBean.resName + "." + extension.toLowerCase(Locale.ROOT));
-            try {
-                FileUtil.copyFile(resourceBean.resFullName, destination.getAbsolutePath());
+            if (FileUtil.copyFileChecked(resourceBean.resFullName, destination.getAbsolutePath())) {
                 importedCount++;
-            } catch (Exception ignored) {
+            } else {
+                Log.e("ProjectFontsFragment", "Failed to import font to res/font: " + destination);
             }
         }
 
