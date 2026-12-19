@@ -176,7 +176,7 @@
     <string name="design_manager_change_name_button">تغییر نام</string>
     <string name="design_manager_font_description_guide_add_font">فایل‌های فونت با پسوند .ttf اضافه کنید</string>
     <string name="design_manager_font_description_guide_add_font_res">برای استفاده از ویژگی fontFamily، فایل‌های فونت را در res/font اضافه کنید</string>
-    <string name="design_manager_font_nav_asset">سروانه</string>
+    <string name="design_manager_font_nav_asset">دارایی‌ها</string>
     <string name="design_manager_font_nav_res">Res/font</string>
     <string name="design_manager_font_hint_enter_font_name">نام فونت را وارد کنید</string>
     <string name="design_manager_font_title_add_font">افزودن فونت</string>
