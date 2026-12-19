@@ -11,6 +11,7 @@ import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Date;
+import java.util.Locale;
 
 import kellinwood.security.zipsigner.optional.KeyStoreFileManager;
 
@@ -93,12 +94,20 @@ public final class StrongKeyStoreCreator {
         generator.setSubjectDN(principal);
 
         long now = System.currentTimeMillis();
-        generator.setNotBefore(new Date(now - 24L * 60L * 60L * 1000L)); // 1 day back to absorb clock skew
-        generator.setNotAfter(new Date(now + MILLIS_PER_YEAR * validityYears));
+        synchronized (Locale.class) {
+            Locale previousLocale = Locale.getDefault();
+            try {
+                Locale.setDefault(Locale.US);
+                generator.setNotBefore(new Date(now - 24L * 60L * 60L * 1000L)); // 1 day back to absorb clock skew
+                generator.setNotAfter(new Date(now + MILLIS_PER_YEAR * validityYears));
 
-        generator.setPublicKey(keyPair.getPublic());
-        generator.setSignatureAlgorithm(CERT_SIGNATURE_ALGORITHM);
+                generator.setPublicKey(keyPair.getPublic());
+                generator.setSignatureAlgorithm(CERT_SIGNATURE_ALGORITHM);
 
-        return generator.generate(keyPair.getPrivate());
+                return generator.generate(keyPair.getPrivate());
+            } finally {
+                Locale.setDefault(previousLocale);
+            }
+        }
     }
 }
