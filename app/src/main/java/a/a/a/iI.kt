@@ -15,6 +15,7 @@ import java.security.Security
 import java.security.cert.Certificate
 import java.security.cert.X509Certificate
 import java.util.Date
+import java.util.Locale
 import kellinwood.security.zipsigner.ZipSigner
 import kellinwood.security.zipsigner.optional.JksKeyStore
 import kellinwood.security.zipsigner.optional.LoadKeystoreException
@@ -102,12 +103,20 @@ class iI {
             }
             certGen.setSerialNumber(BigInteger.valueOf(serial.toLong()))
             certGen.setIssuerDN(principal)
-            certGen.setNotBefore(Date(System.currentTimeMillis()))
-            certGen.setNotAfter(Date(System.currentTimeMillis() + i * 31536000000L))
-            certGen.setSubjectDN(principal)
-            certGen.setPublicKey(generateKeyPair.public)
-            certGen.setSignatureAlgorithm("MD5WithRSAEncryption")
-            val cert = certGen.generateX509Certificate(generateKeyPair.private)
+            val cert = synchronized(Locale::class.java) {
+                val previousLocale = Locale.getDefault()
+                try {
+                    Locale.setDefault(Locale.US)
+                    certGen.setNotBefore(Date(System.currentTimeMillis()))
+                    certGen.setNotAfter(Date(System.currentTimeMillis() + i * 31536000000L))
+                    certGen.setSubjectDN(principal)
+                    certGen.setPublicKey(generateKeyPair.public)
+                    certGen.setSignatureAlgorithm("MD5WithRSAEncryption")
+                    certGen.generateX509Certificate(generateKeyPair.private)
+                } finally {
+                    Locale.setDefault(previousLocale)
+                }
+            }
             a = JksKeyStore()
             a.load(null, str3.toCharArray())
             a.setKeyEntry(str2, generateKeyPair.private, str3.toCharArray(), arrayOf<Certificate>(cert))
