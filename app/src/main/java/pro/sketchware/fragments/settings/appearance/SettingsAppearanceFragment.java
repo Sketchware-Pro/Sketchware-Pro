@@ -118,12 +118,13 @@ public class SettingsAppearanceFragment extends qA {
     }
 
     private void setupLanguageSetting() {
-        String[] languages = {LanguageManager.LANGUAGE_SYSTEM, LanguageManager.LANGUAGE_ENGLISH, LanguageManager.LANGUAGE_TURKISH,LanguageManager.LANGUAGE_PERSIAN};
+        String[] languages = {LanguageManager.LANGUAGE_SYSTEM, LanguageManager.LANGUAGE_ENGLISH, LanguageManager.LANGUAGE_TURKISH,LanguageManager.LANGUAGE_PERSIAN,LanguageManager.LANGUAGE_PASHTO};
         String[] labels = {
                 getString(R.string.settings_language_system),
                 getString(R.string.settings_language_english),
                 getString(R.string.settings_language_turkish),
-                getString(R.string.settings_language_persian)
+                getString(R.string.settings_language_persian),
+                getString(R.string.settings_language_pashto)
         };
         int current = Math.max(0, Arrays.asList(languages).indexOf(LanguageManager.getLanguage(requireContext())));
         binding.languageCurrent.setText(labels[current]);

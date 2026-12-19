@@ -6,4 +6,5 @@
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_turkish" translatable="false">Türkçe</string>
     <string name="settings_language_persian" translatable="false">فارسی</string>
+    <string name="settings_language_pashto" translatable="false">پښتو</string>
 </resources>
