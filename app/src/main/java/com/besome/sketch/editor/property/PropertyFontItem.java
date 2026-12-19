@@ -28,9 +28,11 @@ import pro.sketchware.databinding.PropertySelectorItemBinding;
 @SuppressLint("ViewConstructor")
 public class PropertyFontItem extends RelativeLayout implements View.OnClickListener {
 
+    public static final String NONE_VALUE = "";
+
     public PropertySelectorItemBinding binding;
     private String key = "";
-    private String value = "none";
+    private String value = NONE_VALUE;
     private TextView tvName;
     private TextView tvValue;
     private ImageView imgLeftIcon;
@@ -46,9 +48,13 @@ public class PropertyFontItem extends RelativeLayout implements View.OnClickList
     }
 
     private RadioButton a(String fontName) {
+        return a(fontName, fontName);
+    }
+
+    private RadioButton a(String text, String tag) {
         RadioButton radioButton = new RadioButton(getContext());
-        radioButton.setText(fontName);
-        radioButton.setTag(fontName);
+        radioButton.setText(text);
+        radioButton.setTag(tag);
         LinearLayout.LayoutParams layoutParams =
                 new LinearLayout.LayoutParams(-1, (int) (wB.a(getContext(), 1.0F) * 40.0F));
         radioButton.setGravity(19);
@@ -63,7 +69,7 @@ public class PropertyFontItem extends RelativeLayout implements View.OnClickList
         PropertyPopupSelectorSingleBinding propertyBinding =
                 PropertyPopupSelectorSingleBinding.inflate(((Activity) getContext()).getLayoutInflater());
         RadioGroup rgContent = propertyBinding.rgContent;
-        rgContent.addView(a("none"));
+        rgContent.addView(a("none", NONE_VALUE));
 
         for (String fontName : fonts) {
             rgContent.addView(a(fontName));
@@ -127,11 +133,8 @@ public class PropertyFontItem extends RelativeLayout implements View.OnClickList
     }
 
     public void setValue(String value) {
-        if (TextUtils.isEmpty(value)) {
-            value = "none";
-        }
-        this.value = value;
-        tvValue.setText(value);
+        this.value = TextUtils.isEmpty(value) ? NONE_VALUE : value;
+        tvValue.setText(this.value.isEmpty() ? "none" : this.value);
     }
 
     public void setFonts(ArrayList<String> fonts) {

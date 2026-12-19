@@ -37,8 +37,14 @@ import mod.hey.studios.project.ProjectSettings;
 import mod.pranav.viewbinding.ViewBindingBuilder;
 import pro.sketchware.R;
 import pro.sketchware.utility.FontUtil;
+import pro.sketchware.utility.InjectAttributeHandler;
+
+import java.util.regex.Pattern;
 
 public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickListener {
+
+    private static final Pattern FONT_FAMILY_INJECT_PATTERN =
+            Pattern.compile("\\s*android:fontFamily=(\"[^\"]*\"|'[^']*')");
     private final boolean b = false;
     private final HashMap<String, View> f = new HashMap<>();
     private String sc_id;
@@ -442,13 +448,13 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
 
     private String getFontValue(ViewBean bean) {
         if (bean.parentAttributes == null) {
-            return "none";
+            return PropertyFontItem.NONE_VALUE;
         }
         String fontFamily = bean.parentAttributes.get("android:fontFamily");
         if (fontFamily != null && fontFamily.startsWith("@font/")) {
             return fontFamily.substring("@font/".length());
         }
-        return "none";
+        return PropertyFontItem.NONE_VALUE;
     }
 
     private void setupImageAndTransformProperties(ViewBean bean) {
@@ -948,7 +954,7 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                         bean.parentAttributes = new HashMap<>();
                     }
                     String value = fontItem.getValue();
-                    if ("none".equals(value)) {
+                    if (PropertyFontItem.NONE_VALUE.equals(value)) {
                         bean.parentAttributes.remove("android:fontFamily");
                     } else {
                         bean.parentAttributes.put("android:fontFamily", "@font/" + value);
