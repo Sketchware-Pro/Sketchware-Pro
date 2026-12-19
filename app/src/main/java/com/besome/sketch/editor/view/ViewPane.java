@@ -1393,17 +1393,17 @@ public class ViewPane extends RelativeLayout {
         if (textFont != null && !textFont.isEmpty()) {
             if (textFont.startsWith("@font/")) {
                 textFont = textFont.substring(6);
-                String textFontPath =
-                        new ResourceUtil(sc_id, "font").getResourcePathFromName(textFont);
                 Typeface typeface = null;
-                if (textFontPath != null
-                        && !textFontPath.isEmpty()
-                        && new File(textFontPath).exists()) {
-                    try {
+                try {
+                    String textFontPath =
+                            new ResourceUtil(sc_id, "font").getResourcePathFromName(textFont);
+                    if (textFontPath != null
+                            && !textFontPath.isEmpty()
+                            && new File(textFontPath).exists()) {
                         typeface = Typeface.createFromFile(textFontPath);
-                    } catch (Exception e) {
-                        Log.e("ViewPane", "Failed to load preview font: " + textFontPath, e);
                     }
+                } catch (Exception e) {
+                    Log.e("ViewPane", "Failed to load preview font: " + textFont, e);
                 }
                 textView.setTypeface(typeface, viewBean.text.textType);
             } else {
