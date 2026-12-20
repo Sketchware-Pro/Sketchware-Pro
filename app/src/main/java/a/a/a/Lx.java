@@ -49,7 +49,16 @@ public class Lx {
 
     /** True when a local library already supplies a Maven replacement for a built-in module. */
     private static boolean localLibraryProvidesMavenDependency(String scId, String coordinatePrefix) {
-        for (HashMap<String, Object> library : new ManageLocalLibrary(scId).list) {
+        String localLibFile = FileUtil.getExternalStorageDir() + "/.sketchware/data/" + scId + "/local_library";
+        String fileContent = FileUtil.readFile(localLibFile);
+        if (fileContent.isEmpty()) {
+            return false;
+        }
+        ArrayList<HashMap<String, Object>> localLibraries = new Gson().fromJson(fileContent, Helper.TYPE_MAP_LIST);
+        if (localLibraries == null) {
+            return false;
+        }
+        for (HashMap<String, Object> library : localLibraries) {
             Object dependency = library.get("dependency");
             if (dependency instanceof String coordinate && coordinate.startsWith(coordinatePrefix)) {
                 return true;
