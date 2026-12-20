@@ -228,7 +228,7 @@ class DependencyResolver(
                 dep.downloadTo(File(path.toString()))
             } catch (e: Exception) {
                 callback.onDownloadError(dep, e)
-                return@forEach
+                return@runBlocking
             }
 
             if (dep.extension == "aar") {
