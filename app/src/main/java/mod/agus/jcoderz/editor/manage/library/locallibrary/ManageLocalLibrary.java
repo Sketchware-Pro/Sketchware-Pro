@@ -44,6 +44,7 @@ public class ManageLocalLibrary {
 
                     // fall-through to shared error handler
                 } else {
+                    list.removeIf(this::isMissingLocalLibrary);
                     return;
                 }
             } catch (JsonParseException e) {
@@ -53,6 +54,25 @@ public class ManageLocalLibrary {
             SketchwareUtil.toastError(Helper.getResString(R.string.manage_local_library_invalid_local_lib_config));
         }
         list = new ArrayList<>();
+    }
+
+    private boolean isMissingLocalLibrary(HashMap<String, Object> localLibrary) {
+        String[] pathKeys = {"dexPath", "jarPath", "resPath", "manifestPath", "pgRulesPath", "assetsPath"};
+        boolean hasAnyPath = false;
+        for (String key : pathKeys) {
+            Object value = localLibrary.get(key);
+            if (value instanceof String path && !path.isEmpty()) {
+                hasAnyPath = true;
+                if (new File(path).exists()) {
+                    return false;
+                }
+            }
+        }
+        if (hasAnyPath) {
+            LogUtil.w(getClass().getSimpleName(), "Skipping missing local library: " + localLibrary.get("name"));
+            return true;
+        }
+        return false;
     }
 
     public ArrayList<String> getAssets() {
