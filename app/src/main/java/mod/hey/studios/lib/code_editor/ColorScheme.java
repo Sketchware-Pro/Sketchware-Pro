@@ -51,13 +51,13 @@ public class ColorScheme {
         list.add(new ColorScheme(Pattern.compile("\\b([A-Z]\\w+)\\b"),
                 theme.classColor()));
 
-        list.add(new ColorScheme(Pattern.compile("[(),;<>{}*]*"),
+        list.add(new ColorScheme(Pattern.compile("[(),;<>{}*]+"),
                 theme.symbolsColor()));
 
         list.add(new ColorScheme(Pattern.compile("\"(.*?)\"|'(.*?)'|\\b([0-9]+)\\b"),
                 theme.stringsNumbersColor()));
 
-        list.add(new ColorScheme(Pattern.compile("/\\*(?:.|[\\n\\r])*?\\*/|//.*"),
+        list.add(new ColorScheme(Pattern.compile("/\\*[\\s\\S]*?\\*/|//.*"),
                 theme.commentsColor()));
 
         return list;
@@ -69,13 +69,13 @@ public class ColorScheme {
         list.add(new ColorScheme(Pattern.compile("<(/)?[A-Za-z_.]+(/)?(>)?"),
                 theme.classColor()));
 
-        list.add(new ColorScheme(Pattern.compile("[(),;<>{}*]*"),
+        list.add(new ColorScheme(Pattern.compile("[(),;<>{}*]+"),
                 theme.symbolsColor()));
 
         list.add(new ColorScheme(Pattern.compile("\"(.*?)\"|'(.*?)'"),
                 theme.stringsNumbersColor()));
 
-        list.add(new ColorScheme(Pattern.compile("<!--(?:.|[\\n\\r])*?-->"),
+        list.add(new ColorScheme(Pattern.compile("<!--[\\s\\S]*?-->"),
                 theme.commentsColor()));
 
         return list;
