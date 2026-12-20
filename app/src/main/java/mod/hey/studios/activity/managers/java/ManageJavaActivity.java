@@ -369,7 +369,7 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     }
 
     private static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName) {
-        Matcher matcher = Pattern.compile(PACKAGE_DECL_REGEX).matcher(content);
+        Matcher matcher = Pattern.compile("^\\s*package\\s+[\\w.]+\\s*(?:;|\\R)", Pattern.MULTILINE).matcher(content);
         if (matcher.find()) {
             return content.substring(0, matcher.end())
                     + content.substring(matcher.end()).replace(oldName, newName);
