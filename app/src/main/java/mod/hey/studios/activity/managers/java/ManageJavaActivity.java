@@ -301,21 +301,50 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
         var renameOccurrencesCheckBox = dialogBinding.renameOccurrencesCheckBox;
 
         var dialog = new MaterialAlertDialogBuilder(this).setTitle(Helper.getResString(R.string.manage_assets_rename_item_title, filesAdapter.getFileName(position))).setView(dialogBinding.getRoot()).setNegativeButton(R.string.common_word_cancel, (dialogInterface, i) -> dialogInterface.dismiss()).setPositiveButton(R.string.assets_manager_rename, (dialogInterface, i) -> {
-            if (!Helper.getText(inputText).isEmpty()) {
-                if (!filesAdapter.isFolder(position)) {
-                    if (frc.getJavaManifestList().contains(filesAdapter.getFullName(position))) {
-                        frc.getJavaManifestList().remove(filesAdapter.getFullName(position));
+            String newName = Helper.getText(inputText).trim();
+            if (!newName.isEmpty()) {
+                String oldPath = filesAdapter.getItem(position);
+                String newPath = new File(current_path, newName).getAbsolutePath();
+                boolean isFolder = filesAdapter.isFolder(position);
+                String oldFullName = filesAdapter.getFullName(position);
+                String oldNameWoExt = filesAdapter.getFileNameWoExt(position);
+                String newNameWoExt = FileUtil.getFileNameNoExtension(newName);
+                String newFullName = oldFullName.endsWith(oldNameWoExt)
+                        ? oldFullName.substring(0, oldFullName.length() - oldNameWoExt.length()) + newNameWoExt
+                        : newNameWoExt;
+                boolean renameOccurrences = !isFolder && renameOccurrencesCheckBox.isChecked();
+
+                if (!FileUtil.renameFile(oldPath, newPath)) {
+                    SketchwareUtil.toastError(Helper.getResString(R.string.common_error_unknown));
+                    dialogInterface.dismiss();
+                    return;
+                }
+
+                if (!isFolder) {
+                    if (frc.getJavaManifestList().contains(oldFullName)) {
+                        frc.getJavaManifestList().remove(oldFullName);
+                        if (renameOccurrences) {
+                            frc.getJavaManifestList().add(newFullName);
+                        } else {
+                            SketchwareUtil.toast(Helper.getResString(R.string.manage_java_note_removed_activity_from_manifest));
+                        }
                         FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(frc.listJavaManifest));
-                        SketchwareUtil.toast(Helper.getResString(R.string.manage_java_note_removed_activity_from_manifest));
                     }
 
-                    if (renameOccurrencesCheckBox.isChecked()) {
-                        String fileContent = FileUtil.readFile(filesAdapter.getItem(position));
-                        FileUtil.writeFile(filesAdapter.getItem(position), fileContent.replaceAll(filesAdapter.getFileNameWoExt(position), FileUtil.getFileNameNoExtension(Helper.getText(inputText))));
+                    if (frc.getServiceManifestList().contains(oldFullName)) {
+                        frc.getServiceManifestList().remove(oldFullName);
+                        if (renameOccurrences) {
+                            frc.getServiceManifestList().add(newFullName);
+                        }
+                        FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(frc.listServiceManifest));
+                    }
+
+                    if (renameOccurrences && !oldNameWoExt.isEmpty()) {
+                        String fileContent = FileUtil.readFile(newPath);
+                        FileUtil.writeFile(newPath, fileContent.replace(oldNameWoExt, newNameWoExt));
                     }
                 }
 
-                FileUtil.renameFile(filesAdapter.getItem(position), new File(current_path, Helper.getText(inputText)).getAbsolutePath());
                 refresh();
                 SketchwareUtil.toast(Helper.getResString(R.string.common_word_renamed_successfully));
             }
