@@ -118,6 +118,10 @@ public class BlocksManager extends BaseAppCompatActivity {
             public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
                 oldPos = viewHolder.getBindingAdapterPosition();
                 newPos = target.getBindingAdapterPosition();
+                if (oldPos == RecyclerView.NO_POSITION || newPos == RecyclerView.NO_POSITION
+                        || oldPos >= pallet_listmap.size() || newPos >= pallet_listmap.size()) {
+                    return false;
+                }
 
                 Collections.swap(pallet_listmap, oldPos, newPos);
 
@@ -148,6 +152,7 @@ public class BlocksManager extends BaseAppCompatActivity {
 
             @Override
             public void clearView(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                super.clearView(recyclerView, viewHolder);
                 viewHolder.itemView.setAlpha(1f);
                 FileUtil.writeFile(blocks_dir, getGson().toJson(all_blocks_list));
                 FileUtil.writeFile(pallet_dir, getGson().toJson(pallet_listmap));
