@@ -374,15 +374,64 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
         inputText.requestFocus();
     }
 
-    private static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName) {
-        String identifierRegex = "(?<![\\p{L}\\p{N}_$])" + Pattern.quote(oldName) + "(?![\\p{L}\\p{N}_$])";
-        String replacement = Matcher.quoteReplacement(newName);
-        Matcher matcher = Pattern.compile("^\\s*package\\s+[\\p{L}\\p{N}_$.]+\\s*(?:;|\\R)", Pattern.MULTILINE).matcher(content);
-        if (matcher.find()) {
-            return content.substring(0, matcher.end())
-                    + content.substring(matcher.end()).replaceAll(identifierRegex, replacement);
+    static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName) {
+        if (oldName.isEmpty()) {
+            return content;
         }
-        return content.replaceAll(identifierRegex, replacement);
+        int replaceStart = findPackageStatementEnd(content);
+        StringBuilder result = new StringBuilder(content.length());
+        result.append(content, 0, replaceStart);
+        int i = replaceStart;
+        int len = content.length();
+        int oldLen = oldName.length();
+        while (i < len) {
+            int idx = content.indexOf(oldName, i);
+            if (idx < 0) {
+                result.append(content, i, len);
+                break;
+            }
+            boolean leftBoundary = idx == 0 || !Character.isJavaIdentifierPart(content.codePointBefore(idx));
+            int after = idx + oldLen;
+            boolean rightBoundary = after >= len || !Character.isJavaIdentifierPart(content.codePointAt(after));
+            if (leftBoundary && rightBoundary) {
+                result.append(content, i, idx).append(newName);
+                i = after;
+            } else {
+                result.append(content, i, idx + 1);
+                i = idx + 1;
+            }
+        }
+        return result.toString();
+    }
+
+    private static int findPackageStatementEnd(String content) {
+        Matcher matcher = Pattern.compile("^\\s*package\\s+", Pattern.MULTILINE).matcher(content);
+        if (!matcher.find()) {
+            return 0;
+        }
+        int pos = matcher.end();
+        int len = content.length();
+        while (pos < len) {
+            int cp = content.codePointAt(pos);
+            if (cp == '.' || Character.isJavaIdentifierPart(cp)) {
+                pos += Character.charCount(cp);
+            } else {
+                break;
+            }
+        }
+        while (pos < len && (content.charAt(pos) == ' ' || content.charAt(pos) == '\t')) {
+            pos++;
+        }
+        if (pos < len && content.charAt(pos) == ';') {
+            return pos + 1;
+        }
+        if (pos < len && content.charAt(pos) == '\r') {
+            pos++;
+        }
+        if (pos < len && content.charAt(pos) == '\n') {
+            pos++;
+        }
+        return pos;
     }
 
     private void showDeleteDialog(int position) {
