@@ -150,12 +150,14 @@ class DependencyResolver(
             dependencyClasspath.add(Paths.get(it))
         }
 
-        dependency.downloadTo(
-            File(downloadPath + "/${dirName(dependency)}/classes.${dependency.extension}")
-                .apply {
-                    parentFile?.mkdirs()
-                }
-        )
+        try {
+            val targetFile = File(downloadPath + "/${dirName(dependency)}/classes.${dependency.extension}")
+            targetFile.parentFile?.mkdirs()
+            dependency.downloadTo(targetFile)
+        } catch (e: Exception) {
+            callback.onDownloadError(dependency, e)
+            return@runBlocking
+        }
 
         if (dependency.extension == "aar") {
             callback.unzipping(dependency)
@@ -221,9 +223,13 @@ class DependencyResolver(
                 "classes.${dep.extension}"
             )
 
-            Files.createDirectories(path.parent)
-
-            dep.downloadTo(File(path.toString()))
+            try {
+                Files.createDirectories(path.parent)
+                dep.downloadTo(File(path.toString()))
+            } catch (e: Exception) {
+                callback.onDownloadError(dep, e)
+                return@forEach
+            }
 
             if (dep.extension == "aar") {
                 callback.unzipping(dep)
