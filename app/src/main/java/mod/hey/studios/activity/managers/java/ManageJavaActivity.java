@@ -315,6 +315,13 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                 boolean renameOccurrences = !isFolder && renameOccurrencesCheckBox.isChecked();
 
                 if (!FileUtil.renameFile(oldPath, newPath)) {
+                    File tempFile = new File(newPath + ".tmp_rename");
+                    if (!FileUtil.isExistFile(oldPath) && tempFile.exists()) {
+                        tempFile.renameTo(new File(oldPath));
+                    }
+                    if (!FileUtil.isExistFile(oldPath)) {
+                        refresh();
+                    }
                     SketchwareUtil.toastError(Helper.getResString(R.string.common_error_unknown));
                     dialogInterface.dismiss();
                     return;
@@ -333,11 +340,10 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                     }
 
                     ArrayList<String> serviceManifestList = frc.getServiceManifestList();
-                    if (serviceManifestList.contains(oldFullName)) {
+                    if (renameOccurrences && !oldFullName.equals(newFullName)
+                            && serviceManifestList.contains(oldFullName)) {
                         serviceManifestList.remove(oldFullName);
-                        if (renameOccurrences) {
-                            serviceManifestList.add(newFullName);
-                        }
+                        serviceManifestList.add(newFullName);
                         FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(serviceManifestList));
                     }
 
@@ -369,12 +375,14 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     }
 
     private static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName) {
-        Matcher matcher = Pattern.compile("^\\s*package\\s+[\\w.]+\\s*(?:;|\\R)", Pattern.MULTILINE).matcher(content);
+        String identifierRegex = "(?<![\\p{L}\\p{N}_$])" + Pattern.quote(oldName) + "(?![\\p{L}\\p{N}_$])";
+        String replacement = Matcher.quoteReplacement(newName);
+        Matcher matcher = Pattern.compile("^\\s*package\\s+[\\p{L}\\p{N}_$.]+\\s*(?:;|\\R)", Pattern.MULTILINE).matcher(content);
         if (matcher.find()) {
             return content.substring(0, matcher.end())
-                    + content.substring(matcher.end()).replace(oldName, newName);
+                    + content.substring(matcher.end()).replaceAll(identifierRegex, replacement);
         }
-        return content.replace(oldName, newName);
+        return content.replaceAll(identifierRegex, replacement);
     }
 
     private void showDeleteDialog(int position) {
