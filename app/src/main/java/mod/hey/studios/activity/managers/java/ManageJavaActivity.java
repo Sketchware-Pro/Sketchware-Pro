@@ -25,6 +25,10 @@ import com.google.gson.Gson;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -348,9 +352,13 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                     }
 
                     if (renameOccurrences && !oldNameWoExt.isEmpty()) {
-                        String fileContent = FileUtil.readFile(newPath);
-                        FileUtil.writeFile(newPath, replaceClassOccurrencesPreservingPackage(
-                                fileContent, oldNameWoExt, newNameWoExt, newPath.endsWith(".kt")));
+                        try {
+                            String fileContent = Files.readString(Paths.get(newPath), StandardCharsets.UTF_8);
+                            FileUtil.writeFile(newPath, replaceClassOccurrencesPreservingPackage(
+                                    fileContent, oldNameWoExt, newNameWoExt, newPath.endsWith(".kt")));
+                        } catch (IOException e) {
+                            SketchwareUtil.toastError(Helper.getResString(R.string.common_error_unknown));
+                        }
                     }
                 }
 
@@ -398,8 +406,12 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                 int before = content.codePointBefore(idx);
                 if (isKotlin && before == '$') {
                     int beforeDollarIdx = idx - 1;
-                    leftBoundary = beforeDollarIdx == 0
-                            || !Character.isJavaIdentifierPart(content.codePointBefore(beforeDollarIdx));
+                    if (beforeDollarIdx == 0) {
+                        leftBoundary = true;
+                    } else {
+                        int beforeDollar = content.codePointBefore(beforeDollarIdx);
+                        leftBoundary = beforeDollar != '`' && !Character.isJavaIdentifierPart(beforeDollar);
+                    }
                 } else {
                     leftBoundary = !Character.isJavaIdentifierPart(before);
                 }
@@ -418,7 +430,7 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     }
 
     private static int findPackageStatementEnd(String content) {
-        Matcher matcher = Pattern.compile("^[ \\t]*package[ \\t]+", Pattern.MULTILINE).matcher(content);
+        Matcher matcher = Pattern.compile("^[ \\t\\f]*package\\s+", Pattern.MULTILINE).matcher(content);
         if (!matcher.find()) {
             return 0;
         }
