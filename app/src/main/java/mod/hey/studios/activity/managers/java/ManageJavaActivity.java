@@ -349,7 +349,8 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
 
                     if (renameOccurrences && !oldNameWoExt.isEmpty()) {
                         String fileContent = FileUtil.readFile(newPath);
-                        FileUtil.writeFile(newPath, replaceClassOccurrencesPreservingPackage(fileContent, oldNameWoExt, newNameWoExt));
+                        FileUtil.writeFile(newPath, replaceClassOccurrencesPreservingPackage(
+                                fileContent, oldNameWoExt, newNameWoExt, newPath.endsWith(".kt")));
                     }
                 }
 
@@ -374,7 +375,7 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
         inputText.requestFocus();
     }
 
-    static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName) {
+    static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName, boolean isKotlin) {
         if (oldName.isEmpty()) {
             return content;
         }
@@ -390,7 +391,19 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                 result.append(content, i, len);
                 break;
             }
-            boolean leftBoundary = idx == 0 || !Character.isJavaIdentifierPart(content.codePointBefore(idx));
+            boolean leftBoundary;
+            if (idx == 0) {
+                leftBoundary = true;
+            } else {
+                int before = content.codePointBefore(idx);
+                if (isKotlin && before == '$') {
+                    int beforeDollarIdx = idx - 1;
+                    leftBoundary = beforeDollarIdx == 0
+                            || !Character.isJavaIdentifierPart(content.codePointBefore(beforeDollarIdx));
+                } else {
+                    leftBoundary = !Character.isJavaIdentifierPart(before);
+                }
+            }
             int after = idx + oldLen;
             boolean rightBoundary = after >= len || !Character.isJavaIdentifierPart(content.codePointAt(after));
             if (leftBoundary && rightBoundary) {
@@ -405,7 +418,7 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     }
 
     private static int findPackageStatementEnd(String content) {
-        Matcher matcher = Pattern.compile("^\\s*package\\s+", Pattern.MULTILINE).matcher(content);
+        Matcher matcher = Pattern.compile("^[ \\t]*package[ \\t]+", Pattern.MULTILINE).matcher(content);
         if (!matcher.find()) {
             return 0;
         }
