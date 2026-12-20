@@ -38,14 +38,7 @@ class KotlinCompiler(
         // Output in the same place as ecj, makes everything easier
         val mClassOutput = File(workspace.compiledClassesPath).apply { mkdirs() }
 
-        val arguments = mutableListOf<String>().apply {
-            // Classpath
-            add("-cp")
-            add(builder.getClasspath())
-
-            // Sources (.java & .kt)
-            addAll(filesToCompile.map { it.absolutePath })
-        }
+        val arguments = filesToCompile.map { it.absolutePath }
 
         val compiler = K2JVMCompiler()
         val collector = DiagnosticCollector()
@@ -58,6 +51,7 @@ class KotlinCompiler(
             noReflect = true
             noStdlib = true
 
+            classpath = builder.getClasspath()
             kotlinHome = mKotlinHome.absolutePath
             destination = mClassOutput.absolutePath
             pluginClasspaths = plugins
