@@ -321,27 +321,29 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                 }
 
                 if (!isFolder) {
-                    if (frc.getJavaManifestList().contains(oldFullName)) {
-                        frc.getJavaManifestList().remove(oldFullName);
+                    ArrayList<String> javaManifestList = frc.getJavaManifestList();
+                    if (javaManifestList.contains(oldFullName)) {
+                        javaManifestList.remove(oldFullName);
                         if (renameOccurrences) {
-                            frc.getJavaManifestList().add(newFullName);
+                            javaManifestList.add(newFullName);
                         } else {
                             SketchwareUtil.toast(Helper.getResString(R.string.manage_java_note_removed_activity_from_manifest));
                         }
-                        FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(frc.listJavaManifest));
+                        FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(javaManifestList));
                     }
 
-                    if (frc.getServiceManifestList().contains(oldFullName)) {
-                        frc.getServiceManifestList().remove(oldFullName);
+                    ArrayList<String> serviceManifestList = frc.getServiceManifestList();
+                    if (serviceManifestList.contains(oldFullName)) {
+                        serviceManifestList.remove(oldFullName);
                         if (renameOccurrences) {
-                            frc.getServiceManifestList().add(newFullName);
+                            serviceManifestList.add(newFullName);
                         }
-                        FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(frc.listServiceManifest));
+                        FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(serviceManifestList));
                     }
 
                     if (renameOccurrences && !oldNameWoExt.isEmpty()) {
                         String fileContent = FileUtil.readFile(newPath);
-                        FileUtil.writeFile(newPath, fileContent.replace(oldNameWoExt, newNameWoExt));
+                        FileUtil.writeFile(newPath, replaceClassOccurrencesPreservingPackage(fileContent, oldNameWoExt, newNameWoExt));
                     }
                 }
 
@@ -364,6 +366,15 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
 
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         inputText.requestFocus();
+    }
+
+    private static String replaceClassOccurrencesPreservingPackage(String content, String oldName, String newName) {
+        Matcher matcher = Pattern.compile(PACKAGE_DECL_REGEX).matcher(content);
+        if (matcher.find()) {
+            return content.substring(0, matcher.end())
+                    + content.substring(matcher.end()).replace(oldName, newName);
+        }
+        return content.replace(oldName, newName);
     }
 
     private void showDeleteDialog(int position) {
