@@ -230,13 +230,13 @@ class DependencyResolver(
             if (dep.extension != "jar" && dep.extension != "aar") {
                 downloadFailed = true
                 callback.invalidPackaging(dep)
-                return@forEach
+                return@runBlocking
             }
 
             if (dep.version.isEmpty()) {
                 downloadFailed = true
                 callback.onVersionNotFound(dep)
-                return@forEach
+                return@runBlocking
             }
 
             val path = Paths.get(
@@ -269,7 +269,7 @@ class DependencyResolver(
             if (Files.notExists(jar)) {
                 downloadFailed = true
                 callback.onDependenciesNotFound(dep)
-                return@forEach
+                return@runBlocking
             }
 
             dependencyClasspath.add(jar)
