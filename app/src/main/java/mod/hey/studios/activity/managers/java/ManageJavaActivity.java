@@ -349,10 +349,11 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                         serviceManifestList.remove(oldFullName);
                         serviceManifestList.add(newFullName);
                         FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(serviceManifestList));
-                    } else if (!renameOccurrences && serviceManifestList.contains(oldFullName)) {
+                    } else if (!renameOccurrences && !oldFullName.equals(newFullName)
+                            && serviceManifestList.contains(oldFullName)) {
                         serviceManifestList.remove(oldFullName);
                         FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(serviceManifestList));
-                        SketchwareUtil.toast(Helper.getResString(R.string.manage_java_note_removed_activity_from_manifest));
+                        SketchwareUtil.toast(Helper.getResString(R.string.manage_java_removed_service_from_manifest, oldFullName));
                     }
 
                     if (renameOccurrences && !oldNameWoExt.isEmpty()) {
@@ -467,17 +468,20 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
         boolean isInManifest = frc.getJavaManifestList().contains(filesAdapter.getFullName(position));
 
         new MaterialAlertDialogBuilder(this).setTitle(Helper.getResString(R.string.common_delete_item_title, filesAdapter.getFileName(position))).setMessage((Helper.getResString(filesAdapter.isFolder(position) ? R.string.common_delete_folder_question : R.string.common_delete_file_question) + " " + (isInManifest ? Helper.getResString(R.string.manage_java_delete_removes_from_manifest) + " " : "") + Helper.getResString(R.string.common_action_cannot_be_undone))).setPositiveButton(R.string.common_word_delete, (dialog, which) -> {
-            if (!filesAdapter.isFolder(position) && isInManifest) {
-                frc.getJavaManifestList().remove(filesAdapter.getFullName(position));
-                FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(frc.listJavaManifest));
-            }
-
-            if (!filesAdapter.isFolder(position) && frc.getServiceManifestList().contains(filesAdapter.getFullName(position))) {
-                frc.getServiceManifestList().remove(filesAdapter.getFullName(position));
-                FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(frc.listServiceManifest));
-            }
-
             FileUtil.deleteFile(filesAdapter.getItem(position));
+
+            if (!filesAdapter.isFolder(position) && !FileUtil.isExistFile(filesAdapter.getItem(position))) {
+                if (isInManifest) {
+                    frc.getJavaManifestList().remove(filesAdapter.getFullName(position));
+                    FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(frc.listJavaManifest));
+                }
+
+                if (frc.getServiceManifestList().contains(filesAdapter.getFullName(position))) {
+                    frc.getServiceManifestList().remove(filesAdapter.getFullName(position));
+                    FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(frc.listServiceManifest));
+                }
+            }
+
             refresh();
             SketchwareUtil.toast(Helper.getResString(R.string.common_word_deleted_successfully));
         }).setNegativeButton(R.string.common_word_cancel, null).create().show();
