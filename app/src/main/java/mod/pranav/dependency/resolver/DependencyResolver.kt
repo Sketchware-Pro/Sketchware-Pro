@@ -296,7 +296,7 @@ class DependencyResolver(
         callback.onTaskCompleted(
             // dirName, not the bare name: downloads/compilation write into -api<min> dirs
             // since the DEX cache split; the completion callback must name the same dirs.
-            listOf(dirName(dependency)) + dependency.getAllDependencies().map { dirName(it) })
+            (listOf(dirName(dependency)) + dependency.getAllDependencies().map { dirName(it) }).distinct())
     }
 
     private fun findPackageName(path: String, defaultValue: String): String {
