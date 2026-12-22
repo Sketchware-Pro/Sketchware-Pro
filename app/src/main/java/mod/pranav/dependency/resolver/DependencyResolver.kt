@@ -228,11 +228,13 @@ class DependencyResolver(
         dependency.getAllDependencies().forEach { dep ->
             println("Resolving dependency: ${dep.artifactId} v${dep.version}")
             if (dep.extension != "jar" && dep.extension != "aar") {
+                downloadFailed = true
                 callback.invalidPackaging(dep)
                 return@forEach
             }
 
             if (dep.version.isEmpty()) {
+                downloadFailed = true
                 callback.onVersionNotFound(dep)
                 return@forEach
             }
@@ -265,6 +267,7 @@ class DependencyResolver(
                 downloadPath, "${dirName(dep)}", "classes.jar"
             )
             if (Files.notExists(jar)) {
+                downloadFailed = true
                 callback.onDependenciesNotFound(dep)
                 return@forEach
             }
@@ -282,15 +285,18 @@ class DependencyResolver(
                 )
                 callback.onResolutionComplete(dep)
             } catch (e: Exception) {
+                downloadFailed = true
                 callback.dexingFailed(dep, e)
                 return@forEach
             }
         }
 
+        if (downloadFailed) return@runBlocking
+
         callback.onTaskCompleted(
             // dirName, not the bare name: downloads/compilation write into -api<min> dirs
             // since the DEX cache split; the completion callback must name the same dirs.
-            dependency.getAllDependencies().map { dirName(it) })
+            listOf(dirName(dependency)) + dependency.getAllDependencies().map { dirName(it) })
     }
 
     private fun findPackageName(path: String, defaultValue: String): String {

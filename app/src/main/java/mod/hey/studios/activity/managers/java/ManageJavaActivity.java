@@ -349,6 +349,10 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                         serviceManifestList.remove(oldFullName);
                         serviceManifestList.add(newFullName);
                         FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(serviceManifestList));
+                    } else if (!renameOccurrences && serviceManifestList.contains(oldFullName)) {
+                        serviceManifestList.remove(oldFullName);
+                        FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(serviceManifestList));
+                        SketchwareUtil.toast(Helper.getResString(R.string.manage_java_note_removed_activity_from_manifest));
                     }
 
                     if (renameOccurrences && !oldNameWoExt.isEmpty()) {
@@ -466,6 +470,11 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
             if (!filesAdapter.isFolder(position) && isInManifest) {
                 frc.getJavaManifestList().remove(filesAdapter.getFullName(position));
                 FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(frc.listJavaManifest));
+            }
+
+            if (!filesAdapter.isFolder(position) && frc.getServiceManifestList().contains(filesAdapter.getFullName(position))) {
+                frc.getServiceManifestList().remove(filesAdapter.getFullName(position));
+                FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(frc.listServiceManifest));
             }
 
             FileUtil.deleteFile(filesAdapter.getItem(position));
