@@ -955,4 +955,20 @@ ACTION_VIEW
     <string name="property_enabled">Enabled</string>
     <string name="property_image">Image</string>
     <string name="property_custom_view_listview">Custom view</string>
+    <string name="download_libraries_title">Download Built-in Libraries</string>
+    <string name="download_libraries_prompt_message">Sketchware Pro needs to download built-in libraries and DEX files before compiling projects.</string>
+    <string name="download_libraries_select_version">Select release version</string>
+    <string name="download_libraries_installed_version">Installed: %1$s</string>
+    <string name="download_libraries_not_installed">Not installed yet</string>
+    <string name="download_libraries_status_fetching">Fetching available releases...</string>
+    <string name="download_libraries_status_fetch_failed">Could not load releases: %1$s</string>
+    <string name="download_libraries_action_download">Download</string>
+    <string name="download_libraries_action_later">Later</string>
+    <string name="download_libraries_action_retry">Retry</string>
+    <string name="download_libraries_action_done">Done</string>
+    <string name="download_libraries_status_ready">Select a version and tap Download.</string>
+    <string name="download_libraries_status_downloading">Downloading %1$s (%2$d%%)...</string>
+    <string name="download_libraries_status_extracting">Extracting %1$s...</string>
+    <string name="download_libraries_status_completed">Built-in libraries are ready.</string>
+    <string name="download_libraries_status_failed">Download failed: %1$s</string>
 </resources>
