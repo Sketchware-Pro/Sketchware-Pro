@@ -215,7 +215,9 @@ class DependencyResolver(
             compileJar(jar, dependencyClasspath, libraryJars)
             callback.onResolutionComplete(dependency)
         } catch (e: Exception) {
+            downloadFailed = true
             callback.dexingFailed(dependency, e)
+            return@runBlocking
         }
 
         if (skipDependencies) {
