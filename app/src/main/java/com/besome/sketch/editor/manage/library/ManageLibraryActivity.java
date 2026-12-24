@@ -40,6 +40,8 @@ import mod.hey.studios.activity.managers.nativelib.ManageNativelibsActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesLibraryItemView;
 import pro.sketchware.R;
+import pro.sketchware.activities.libraries.DownloadBuiltInLibrariesActivity;
+import pro.sketchware.activities.libraries.DownloadBuiltInLibrariesItemView;
 import pro.sketchware.databinding.ManageLibraryBinding;
 import pro.sketchware.utility.AnalyticsHelper;
 import pro.sketchware.utility.UI;
@@ -421,6 +423,11 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         addLibraryItem(new ProjectLibraryBean(ProjectLibraryBean.PROJECT_LIB_TYPE_NATIVE_LIB), externalCategory, false);
 
         LibraryCategoryView advancedCategory = addCategoryItem("Advanced");
+        DownloadBuiltInLibrariesItemView downloadLibrariesItem = new DownloadBuiltInLibrariesItemView(this);
+        downloadLibrariesItem.setData(null);
+        downloadLibrariesItem.setOnClickListener(v -> launchActivity(DownloadBuiltInLibrariesActivity.class));
+        advancedCategory.addLibraryItem(downloadLibrariesItem, true);
+        libraryItems.add(downloadLibrariesItem);
         addCustomLibraryItem(ProjectLibraryBean.PROJECT_LIB_TYPE_EXCLUDE_BUILTIN_LIBRARIES, advancedCategory, false);
     }
 
@@ -430,6 +437,11 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         if (!super.isStoragePermissionGranted()) {
             finish();
             return;
+        }
+        for (LibraryItemView itemView : libraryItems) {
+            if (itemView instanceof DownloadBuiltInLibrariesItemView) {
+                itemView.setData(null);
+            }
         }
     }
 
