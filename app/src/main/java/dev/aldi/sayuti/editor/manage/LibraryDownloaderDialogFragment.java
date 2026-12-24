@@ -28,7 +28,10 @@ import com.google.gson.Gson;
 import org.cosmic.ide.dependency.resolver.api.Artifact;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -243,8 +246,11 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
-                        item.setError(Helper.getResString(R.string.library_downloader_version_not_available));
+                        String message = Helper.getResString(R.string.library_downloader_version_not_available);
+                        item.setError(message);
                         dependencyAdapter.updateDependency(item);
+                        setDownloadState(false);
+                        SketchwareUtil.showAnErrorOccurredDialog(getActivity(), dep + ": " + message);
                     });
                 }
 
@@ -263,8 +269,11 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
-                        item.setError(Helper.getResString(R.string.library_downloader_dependencies_not_found));
+                        String message = Helper.getResString(R.string.library_downloader_dependencies_not_found);
+                        item.setError(message);
                         dependencyAdapter.updateDependency(item);
+                        setDownloadState(false);
+                        SketchwareUtil.showAnErrorOccurredDialog(getActivity(), dep + ": " + message);
                     });
                 }
 
@@ -283,8 +292,11 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
-                        item.setError(Helper.getResString(R.string.library_downloader_invalid_packaging));
+                        String message = Helper.getResString(R.string.library_downloader_invalid_packaging);
+                        item.setError(message);
                         dependencyAdapter.updateDependency(item);
+                        setDownloadState(false);
+                        SketchwareUtil.showAnErrorOccurredDialog(getActivity(), dep + ": " + message);
                     });
                 }
 
@@ -357,10 +369,22 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                         SketchwareUtil.toast(Helper.getResString(R.string.library_downloader_library_downloaded));
                         if (!notAssociatedWithProject) {
                             var fileContent = FileUtil.readFile(localLibFile);
-                            var enabledLibs = gson.fromJson(fileContent, Helper.TYPE_MAP_LIST);
-                            enabledLibs.addAll(dependencies.stream()
-                                    .map(name -> createLibraryMap(name, dependencyName))
-                                    .toList());
+                            ArrayList<HashMap<String, Object>> enabledLibs = gson.fromJson(fileContent, Helper.TYPE_MAP_LIST);
+                            if (enabledLibs == null) {
+                                enabledLibs = new ArrayList<>();
+                            }
+                            Set<String> existingNames = new HashSet<>();
+                            for (HashMap<String, Object> lib : enabledLibs) {
+                                Object name = lib.get("name");
+                                if (name != null) {
+                                    existingNames.add(name.toString());
+                                }
+                            }
+                            for (String name : dependencies) {
+                                if (existingNames.add(name)) {
+                                    enabledLibs.add(createLibraryMap(name, dependencyName));
+                                }
+                            }
                             FileUtil.writeFile(localLibFile, gson.toJson(enabledLibs));
                         }
                         if (!isAdded() || getActivity() == null) return;
