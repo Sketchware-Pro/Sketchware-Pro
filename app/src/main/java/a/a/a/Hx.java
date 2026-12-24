@@ -126,8 +126,12 @@ public class Hx {
     }
 
     public void addLifecycleEvent(String eventName, String viewType, String viewId) {
-        if (!activityLifecycleEvents.containsKey(eventName)) {
-            activityLifecycleEvents.put(eventName, Lx.getDefaultActivityLifecycleCode(eventName, viewType, isViewBindingEnabled ? "binding." + ViewBindingBuilder.generateParameterFromId(viewId) : viewId));
+        String code = Lx.getDefaultActivityLifecycleCode(eventName, viewType, isViewBindingEnabled ? "binding." + ViewBindingBuilder.generateParameterFromId(viewId) : viewId);
+        String existing = activityLifecycleEvents.get(eventName);
+        if (existing == null) {
+            activityLifecycleEvents.put(eventName, code);
+        } else if (!existing.contains(code)) {
+            activityLifecycleEvents.put(eventName, existing + Jx.EOL + code);
         }
     }
 
