@@ -263,6 +263,10 @@
         <activity android:name="pro.sketchware.activities.resourceseditor.ResourcesEditorActivity" />
 
         <activity
+            android:name="pro.sketchware.activities.libraries.DownloadBuiltInLibrariesActivity"
+            android:configChanges="orientation|screenSize" />
+
+        <activity
             android:name="com.besome.sketch.editor.manage.library.material3.Material3LibraryActivity"
             android:configChanges="orientation|screenSize" />
 

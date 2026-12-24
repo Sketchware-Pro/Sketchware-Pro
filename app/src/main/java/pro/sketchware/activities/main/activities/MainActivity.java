@@ -44,9 +44,11 @@ import mod.hey.studios.project.backup.BackupFactory;
 import mod.hey.studios.project.backup.BackupRestoreManager;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.ConfigActivity;
+import mod.jbk.build.BuiltInLibraries;
 import mod.tyron.backup.SingleCopyTask;
 import pro.sketchware.R;
 import pro.sketchware.activities.about.AboutActivity;
+import pro.sketchware.activities.libraries.DownloadBuiltInLibrariesActivity;
 import pro.sketchware.activities.main.fragments.projects.ProjectsFragment;
 import pro.sketchware.activities.main.fragments.projects_store.ProjectsStoreFragment;
 import pro.sketchware.databinding.MainBinding;
@@ -268,6 +270,20 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         }
 
         navigateToProjectsFragment();
+        maybePromptBuiltInLibrariesDownload();
+    }
+
+    private void maybePromptBuiltInLibrariesDownload() {
+        if (BuiltInLibraries.areBuiltInLibrariesReady()) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.download_libraries_title)
+                .setMessage(R.string.download_libraries_prompt_message)
+                .setPositiveButton(R.string.download_libraries_action_download, (dialog, which) ->
+                        startActivity(new Intent(this, DownloadBuiltInLibrariesActivity.class)))
+                .setNegativeButton(R.string.download_libraries_action_later, null)
+                .show();
     }
 
     private Fragment getFragmentForNavId(int navItemId) {
