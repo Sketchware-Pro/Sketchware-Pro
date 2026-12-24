@@ -5,21 +5,44 @@ import android.os.Parcelable;
 
 import androidx.annotation.NonNull;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 import a.a.a.Jp;
 import a.a.a.KB;
 import a.a.a.ProjectBuilder;
 import a.a.a.oB;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+import pro.sketchware.R;
 import pro.sketchware.SketchApplication;
 
 public class BuiltInLibraries {
     public static final File EXTRACTED_COMPILE_ASSETS_PATH = new File(SketchApplication.getContext().getFilesDir(), "libs");
     public static final File EXTRACTED_BUILT_IN_LIBRARIES_PATH = new File(EXTRACTED_COMPILE_ASSETS_PATH, "libs");
     public static final File EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH = new File(EXTRACTED_COMPILE_ASSETS_PATH, "dexs");
+
+    private static final String RELEASES_API_URL =
+            "https://api.github.com/repos/Sketchware-Pro/LibraryUpdates/releases";
+    private static final String VERSION_MARKER_NAME = ".libs_version";
 
     /**
      * None final so that field values won't be optimized into code, and to allow easy changing of library names due to that
@@ -898,15 +921,9 @@ public class BuiltInLibraries {
             }
         }
 
-        String dexsArchiveName = "dexs.zip";
-        String libsArchiveName = "libs.zip";
         String testkeyArchiveName = "testkey.zip";
 
-        String dexsArchivePath = new File(BuiltInLibraries.EXTRACTED_COMPILE_ASSETS_PATH, dexsArchiveName).getAbsolutePath();
-        String libsArchivePath = new File(BuiltInLibraries.EXTRACTED_COMPILE_ASSETS_PATH, libsArchiveName).getAbsolutePath();
         String testkeyArchivePath = new File(BuiltInLibraries.EXTRACTED_COMPILE_ASSETS_PATH, testkeyArchiveName).getAbsolutePath();
-        String dexsDirectoryPath = BuiltInLibraries.EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.getAbsolutePath();
-        String libsDirectoryPath = BuiltInLibraries.EXTRACTED_BUILT_IN_LIBRARIES_PATH.getAbsolutePath();
         String testkeyDirectoryPath = new File(BuiltInLibraries.EXTRACTED_COMPILE_ASSETS_PATH, "testkey").getAbsolutePath();
 
         String baseAssetsPath = "libs" + File.separator;
@@ -914,27 +931,12 @@ public class BuiltInLibraries {
 
         maybeExtractAndroidJar(progressReceivers);
 
-        if (ProjectBuilder.hasFileChanged(baseAssetsPath + dexsArchiveName, dexsArchivePath)) {
-            for (BuildProgressReceiver receiver : progressReceivers) {
-                receiver.onProgress("Extracting built-in libraries' DEX files...", 4);
+        if (!areBuiltInLibrariesReady()) {
+            try {
+                downloadAndExtractBuiltInLibraries(progressReceivers);
+            } catch (IOException e) {
+                throw new RuntimeException("Built-in libraries are not downloaded. Please connect to the internet and download them.", e);
             }
-            /* Delete the directory */
-            fileUtil.b(dexsDirectoryPath);
-            /* Create the directories */
-            fileUtil.f(dexsDirectoryPath);
-            /* Extract dexs.zip to dexs/ */
-            new KB().a(dexsArchivePath, dexsDirectoryPath);
-        }
-        if (ProjectBuilder.hasFileChanged(baseAssetsPath + libsArchiveName, libsArchivePath)) {
-            for (BuildProgressReceiver receiver : progressReceivers) {
-                receiver.onProgress("Extracting built-in libraries' resources...", 5);
-            }
-            /* Delete the directory */
-            fileUtil.b(libsDirectoryPath);
-            /* Create the directories */
-            fileUtil.f(libsDirectoryPath);
-            /* Extract libs.zip to libs/ */
-            new KB().a(libsArchivePath, libsDirectoryPath);
         }
         maybeExtractCoreLambdaStubsJar();
         if (ProjectBuilder.hasFileChanged(baseAssetsPath + testkeyArchiveName, testkeyArchivePath)) {
@@ -948,6 +950,270 @@ public class BuiltInLibraries {
             /* Extract testkey.zip to testkey/ */
             new KB().a(testkeyArchivePath, testkeyDirectoryPath);
         }
+    }
+
+    public static class LibraryRelease {
+        public final String tagName;
+        public final String title;
+        public final String dexsUrl;
+        public final String libsUrl;
+        public final String dexsSha256;
+        public final String libsSha256;
+        public final long dexsSize;
+        public final long libsSize;
+
+        public LibraryRelease(
+                String tagName,
+                String title,
+                String dexsUrl,
+                String libsUrl,
+                String dexsSha256,
+                String libsSha256,
+                long dexsSize,
+                long libsSize
+        ) {
+            this.tagName = tagName;
+            this.title = title;
+            this.dexsUrl = dexsUrl;
+            this.libsUrl = libsUrl;
+            this.dexsSha256 = dexsSha256;
+            this.libsSha256 = libsSha256;
+            this.dexsSize = dexsSize;
+            this.libsSize = libsSize;
+        }
+
+        public String displayName() {
+            if (title != null && !title.isEmpty() && !title.equals(tagName)) {
+                return title;
+            }
+            return tagName;
+        }
+    }
+
+    public static String getInstalledBuiltInLibrariesVersion() {
+        File versionFile = new File(EXTRACTED_COMPILE_ASSETS_PATH, VERSION_MARKER_NAME);
+        if (!versionFile.isFile()) {
+            return null;
+        }
+        try {
+            String version = Files.readString(versionFile.toPath(), StandardCharsets.UTF_8).trim();
+            return version.isEmpty() ? null : version;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    public static boolean areBuiltInLibrariesReady() {
+        if (!EXTRACTED_BUILT_IN_LIBRARIES_PATH.isDirectory() || !EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.isDirectory()) {
+            return false;
+        }
+        String[] libs = EXTRACTED_BUILT_IN_LIBRARIES_PATH.list();
+        String[] dexs = EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.list();
+        return libs != null && libs.length > 0 && dexs != null && dexs.length > 0
+                && getInstalledBuiltInLibrariesVersion() != null;
+    }
+
+    private static OkHttpClient createHttpClient() {
+        return new OkHttpClient.Builder()
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(120, TimeUnit.SECONDS)
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .build();
+    }
+
+    public static List<LibraryRelease> fetchAvailableLibraryReleases() throws IOException {
+        OkHttpClient client = createHttpClient();
+        Request request = new Request.Builder()
+                .url(RELEASES_API_URL)
+                .header("Accept", "application/vnd.github+json")
+                .build();
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new IOException("HTTP " + response.code() + " while fetching releases");
+            }
+            ResponseBody body = response.body();
+            if (body == null) {
+                throw new IOException("Empty response body");
+            }
+            JSONArray array = new JSONArray(body.string());
+            List<LibraryRelease> releases = new ArrayList<>();
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject obj = array.getJSONObject(i);
+                if (obj.optBoolean("draft", false)) {
+                    continue;
+                }
+                String tagName = obj.optString("tag_name", "");
+                String name = obj.optString("name", tagName);
+                JSONArray assets = obj.optJSONArray("assets");
+                if (assets == null) {
+                    continue;
+                }
+                String dexsUrl = null, libsUrl = null;
+                String dexsSha = null, libsSha = null;
+                long dexsSize = -1, libsSize = -1;
+                for (int j = 0; j < assets.length(); j++) {
+                    JSONObject asset = assets.getJSONObject(j);
+                    String assetName = asset.optString("name", "");
+                    String url = asset.optString("browser_download_url", "");
+                    long size = asset.optLong("size", -1);
+                    String digest = asset.optString("digest", "");
+                    String sha = digest.startsWith("sha256:") ? digest.substring("sha256:".length()) : null;
+                    if ("dexs.zip".equals(assetName)) {
+                        dexsUrl = url;
+                        dexsSize = size;
+                        dexsSha = sha;
+                    } else if ("libs.zip".equals(assetName)) {
+                        libsUrl = url;
+                        libsSize = size;
+                        libsSha = sha;
+                    }
+                }
+                if (dexsUrl != null && !dexsUrl.isEmpty() && libsUrl != null && !libsUrl.isEmpty()) {
+                    releases.add(new LibraryRelease(tagName, name, dexsUrl, libsUrl, dexsSha, libsSha, dexsSize, libsSize));
+                }
+            }
+            return releases;
+        } catch (JSONException e) {
+            throw new IOException("Invalid releases JSON", e);
+        }
+    }
+
+    public static synchronized void downloadAndExtractBuiltInLibraries(@NonNull BuildProgressReceiver... progressReceivers) throws IOException {
+        List<LibraryRelease> releases = fetchAvailableLibraryReleases();
+        if (releases.isEmpty()) {
+            throw new IOException("No library releases available");
+        }
+        downloadAndExtractBuiltInLibraries(releases.get(0), progressReceivers);
+    }
+
+    public static synchronized void downloadAndExtractBuiltInLibraries(
+            @NonNull LibraryRelease release,
+            @NonNull BuildProgressReceiver... progressReceivers
+    ) throws IOException {
+        if (!EXTRACTED_COMPILE_ASSETS_PATH.exists() && !EXTRACTED_COMPILE_ASSETS_PATH.mkdirs()) {
+            throw new IOException("Failed to create directory " + EXTRACTED_COMPILE_ASSETS_PATH);
+        }
+
+        File versionFile = new File(EXTRACTED_COMPILE_ASSETS_PATH, VERSION_MARKER_NAME);
+        if (versionFile.exists()) {
+            versionFile.delete();
+        }
+
+        OkHttpClient client = createHttpClient();
+        File dexsTmp = new File(EXTRACTED_COMPILE_ASSETS_PATH, "dexs.zip.tmp");
+        File libsTmp = new File(EXTRACTED_COMPILE_ASSETS_PATH, "libs.zip.tmp");
+        oB fileUtil = new oB(false);
+
+        try {
+            downloadAndVerify(client, release.dexsUrl, dexsTmp, release.dexsSha256, release.dexsSize, "dexs.zip", 0, 25, progressReceivers);
+            downloadAndVerify(client, release.libsUrl, libsTmp, release.libsSha256, release.libsSize, "libs.zip", 25, 65, progressReceivers);
+
+            notifyProgress(progressReceivers, SketchApplication.getContext().getString(R.string.download_libraries_status_extracting, "dexs.zip"), 90);
+            fileUtil.b(EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.getAbsolutePath());
+            fileUtil.f(EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.getAbsolutePath());
+            new KB().a(dexsTmp.getAbsolutePath(), EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.getAbsolutePath());
+
+            notifyProgress(progressReceivers, SketchApplication.getContext().getString(R.string.download_libraries_status_extracting, "libs.zip"), 95);
+            fileUtil.b(EXTRACTED_BUILT_IN_LIBRARIES_PATH.getAbsolutePath());
+            fileUtil.f(EXTRACTED_BUILT_IN_LIBRARIES_PATH.getAbsolutePath());
+            new KB().a(libsTmp.getAbsolutePath(), EXTRACTED_BUILT_IN_LIBRARIES_PATH.getAbsolutePath());
+
+            Files.writeString(versionFile.toPath(), release.tagName, StandardCharsets.UTF_8);
+            notifyProgress(progressReceivers, SketchApplication.getContext().getString(R.string.download_libraries_status_completed), 100);
+        } finally {
+            dexsTmp.delete();
+            libsTmp.delete();
+        }
+    }
+
+    private static void downloadAndVerify(
+            OkHttpClient client,
+            String url,
+            File targetFile,
+            String expectedSha256,
+            long expectedSize,
+            String displayName,
+            int baseProgress,
+            int progressSpan,
+            BuildProgressReceiver[] progressReceivers
+    ) throws IOException {
+        Request request = new Request.Builder().url(url).build();
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new IOException("HTTP " + response.code() + " while downloading " + displayName);
+            }
+            ResponseBody body = response.body();
+            if (body == null) {
+                throw new IOException("Empty response body for " + displayName);
+            }
+
+            long totalBytes = body.contentLength() > 0 ? body.contentLength() : expectedSize;
+            long downloaded = 0;
+            int lastPercent = -1;
+            MessageDigest digest = expectedSha256 != null ? MessageDigest.getInstance("SHA-256") : null;
+
+            try (InputStream in = body.byteStream();
+                 OutputStream out = new FileOutputStream(targetFile)) {
+                byte[] buffer = new byte[16384];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                    if (digest != null) {
+                        digest.update(buffer, 0, read);
+                    }
+                    downloaded += read;
+                    if (totalBytes > 0) {
+                        int percent = (int) ((downloaded * 100L) / totalBytes);
+                        if (percent != lastPercent) {
+                            lastPercent = percent;
+                            int overall = baseProgress + (percent * progressSpan) / 100;
+                            String msg = SketchApplication.getContext().getString(
+                                    R.string.download_libraries_status_downloading, displayName, percent);
+                            notifyProgress(progressReceivers, msg, overall);
+                        }
+                    } else if (lastPercent == -1) {
+                        lastPercent = 0;
+                        String msg = SketchApplication.getContext().getString(
+                                R.string.download_libraries_status_downloading, displayName, 0);
+                        notifyProgress(progressReceivers, msg, -1);
+                    }
+                }
+            }
+
+            if (expectedSize > 0 && downloaded != expectedSize) {
+                targetFile.delete();
+                throw new IOException("Size mismatch for " + displayName);
+            }
+            if (digest != null && expectedSha256 != null) {
+                String actualSha256 = toHex(digest.digest());
+                if (!expectedSha256.equalsIgnoreCase(actualSha256)) {
+                    targetFile.delete();
+                    throw new IOException("Checksum mismatch for " + displayName);
+                }
+            }
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException("SHA-256 unavailable", e);
+        }
+    }
+
+    private static void notifyProgress(BuildProgressReceiver[] receivers, String message, int progress) {
+        if (receivers == null) {
+            return;
+        }
+        for (BuildProgressReceiver receiver : receivers) {
+            if (receiver != null) {
+                receiver.onProgress(message, progress);
+            }
+        }
+    }
+
+    private static String toHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(String.format(Locale.US, "%02x", b));
+        }
+        return sb.toString();
     }
 
     public static void maybeExtractAndroidJar(@NonNull BuildProgressReceiver... receivers) {
