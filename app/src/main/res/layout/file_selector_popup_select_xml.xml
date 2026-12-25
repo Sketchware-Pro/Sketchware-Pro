@@ -51,6 +51,8 @@
         android:layout_height="wrap_content"
         android:layout_below="@id/options_selector"
         android:layout_marginTop="20dp"
+        android:paddingBottom="80dp"
+        android:clipToPadding="false"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:itemCount="4"
         tools:listitem="@layout/file_selector_popup_select_xml_activity_item" />
