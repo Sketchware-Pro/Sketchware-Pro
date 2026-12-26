@@ -130,7 +130,7 @@ public class Hx {
         String existing = activityLifecycleEvents.get(eventName);
         if (existing == null) {
             activityLifecycleEvents.put(eventName, code);
-        } else if (!existing.contains(code)) {
+        } else if (!(Jx.EOL + existing + Jx.EOL).contains(Jx.EOL + code + Jx.EOL)) {
             activityLifecycleEvents.put(eventName, existing + Jx.EOL + code);
         }
     }
