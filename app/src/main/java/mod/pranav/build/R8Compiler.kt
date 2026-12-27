@@ -20,15 +20,18 @@ class R8Compiler(
     val libs: Array<String>,
     private val inputs: Array<String>,
     private val minApi: Int,
-    val yq: yq
+    val yq: yq,
+    private val emitBuildMetadata: Boolean = false
 ) {
 
     fun compile() {
         val outputDir = File(yq.binDirectoryPath, "dex")
         outputDir.deleteRecursively()
         outputDir.mkdirs()
+        val r8MetadataFile = File(yq.binDirectoryPath, "r8.json")
+        r8MetadataFile.delete()
         val output = outputDir.toPath()
-        val command = R8Command.builder()
+        val commandBuilder = R8Command.builder()
             .addProgramFiles(inputs.map { Paths.get(it) })
             .addProguardConfiguration(rules, Origin.unknown())
             .addProguardConfigurationFiles(configs.map { Paths.get(it) })
@@ -37,7 +40,12 @@ class R8Compiler(
             .addLibraryFiles(libs.map { Paths.get(it) })
             .setOutput(output, OutputMode.DexIndexed)
             .setMode(CompilationMode.RELEASE)
-            .build()
+        if (emitBuildMetadata) {
+            commandBuilder.setBuildMetadataConsumer { metadata ->
+                r8MetadataFile.writeText(metadata.toJson())
+            }
+        }
+        val command = commandBuilder.build()
 
         /*
          * By default, R8 uses every CPU core, which heats up phones and multiplies peak memory use.

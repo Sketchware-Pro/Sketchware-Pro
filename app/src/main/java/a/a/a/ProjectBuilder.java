@@ -258,6 +258,7 @@ public class ProjectBuilder {
             /* R8 may have left partial dex files and a half-written mapping behind. */
             FileUtil.deleteFile(yq.binDirectoryPath + File.separator + "dex");
             FileUtil.deleteFile(yq.proguardMappingPath);
+            FileUtil.deleteFile(yq.binDirectoryPath + File.separator + "r8.json");
         }
         FileUtil.makeDir(yq.binDirectoryPath + File.separator + "dex");
         if (!shrinkerSkipped && proguard.isShrinkingEnabled() && proguard.isR8Enabled()) return;
@@ -1145,7 +1146,7 @@ public class ProjectBuilder {
                 + ", fullModeLibs=" + fullModeLibs);
         try {
             JarBuilder.INSTANCE.generateJar(new File(yq.compiledClassesPath));
-            new R8Compiler(new ArrayList<>(rules), config.toArray(new String[0]), getProguardClasspath().split(":"), jars.toArray(new String[0]), settings.getMinSdkVersion(), yq).compile();
+            new R8Compiler(new ArrayList<>(rules), config.toArray(new String[0]), getProguardClasspath().split(":"), jars.toArray(new String[0]), settings.getMinSdkVersion(), yq, buildAppBundle).compile();
         } catch (Exception | OutOfMemoryError | StackOverflowError e) {
             logShrinkerTelemetry("r8_failure");
             try {
