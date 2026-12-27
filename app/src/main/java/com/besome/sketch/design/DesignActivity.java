@@ -805,8 +805,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
         }
 
         if (!B) {
-            UnsavedChangesSaver unsavedChangesSaver = new UnsavedChangesSaver(this);
-            unsavedChangesSaver.execute();
+            UnsavedChangesSaver.execute(sc_id);
         }
     }
 
@@ -1617,28 +1616,6 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                     activity.h();
                     activity.finish();
                 });
-            }
-        }
-    }
-
-    private static class UnsavedChangesSaver extends BaseTask {
-        private final ExecutorService executorService = Executors.newSingleThreadExecutor();
-
-        public UnsavedChangesSaver(DesignActivity activity) {
-            super(activity);
-        }
-
-        public void execute() {
-            executorService.execute(this::doInBackground);
-        }
-
-        private void doInBackground() {
-            DesignActivity activity = getActivity();
-            if (activity != null) {
-                eC ecInstance = jC.a(sc_id);
-                synchronized (ecInstance) {
-                    ecInstance.k();
-                }
             }
         }
     }
