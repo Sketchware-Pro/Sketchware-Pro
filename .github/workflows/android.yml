@@ -29,7 +29,7 @@ on:
 
 jobs:
   notifyTelegram:
-    if: github.event_name == 'push'
+    if: "github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'chore(main): release')"
     name: Notify Telegram
     runs-on: ubuntu-latest
     steps:
@@ -54,6 +54,7 @@ jobs:
         continue-on-error: true
 
   build:
+    if: "github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(main): release')"
     name: Build APKs
     runs-on: ubuntu-latest
     outputs:
