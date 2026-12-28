@@ -1,26 +1,36 @@
-name: 'Delete old workflow runs'
+name: Delete old workflow runs
+
 on:
+  schedule:
+    - cron: '0 0 * * 5,0'
   workflow_dispatch:
     inputs:
-      days:
-        description: 'Number of retains days.'
-        required: true
-        default: '20'
+      dry_run:
+        description: 'Preview deletions without removing runs'
+        required: false
+        type: boolean
+        default: false
 
-      minimum_runs:
-        description: 'The minimum runs to keep for each workflow.'
-        required: true
-        default: '6'
+permissions:
+  actions: write
+  contents: read
 
 jobs:
   deleteWorkflowRuns:
     name: Delete old workflow run(s)
     runs-on: ubuntu-latest
     steps:
-      - name: Delete workflow runs
-        uses: Mattraks/delete-workflow-runs@v2
+      - uses: actions/checkout@v6
         with:
-          token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          retain_days: ${{ github.event.inputs.days }}
-          keep_minimum_runs: ${{ github.event.inputs.minimum_runs }}
+          sparse-checkout: .github/workflows/delete_workflow_runs.py
+          sparse-checkout-cone-mode: false
+
+      - name: Delete old workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          KEEP_BRANCH_RUNS: '3'
+          KEEP_PR_RUNS: '1'
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: python3 .github/workflows/delete_workflow_runs.py
