@@ -38,6 +38,10 @@ reviews:
   auto_review:
     enabled: false
     drafts: false
+    ignore_title_keywords:
+      - "chore(main): release"
+    ignore_labels:
+      - "autorelease: pending"
   finishing_touches:
     docstrings:
       enabled: false
