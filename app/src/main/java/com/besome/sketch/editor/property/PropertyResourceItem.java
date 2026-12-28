@@ -194,7 +194,7 @@ public class PropertyResourceItem extends RelativeLayout implements View.OnClick
                 .setView(binding.getRoot())
                 .setPositiveButton(R.string.common_word_select, (v, which) -> {
                     String selected = adapter.getSelected();
-                    if (!selected.isEmpty()) {
+                    if (selected != null && !selected.isEmpty()) {
                         setValue(selected);
                         if (n != null) {
                             n.a(b, selected);
