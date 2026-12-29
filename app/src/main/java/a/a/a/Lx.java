@@ -125,7 +125,7 @@ public class Lx {
                 .append("}\r\n")
                 .append("}\r\n")
                 .append("\r\n")
-                .append("packagingOptions {\r\n")
+                .append("packaging {\r\n")
                 .append("resources {\r\n")
                 .append("excludes += ['META-INF/*.version']\r\n")
                 .append("}\r\n")
