@@ -53,7 +53,7 @@ public final class StringFogRuntime {
             import java.lang.annotation.Target;
 
             @Retention(RetentionPolicy.CLASS)
-            @Target({ElementType.TYPE, ElementType.CONSTRUCTOR, ElementType.METHOD})
+            @Target(ElementType.TYPE)
             public @interface StringFogIgnore {
             }
             """;
