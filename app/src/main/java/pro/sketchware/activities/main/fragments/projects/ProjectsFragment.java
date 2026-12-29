@@ -241,6 +241,7 @@ public class ProjectsFragment extends DA {
                         projectsList.clear();
                         projectsList.addAll(loadedProjects);
                         projectsAdapter.setAllProjects(projectsList);
+                        binding.projectsCount.setText(String.valueOf(projectsList.size()));
                         if (projectsSearchView != null)
                             projectsAdapter.filterData(projectsSearchView.getQuery().toString());
                     }

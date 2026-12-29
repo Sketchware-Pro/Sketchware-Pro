@@ -50,11 +50,32 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/common_word_projects"
                             android:textAppearance="?attr/textAppearanceTitleLargeEmphasized" />
+
+                        <TextView
+                            android:id="@+id/projects_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginBottom="2dp"
+                            android:background="@drawable/bg_rounded_corners"
+                            android:backgroundTint="?attr/colorSurfaceContainer"
+                            android:paddingHorizontal="4dp"
+                            android:paddingVertical="2dp"
+                            android:text="0"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="13sp"
+                            tools:text="67" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
 
                         <ImageView
                             android:id="@+id/icon_sort"
