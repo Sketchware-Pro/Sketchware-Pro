@@ -26,7 +26,6 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.gson.reflect.TypeToken;
 
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.lang.reflect.Type;
@@ -41,9 +40,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import a.a.a.ViewEditorFragment;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.DialogSelectorActionsBinding;
@@ -313,14 +313,14 @@ public class WidgetsCreatorManager {
         popupMenu.setOnMenuItemClickListener(menuItem -> {
             dialog.dismiss();
             if (menuItem.getItemId() == R.id.import_widgets) {
-                FilePickerOptions options = new FilePickerOptions();
+                FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "widgets_import");
                 options.setMultipleSelection(true);
                 options.setExtensions(new String[]{"json"});
                 options.setTitle(Helper.getResString(R.string.widgets_creator_select_json_widgets_files));
 
                 FilePickerCallback callback = new FilePickerCallback() {
                     @Override
-                    public void onFilesSelected(@NotNull List<? extends File> files) {
+                    public void onFilesSelected(List<File> files) {
                         importWidgets(files.stream().map(File::getAbsolutePath).toArray(String[]::new));
                     }
                 };

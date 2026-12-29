@@ -27,17 +27,17 @@ import com.besome.sketch.help.SystemSettingActivity;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 import dev.aldi.sayuti.editor.manage.ManageLocalLibraryActivity;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
-import dev.pranav.filepicker.SelectionMode;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
+import com.expressive.filepicker.FilePickerOptions.SelectionMode;
 import mod.alucard.tn.apksigner.ApkSigner;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
@@ -67,7 +67,7 @@ public class AppSettings extends BaseAppCompatActivity {
 
             ViewCompat.setOnApplyWindowInsetsListener(view, (v, i) -> {
                 Insets insets = i.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom + insets.bottom);
+                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom);
                 return i;
             });
         }
@@ -142,7 +142,7 @@ public class AppSettings extends BaseAppCompatActivity {
     }
 
     private void openWorkingDirectory() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "app_working_directory");
         options.setSelectionMode(SelectionMode.BOTH);
         options.setMultipleSelection(true);
         options.setTitle(getString(R.string.app_settings_select_entry_to_modify));
@@ -150,7 +150,7 @@ public class AppSettings extends BaseAppCompatActivity {
 
         FilePickerCallback callback = new FilePickerCallback() {
             @Override
-            public void onFilesSelected(@NotNull List<? extends File> files) {
+            public void onFilesSelected(List<File> files) {
                 boolean isDirectory = files.get(0).isDirectory();
                 if (files.size() > 1 || isDirectory) {
                     new MaterialAlertDialogBuilder(AppSettings.this)
@@ -210,7 +210,7 @@ public class AppSettings extends BaseAppCompatActivity {
         TextView apk_path_txt = binding.apkPathTxt;
 
         binding.selectFile.setOnClickListener(v -> {
-            FilePickerOptions options = new FilePickerOptions();
+            FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "sign_apk");
             options.setExtensions(new String[]{"apk"});
             FilePickerCallback callback = new FilePickerCallback() {
                 @Override

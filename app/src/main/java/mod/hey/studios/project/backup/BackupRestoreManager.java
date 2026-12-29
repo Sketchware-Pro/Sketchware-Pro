@@ -12,7 +12,6 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -22,9 +21,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import a.a.a.lC;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.activities.main.fragments.projects.ProjectsFragment;
@@ -132,14 +132,15 @@ public class BackupRestoreManager {
     /*** Restore ***/
 
     public void restore() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "backup_restore");
         options.setMultipleSelection(true);
         options.setExtensions(new String[]{BackupFactory.EXTENSION});
         options.setTitle(Helper.getResString(R.string.backup_select_backups_to_restore, BackupFactory.EXTENSION));
+        options.setInitialDirectory(BackupFactory.getBackupDir());
 
         FilePickerCallback callback = new FilePickerCallback() {
             @Override
-            public void onFilesSelected(@NotNull List<? extends File> files) {
+            public void onFilesSelected(List<File> files) {
                 // Sequential queue: one confirmation prompt (and restore) at a time,
                 // advanced from RestoreAsyncTask.onPostExecute via processNextBackup.
                 // The old loop posted every dialog at once, stacking N prompts.

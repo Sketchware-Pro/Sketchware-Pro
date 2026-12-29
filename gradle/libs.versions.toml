@@ -17,7 +17,7 @@ dependencyresolver = "05ec26af0b"
 #noinspection NewerVersionAvailable
 ecj = "3.26.0"
 exifinterface = "1.4.2"
-filepicker = "74526bea66"
+filepicker = "1.0.4"
 flexbox = "3.0.0"
 glide = "5.0.9"
 gson = "2.14.0"
@@ -89,7 +89,7 @@ javaparser-symbol-solver = { module = "com.github.javaparser:javaparser-symbol-s
 libsu = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsu" }
 libadb = { module = "com.github.MuntashirAkon:libadb-android", version.ref = "libadb" }
 dependencyresolver = { module = "com.github.Cosmic-Ide:DependencyResolver", version.ref = "dependencyresolver" }
-filepicker = { module = "com.github.PranavPurwar:filepicker", version.ref = "filepicker" }
+filepicker = { module = "com.github.Netsnake-TN:FilePicker", version.ref = "filepicker" }
 
 markwon = { module = "io.noties.markwon:core", version.ref = "markwon" }
 

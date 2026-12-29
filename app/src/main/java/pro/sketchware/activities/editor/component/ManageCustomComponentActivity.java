@@ -38,9 +38,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import a.a.a.wq;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.components.ComponentsHandler;
 import mod.jbk.util.OldResourceIdMapper;
@@ -101,7 +102,7 @@ public class ManageCustomComponentActivity extends BaseAppCompatActivity {
 
             ViewCompat.setOnApplyWindowInsetsListener(view, (v, i) -> {
                 Insets insets = i.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom + insets.bottom);
+                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom);
                 return i;
             });
         }
@@ -175,7 +176,7 @@ public class ManageCustomComponentActivity extends BaseAppCompatActivity {
     }
 
     private void showFilePickerDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "manage_custom_component");
         options.setTitle(Helper.getResString(R.string.manage_custom_component_select_json_selector_file));
         options.setExtensions(new String[]{"json"});
 

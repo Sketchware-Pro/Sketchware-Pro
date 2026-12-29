@@ -17,12 +17,15 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceDataStore;
+import androidx.preference.PreferenceScreen;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
+import com.expressive.filepicker.FilePickerDialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
@@ -43,7 +46,8 @@ import pro.sketchware.databinding.PreferenceActivityBinding;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
-public class ConfigActivity extends BaseAppCompatActivity {
+public class ConfigActivity extends BaseAppCompatActivity
+        implements PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
 
     public static final File SETTINGS_FILE = new File(FileUtil.getExternalStorageDir(), ".sketchware/data/settings.json");
     public static final String SETTING_ALWAYS_SHOW_BLOCKS = "always-show-blocks";
@@ -59,6 +63,15 @@ public class ConfigActivity extends BaseAppCompatActivity {
     public static final String SETTING_BACKGROUND_BUILDING = "background-building";
     public static final String SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH = "palletteDir";
     public static final String SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH = "blockDir";
+    public static final String SETTING_FILE_PICKER_PERSIST = "file-picker-persist";
+    public static final String SETTING_FILE_PICKER_REMEMBER_DIR = "file-picker-remember-dir";
+    public static final String SETTING_FILE_PICKER_LAYOUT_STYLE = "file-picker-layout-style";
+    public static final String SETTING_FILE_PICKER_SORT_BY = "file-picker-sort-by";
+    public static final String SETTING_FILE_PICKER_SHOW_SORT = "file-picker-show-sort";
+    public static final String SETTING_FILE_PICKER_SEARCH = "file-picker-search";
+    public static final String SETTING_FILE_PICKER_ACTION_BAR = "file-picker-action-bar";
+    public static final String SETTING_FILE_PICKER_FOLDERS_FIRST = "file-picker-folders-first";
+    public static final String SETTING_FILE_PICKER_SHOW_HIDDEN = "file-picker-show-hidden";
 
     public static String getBackupPath() {
         return DataStore.getInstance().getString(SETTING_BACKUP_DIRECTORY, "/.sketchware/backups/");
@@ -142,7 +155,12 @@ public class ConfigActivity extends BaseAppCompatActivity {
                 SETTING_USE_ASD_HIGHLIGHTER,
                 SETTING_BACKGROUND_BUILDING,
                 SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH,
-                SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH);
+                SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH,
+                SETTING_FILE_PICKER_PERSIST, SETTING_FILE_PICKER_REMEMBER_DIR,
+                SETTING_FILE_PICKER_LAYOUT_STYLE, SETTING_FILE_PICKER_SORT_BY,
+                SETTING_FILE_PICKER_SHOW_SORT, SETTING_FILE_PICKER_SEARCH,
+                SETTING_FILE_PICKER_ACTION_BAR, SETTING_FILE_PICKER_FOLDERS_FIRST,
+                SETTING_FILE_PICKER_SHOW_HIDDEN);
 
         for (String key : keys) {
             settings.put(key, getDefaultValue(key));
@@ -152,19 +170,38 @@ public class ConfigActivity extends BaseAppCompatActivity {
 
     public static Object getDefaultValue(String key) {
         return switch (key) {
-            case SETTING_ALWAYS_SHOW_BLOCKS,
+            case SETTING_ALWAYS_SHOW_BLOCKS, SETTING_FILE_PICKER_PERSIST,
+                 SETTING_FILE_PICKER_REMEMBER_DIR,
                  SETTING_ROOT_AUTO_INSTALL_PROJECTS, SETTING_SHOW_BUILT_IN_BLOCKS,
                  SETTING_SHOW_EVERY_SINGLE_BLOCK, SETTING_USE_NEW_VERSION_CONTROL,
                  SETTING_USE_ASD_HIGHLIGHTER,
                  SETTING_BACKGROUND_BUILDING -> false;
             case SETTING_BACKUP_DIRECTORY -> "/.sketchware/backups/";
             case SETTING_ROOT_AUTO_OPEN_AFTER_INSTALLING -> true;
+            case SETTING_FILE_PICKER_ACTION_BAR,
+                 SETTING_FILE_PICKER_SHOW_SORT, SETTING_FILE_PICKER_SEARCH,
+                 SETTING_FILE_PICKER_FOLDERS_FIRST, SETTING_FILE_PICKER_SHOW_HIDDEN -> true;
+            case SETTING_FILE_PICKER_LAYOUT_STYLE -> "LIST";
+            case SETTING_FILE_PICKER_SORT_BY -> "DATE_MODIFIED_DESC";
             case SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH ->
                     "/.sketchware/resources/block/My Block/palette.json";
             case SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH ->
                     "/.sketchware/resources/block/My Block/block.json";
             default -> throw new IllegalArgumentException("Unknown key '" + key + "'!");
         };
+    }
+
+    @Override
+    public boolean onPreferenceStartScreen(PreferenceFragmentCompat caller, PreferenceScreen preference) {
+        PreferenceFragment fragment = new PreferenceFragment();
+        Bundle args = new Bundle();
+        args.putString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT, preference.getKey());
+        fragment.setArguments(args);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
+                .commit();
+        return true;
     }
 
     @Override
@@ -175,7 +212,19 @@ public class ConfigActivity extends BaseAppCompatActivity {
         setContentView(binding.getRoot());
 
         binding.topAppBar.setTitle(R.string.common_word_app_settings);
-        binding.topAppBar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
+        binding.topAppBar.setNavigationOnClickListener(v -> {
+            if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                getSupportFragmentManager().popBackStack();
+            } else {
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            boolean inSubScreen = getSupportFragmentManager().getBackStackEntryCount() > 0;
+            binding.topAppBar.setTitle(inSubScreen
+                    ? R.string.pref_file_picker_title
+                    : R.string.common_word_app_settings);
+        });
         var fragment = new PreferenceFragment();
         fragment.setSnackbarView(binding.getRoot());
         getSupportFragmentManager().beginTransaction()
@@ -220,8 +269,9 @@ public class ConfigActivity extends BaseAppCompatActivity {
             dataStore = DataStore.getInstance();
             getPreferenceManager().setPreferenceDataStore(dataStore);
             setPreferencesFromResource(R.xml.preferences_config_activity, rootKey);
+            applyFilePickerDependency();
             Preference backupDir = findPreference("backup-dir");
-            assert backupDir != null;
+            if (backupDir == null) return;
             backupDir.setOnPreferenceClickListener(preference -> {
                 DialogCreateNewFileLayoutBinding binding = DialogCreateNewFileLayoutBinding.inflate(getLayoutInflater());
                 binding.inputText.setText(getBackupPath());
@@ -251,7 +301,7 @@ public class ConfigActivity extends BaseAppCompatActivity {
             });
 
             SwitchPreferenceCompat installWithRoot = findPreference("root-auto-install-projects");
-            assert installWithRoot != null;
+            if (installWithRoot == null) return;
             installWithRoot.setOnPreferenceClickListener(preference -> {
                 if (installWithRoot.isChecked()) {
                     Shell.getShell(shell -> {
@@ -265,7 +315,7 @@ public class ConfigActivity extends BaseAppCompatActivity {
             });
 
             SwitchPreferenceCompat backgroundBuilding = findPreference(SETTING_BACKGROUND_BUILDING);
-            assert backgroundBuilding != null;
+            if (backgroundBuilding == null) return;
             backgroundBuilding.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enabled = Boolean.TRUE.equals(newValue);
                 if (enabled && !Settings.canDrawOverlays(requireContext())) {
@@ -292,7 +342,7 @@ public class ConfigActivity extends BaseAppCompatActivity {
             });
 
             Preference backupFilename = findPreference("backup-filename");
-            assert backupFilename != null;
+            if (backupFilename == null) return;
             backupFilename.setOnPreferenceClickListener(preference -> {
                 DialogCreateNewFileLayoutBinding binding = DialogCreateNewFileLayoutBinding.inflate(getLayoutInflater());
                 binding.chipGroupTypes.setVisibility(View.GONE);
@@ -324,6 +374,72 @@ public class ConfigActivity extends BaseAppCompatActivity {
                 dialog.show();
                 return true;
             });
+        }
+
+        @Override
+        public void onDisplayPreferenceDialog(@NonNull Preference preference) {
+            if (preference instanceof ListPreference) {
+                String tag = "androidx.preference.PreferenceFragment.DIALOG";
+                if (getParentFragmentManager().findFragmentByTag(tag) != null) {
+                    return;
+                }
+                MaterialListPreferenceDialogFragment fragment =
+                        MaterialListPreferenceDialogFragment.newInstance(preference.getKey());
+                fragment.setTargetFragment(this, 0);
+                fragment.show(getParentFragmentManager(), tag);
+                return;
+            }
+            super.onDisplayPreferenceDialog(preference);
+        }
+
+        private void applyFilePickerDependency() {
+            SwitchPreferenceCompat actionBar = findPreference(SETTING_FILE_PICKER_ACTION_BAR);
+            SwitchPreferenceCompat showSort = findPreference(SETTING_FILE_PICKER_SHOW_SORT);
+            Preference search = findPreference(SETTING_FILE_PICKER_SEARCH);
+            Preference sortBy = findPreference(SETTING_FILE_PICKER_SORT_BY);
+            SwitchPreferenceCompat persist = findPreference(SETTING_FILE_PICKER_PERSIST);
+            Preference layoutStyle = findPreference(SETTING_FILE_PICKER_LAYOUT_STYLE);
+            if (actionBar == null || showSort == null || search == null || sortBy == null) {
+                return;
+            }
+
+            Runnable update = () -> updateFilePickerVisibility(
+                    search, showSort, actionBar.isChecked());
+            update.run();
+
+            actionBar.setOnPreferenceChangeListener((preference, newValue) -> {
+                updateFilePickerVisibility(search, showSort, Boolean.TRUE.equals(newValue));
+                return true;
+            });
+            // App Settings layout/sort are the defaults passed into every picker. When persisting
+            // in-picker choices is enabled, changing these here must take effect instead of being
+            // overridden by stale values saved from the picker.
+            if (layoutStyle != null) {
+                layoutStyle.setOnPreferenceChangeListener((preference, newValue) -> {
+                    FilePickerDialogFragment.clearPersistedPreferences(requireContext());
+                    return true;
+                });
+            }
+            sortBy.setOnPreferenceChangeListener((preference, newValue) -> {
+                FilePickerDialogFragment.clearPersistedPreferences(requireContext());
+                return true;
+            });
+            if (persist != null) {
+                persist.setOnPreferenceChangeListener((preference, newValue) -> {
+                    if (!Boolean.TRUE.equals(newValue)) {
+                        FilePickerDialogFragment.clearPersistedPreferences(requireContext());
+                    }
+                    return true;
+                });
+            }
+        }
+
+        private static void updateFilePickerVisibility(
+                Preference search,
+                Preference showSort,
+                boolean actionBarVisible) {
+            search.setVisible(actionBarVisible);
+            showSort.setVisible(actionBarVisible);
         }
 
         @Override

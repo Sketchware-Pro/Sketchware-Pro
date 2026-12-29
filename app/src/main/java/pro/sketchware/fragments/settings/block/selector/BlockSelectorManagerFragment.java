@@ -29,9 +29,10 @@ import java.util.List;
 import java.util.Objects;
 
 import a.a.a.qA;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.DialogBlockConfigurationBinding;
@@ -81,7 +82,7 @@ public class BlockSelectorManagerFragment extends qA {
 
             ViewCompat.setOnApplyWindowInsetsListener(view1, (v, i) -> {
                 Insets insets = i.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom + insets.bottom);
+                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom);
                 return i;
             });
         }
@@ -252,7 +253,7 @@ public class BlockSelectorManagerFragment extends qA {
     }
 
     private void showImportSelectorDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "block_selector_import");
         options.setTitle(Helper.getResString(R.string.block_selector_select_json_selector_file));
         options.setExtensions(new String[]{"json"});
 

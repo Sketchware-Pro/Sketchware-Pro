@@ -94,11 +94,10 @@ Libraries added with Sketchware Pro
 	GNU Lesser General Public License v2.1
 	No changes made to v0.23.5
 
-* PranavPurwar/FilePicker
+* Netsnake-TN/FilePicker
 
-	https://github.com/PranavPurwar/FilePicker
-	MIT License
-	No changes made to v1.0.0 (revision b977843db348f6e19ad4746fe69ef3207a6ef867)
+	https://github.com/Netsnake-TN/FilePicker
+	MIT License (derived from PranavPurwar/FilePicker)
 
 * Cosmic-IDE/DependencyResolver
 

@@ -8,6 +8,7 @@
         <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.SketchwarePro.CollapsingToolbar</item>
         <item name="homeAsUpIndicator">@drawable/abc_ic_ab_back_material</item>
         <item name="textInputStyle">@style/Widget.SketchwarePro.TextInputLayout</item>
+        <item name="preferenceTheme">@style/ThemeOverlay.SketchwarePro.Preference</item>
         <item name="switchPreferenceCompatStyle">
             @style/Preference.SketchwarePro.SwitchPreferenceCompat
         </item>

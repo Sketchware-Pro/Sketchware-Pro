@@ -69,4 +69,28 @@
         <item>com.google.android.material.progressindicator.CircularProgressIndicator</item>
         <item>com.google.android.material.progressindicator.LinearProgressIndicator</item>
     </string-array>
+    <string-array name="file_picker_layout_entries" translatable="false">
+        <item>List</item>
+        <item>Grid</item>
+    </string-array>
+    <string-array name="file_picker_layout_values" translatable="false">
+        <item>LIST</item>
+        <item>GRID</item>
+    </string-array>
+    <string-array name="file_picker_sort_entries" translatable="false">
+        <item>Name (A to Z)</item>
+        <item>Name (Z to A)</item>
+        <item>Size (small first)</item>
+        <item>Size (large first)</item>
+        <item>Date modified (oldest first)</item>
+        <item>Date modified (newest first)</item>
+    </string-array>
+    <string-array name="file_picker_sort_values" translatable="false">
+        <item>NAME_ASC</item>
+        <item>NAME_DESC</item>
+        <item>SIZE_ASC</item>
+        <item>SIZE_DESC</item>
+        <item>DATE_MODIFIED_ASC</item>
+        <item>DATE_MODIFIED_DESC</item>
+    </string-array>
 </resources>

@@ -22,7 +22,6 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.bumptech.glide.Glide;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -32,10 +31,11 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
-import dev.pranav.filepicker.SelectionMode;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
+import com.expressive.filepicker.FilePickerOptions.SelectionMode;
 import mod.bobur.VectorDrawableLoader;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
@@ -54,7 +54,6 @@ import pro.sketchware.utility.SvgUtils;
 public class ManageResourceActivity extends BaseAppCompatActivity {
 
     private CustomAdapter adapter;
-    private FilePickerDialogFragment dialog;
     private FilePathUtil fpu;
     private FileResConfig frc;
     private String numProj;
@@ -92,7 +91,6 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
         frc = new FileResConfig(numProj);
         fpu = new FilePathUtil();
         svgUtils = new SvgUtils(this);
-        setupDialog();
         checkDir();
         initToolbar();
 
@@ -171,9 +169,10 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
             hideShowOptionsButton(true);
         });
         binding.importNewButton.setOnClickListener(v -> {
-            dialog.show(getSupportFragmentManager(), "filePicker");
+            showImportDialog();
             hideShowOptionsButton(true);
         });
+        binding.getRoot().setOnClickListener(v -> hideShowOptionsButton(true));
 
     }
 
@@ -256,15 +255,16 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
         dialog.show();
     }
 
-    private void setupDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+    private void showImportDialog() {
+        FilePickerOptions options =
+                FilePickerPreferences.apply(new FilePickerOptions(), "resource_import");
         options.setSelectionMode(SelectionMode.BOTH);
         options.setMultipleSelection(true);
         options.setTitle(Helper.getResString(R.string.manage_resource_select_resource_files));
 
         FilePickerCallback callback = new FilePickerCallback() {
             @Override
-            public void onFilesSelected(@NotNull List<? extends File> files) {
+            public void onFilesSelected(List<File> files) {
                 if (files.isEmpty()) {
                     SketchwareUtil.toastError(Helper.getResString(R.string.manage_resource_no_files_selected));
                     return;
@@ -293,7 +293,8 @@ public class ManageResourceActivity extends BaseAppCompatActivity {
             }
         };
 
-        dialog = new FilePickerDialogFragment(options, callback);
+        new FilePickerDialogFragment(options, callback)
+                .show(getSupportFragmentManager(), "filePicker");
     }
 
     private void showRenameDialog(String path) {

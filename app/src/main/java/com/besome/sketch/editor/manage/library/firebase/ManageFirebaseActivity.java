@@ -31,9 +31,10 @@ import java.util.regex.Pattern;
 import a.a.a.DB;
 import a.a.a.DeviceUtils;
 import a.a.a.bB;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ManageLibraryManageFirebaseBinding;
@@ -275,7 +276,7 @@ public class ManageFirebaseActivity extends BaseAppCompatActivity implements Vie
     }
 
     private void showImportJsonDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "firebase_json");
         options.setExtensions(new String[]{"json"});
         options.setTitle(Helper.getResString(R.string.manage_firebase_select_google_services_json));
 

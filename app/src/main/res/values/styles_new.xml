@@ -62,8 +62,53 @@
 
     <style name="ThemeOverlay.SketchwarePro.ViewEditor.Material3.NON_DYNAMIC.Dark" parent="Base.Theme.Material3.Dark" />
 
+    <style name="ThemeOverlay.SketchwarePro.Preference" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/Preference.SketchwarePro</item>
+        <item name="preferenceScreenStyle">@style/Preference.SketchwarePro.PreferenceScreen</item>
+        <item name="dialogPreferenceStyle">@style/Preference.SketchwarePro.Dialog</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.SketchwarePro.SwitchPreferenceCompat</item>
+        <item name="preferenceFragmentCompatStyle">@style/PreferenceFragmentCompat.SketchwarePro</item>
+        <item name="preferenceFragmentListStyle">@style/PreferenceFragmentList.SketchwarePro</item>
+    </style>
+
+    <style name="Preference.SketchwarePro" parent="Preference">
+        <item name="android:layout">@layout/preference_sketchware</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.SketchwarePro.PreferenceScreen" parent="Preference.PreferenceScreen">
+        <item name="android:layout">@layout/preference_sketchware</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.SketchwarePro.Dialog" parent="Preference.DialogPreference">
+        <item name="android:layout">@layout/preference_sketchware</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
     <style name="Preference.SketchwarePro.SwitchPreferenceCompat" parent="Preference.SwitchPreferenceCompat.Material">
-        <item name="widgetLayout">@layout/preference_widget_layout_m3_switch</item>
+        <item name="android:layout">@layout/preference_sketchware</item>
+        <item name="android:widgetLayout">@layout/preference_widget_layout_m3_switch</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="PreferenceFragmentCompat.SketchwarePro" parent="PreferenceFragment.Material">
+        <item name="android:divider">@null</item>
+        <item name="allowDividerAfterLastItem">false</item>
+    </style>
+
+    <style name="PreferenceFragmentList.SketchwarePro" parent="PreferenceFragmentList.Material">
+        <item name="android:background">?attr/colorSurface</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
     </style>
 
     <style name="Widget.SketchwarePro.TabLayout" parent="Widget.Material3.TabLayout">

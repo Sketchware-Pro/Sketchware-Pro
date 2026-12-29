@@ -36,10 +36,11 @@ import a.a.a.eC;
 import a.a.a.jC;
 import a.a.a.uq;
 import a.a.a.wB;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
-import dev.pranav.filepicker.SelectionMode;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
+import com.expressive.filepicker.FilePickerOptions.SelectionMode;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.ConfigActivity;
 import mod.hilal.saif.asd.AsdDialog;
@@ -75,7 +76,6 @@ public class ExtraMenuBean {
     private final FilePathUtil fpu;
     private final FileResConfig frc;
     private final LogicEditorActivity logicEditor;
-    private final FilePickerOptions mOptions = new FilePickerOptions();
     private final eC projectDataManager;
     private final String sc_id;
     private final String javaName;
@@ -828,27 +828,33 @@ public class ExtraMenuBean {
         String menuName = ss.getMenuName();
         ArrayList<String> markedPath = new ArrayList<>();
 
-        mOptions.setSelectionMode(SelectionMode.BOTH);
         String path = null;
+        String preferenceKey;
         if (menuName.equals("Assets")) {
-            mOptions.setTitle(Helper.getResString(R.string.extra_menu_select_asset));
+            preferenceKey = "extra_menu_assets";
             path = String.format(ASSETS_PATH, sc_id);
             markedPath.add(0, path + ss.getArgValue().toString());
-        } else if (menuName.equals("NativeLib")) {
-            mOptions.setTitle(Helper.getResString(R.string.extra_menu_select_native_library));
+        } else {
+            preferenceKey = "extra_menu_nativelibs";
             path = String.format(NATIVE_PATH, sc_id);
             markedPath.add(0, path + ss.getArgValue().toString());
         }
+        FilePickerOptions options =
+                FilePickerPreferences.apply(new FilePickerOptions(), preferenceKey);
+        options.setSelectionMode(SelectionMode.FILE);
+        options.setTitle(Helper.getResString(menuName.equals("Assets")
+                ? R.string.extra_menu_select_asset
+                : R.string.extra_menu_select_native_library));
         String[] strArr = path.split("/");
         String splitter = strArr[strArr.length - 1];
-        mOptions.setInitialDirectory(path);
+        options.setInitialDirectory(path);
         FilePickerCallback callback = new FilePickerCallback() {
             @Override
             public void onFileSelected(File file) {
                 logicEditor.a(ss, file.getAbsolutePath().split(splitter)[1]);
             }
         };
-        FilePickerDialogFragment fpd = new FilePickerDialogFragment(mOptions, callback);
+        FilePickerDialogFragment fpd = new FilePickerDialogFragment(options, callback);
         fpd.show(logicEditor.getSupportFragmentManager(), "filePicker");
     }
 }

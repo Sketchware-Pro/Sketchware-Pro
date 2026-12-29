@@ -26,9 +26,10 @@ import java.util.HashMap;
 
 import a.a.a.oq;
 import a.a.a.qA;
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.events.EventsHandler;
 import pro.sketchware.R;
@@ -102,7 +103,7 @@ public class EventsManagerFragment extends qA {
 
             ViewCompat.setOnApplyWindowInsetsListener(view1, (v, i) -> {
                 Insets insets = i.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom + insets.bottom);
+                v.setPadding(left + insets.left, top + insets.top, right + insets.right, bottom);
                 return i;
             });
         }
@@ -199,7 +200,7 @@ public class EventsManagerFragment extends qA {
     }
 
     private void showImportEventsDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "events_import");
         options.setTitle(Helper.getResString(R.string.events_manager_select_txt_file));
         options.setExtensions(new String[]{"txt"});
 

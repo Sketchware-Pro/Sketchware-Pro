@@ -37,9 +37,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ActivityBlocksManagerDetailsBinding;
@@ -121,7 +122,7 @@ public class BlocksManagerDetailsActivity extends BaseAppCompatActivity {
     }
 
     public void openFileExplorerImport() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "blocks_import");
         options.setExtensions(new String[]{"json"});
         options.setTitle(getString(R.string.blocks_manager_select_json_file));
 

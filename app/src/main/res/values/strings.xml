@@ -673,7 +673,9 @@ ACTION_VIEW
     <string name="assets_manager_title">Assets Manager</string>
     <string name="assets_manager_options">Create or import</string>
     <string name="assets_manager_add_new">Create new</string>
-    <string name="assets_manager_add_file">Import file</string>
+    <string name="assets_manager_add_file">Import files or folders</string>
+    <string name="assets_manager_create_short">Create</string>
+    <string name="assets_manager_import_short">Import</string>
     <string name="assets_manager_nofiles_title">No files here</string>
     <string name="assets_manager_nofiles_body">You don\'t have any files here yet, try creating one.</string>
     <string name="assets_manager_rename">Rename</string>
@@ -955,4 +957,24 @@ ACTION_VIEW
     <string name="property_enabled">Enabled</string>
     <string name="property_image">Image</string>
     <string name="property_custom_view_listview">Custom view</string>
+    <string name="pref_file_picker_title">File Picker options</string>
+    <string name="pref_file_picker_summary">Layout, sorting, search and visibility controls</string>
+    <string name="pref_file_picker_persist">Persist picker preferences</string>
+    <string name="pref_file_picker_persist_desc">Save layout and sort choices made inside the picker between sessions</string>
+    <string name="pref_file_picker_remember_dir">Remember last directory</string>
+    <string name="pref_file_picker_remember_dir_desc">Open each picker where it was last used</string>
+    <string name="pref_file_picker_layout_style">Layout style</string>
+    <string name="pref_file_picker_layout_desc">Choose how files and folders are displayed</string>
+    <string name="pref_file_picker_sort_by">Sort by</string>
+    <string name="pref_file_picker_sort_desc">Order entries by name, size or modification date</string>
+    <string name="pref_file_picker_show_sort">Show sort option</string>
+    <string name="pref_file_picker_show_sort_desc">Allow changing the sort order inside the picker</string>
+    <string name="pref_file_picker_search">Show search</string>
+    <string name="pref_file_picker_search_desc">Show the search button in the picker action bar</string>
+    <string name="pref_file_picker_action_bar">Show action bar</string>
+    <string name="pref_file_picker_action_bar_desc">Show the in-picker controls. When off, related options are hidden here but keep their saved values</string>
+    <string name="pref_file_picker_folders_first">Show folders first</string>
+    <string name="pref_file_picker_folders_first_desc">List directories before files</string>
+    <string name="pref_file_picker_show_hidden">Show hidden files</string>
+    <string name="pref_file_picker_show_hidden_desc">Include dot-files and dot-folders</string>
 </resources>

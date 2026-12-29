@@ -23,7 +23,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -32,9 +31,10 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.AddMarginOnApplyWindowInsetsListener;
 import pro.sketchware.R;
@@ -48,7 +48,6 @@ import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
 public class ManageNativelibsActivity extends BaseAppCompatActivity implements View.OnClickListener {
-    private FilePickerDialogFragment filePicker;
     private FilePathUtil fpu;
     private FileResConfig frc;
     private String numProj;
@@ -68,7 +67,6 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
         frc = new FileResConfig(numProj);
         fpu = new FilePathUtil();
 
-        setupDialog();
         checkDir();
         setupUI();
 
@@ -135,7 +133,7 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
             if (isInMainDirectory()) {
                 createNewDialog();
             } else {
-                filePicker.show(getSupportFragmentManager(), "filePicker");
+                showImportDialog();
             }
         });
 
@@ -231,14 +229,15 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
     }
 
 
-    private void setupDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+    private void showImportDialog() {
+        FilePickerOptions options =
+                FilePickerPreferences.apply(new FilePickerOptions(), "nativelibs_import");
         options.setTitle(Helper.getResString(R.string.manage_nativelibs_import_native_libraries));
         options.setMultipleSelection(true);
         options.setExtensions(new String[]{"so"});
         FilePickerCallback callback = new FilePickerCallback() {
             @Override
-            public void onFilesSelected(@NotNull List<? extends File> files) {
+            public void onFilesSelected(List<File> files) {
                 ExecutorService executor = Executors.newSingleThreadExecutor();
                 executor.execute(() -> {
                     for (File file : files) {
@@ -257,7 +256,8 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity implements V
             }
         };
 
-        filePicker = new FilePickerDialogFragment(options, callback);
+        new FilePickerDialogFragment(options, callback)
+                .show(getSupportFragmentManager(), "filePicker");
     }
 
     private void showRenameDialog(String path) {

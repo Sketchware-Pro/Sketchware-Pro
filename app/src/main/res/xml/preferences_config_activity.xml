@@ -60,4 +60,86 @@
         app:key="background-building"
         app:summary="@string/pref_show_floating_build_progress_when"
         app:title="@string/pref_background_building" />
+    <PreferenceScreen
+        app:iconSpaceReserved="false"
+        app:key="file-picker-options"
+        app:summary="@string/pref_file_picker_summary"
+        app:title="@string/pref_file_picker_title">
+
+        <SwitchPreferenceCompat
+            app:order="1"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-persist"
+            app:summary="@string/pref_file_picker_persist_desc"
+            app:title="@string/pref_file_picker_persist" />
+
+        <SwitchPreferenceCompat
+            app:order="2"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-remember-dir"
+            app:summary="@string/pref_file_picker_remember_dir_desc"
+            app:title="@string/pref_file_picker_remember_dir" />
+
+        <ListPreference
+            app:order="3"
+            app:defaultValue="LIST"
+            app:entries="@array/file_picker_layout_entries"
+            app:entryValues="@array/file_picker_layout_values"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-layout-style"
+            app:summary="%s"
+            app:title="@string/pref_file_picker_layout_style" />
+
+        <ListPreference
+            app:order="4"
+            app:defaultValue="DATE_MODIFIED_DESC"
+            app:entries="@array/file_picker_sort_entries"
+            app:entryValues="@array/file_picker_sort_values"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-sort-by"
+            app:summary="%s"
+            app:title="@string/pref_file_picker_sort_by" />
+
+        <SwitchPreferenceCompat
+            app:order="5"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-folders-first"
+            app:summary="@string/pref_file_picker_folders_first_desc"
+            app:title="@string/pref_file_picker_folders_first" />
+
+        <SwitchPreferenceCompat
+            app:order="6"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-show-hidden"
+            app:summary="@string/pref_file_picker_show_hidden_desc"
+            app:title="@string/pref_file_picker_show_hidden" />
+
+        <SwitchPreferenceCompat
+            app:order="7"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-action-bar"
+            app:summary="@string/pref_file_picker_action_bar_desc"
+            app:title="@string/pref_file_picker_action_bar" />
+
+        <SwitchPreferenceCompat
+            app:order="8"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-search"
+            app:summary="@string/pref_file_picker_search_desc"
+            app:title="@string/pref_file_picker_search" />
+
+        <SwitchPreferenceCompat
+            app:order="9"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="file-picker-show-sort"
+            app:summary="@string/pref_file_picker_show_sort_desc"
+            app:title="@string/pref_file_picker_show_sort" />
+    </PreferenceScreen>
 </PreferenceScreen>
