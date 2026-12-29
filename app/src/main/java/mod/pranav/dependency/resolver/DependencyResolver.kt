@@ -41,13 +41,11 @@ class DependencyResolver(
         private val DEFAULT_REPOS = """
           |[
           |    {"url": "$GOOGLE_MAVEN_URL", "name": "Google Maven"},
-          |    {"url": "https://repo.hortonworks.com/content/repositories/releases", "name": "HortanWorks"},
+          |    {"url": "https://repo.maven.apache.org/maven2", "name": "Apache Maven"},
           |    {"url": "https://maven.atlassian.com/content/repositories/atlassian-public", "name": "Atlassian"},
-          |    {"url": "https://jcenter.bintray.com", "name": "JCenter"},
           |    {"url": "https://oss.sonatype.org/content/repositories/releases", "name": "Sonatype"},
           |    {"url": "https://repo.spring.io/plugins-release", "name": "Spring Plugins"},
-          |    {"url": "https://repo.spring.io/libs-milestone", "name": "Spring Milestone"},
-          |    {"url": "https://repo.maven.apache.org/maven2", "name": "Apache Maven"}
+          |    {"url": "https://repo.spring.io/libs-milestone", "name": "Spring Milestone"}
           |]
         """.trimMargin()
     }
@@ -69,26 +67,32 @@ class DependencyResolver(
         }
         val configuredRepositories: ArrayList<HashMap<String, Any>> =
             Gson().fromJson(repositoriesJson.readText(), Helper.TYPE_MAP_LIST)
-        if (configuredRepositories.none { it["url"] == GOOGLE_MAVEN_URL }) {
+        val googleMavenIndex = configuredRepositories.indexOfFirst {
+            (it["url"] as? String)?.trimEnd('/') == GOOGLE_MAVEN_URL
+        }
+        if (googleMavenIndex < 0) {
             configuredRepositories.add(
+                0,
                 hashMapOf("url" to GOOGLE_MAVEN_URL, "name" to "Google Maven")
             )
             repositoriesJson.writeText(Gson().toJson(configuredRepositories))
+        } else if (googleMavenIndex > 0) {
+            val googleMaven = configuredRepositories.removeAt(googleMavenIndex)
+            configuredRepositories.add(0, googleMaven)
+            repositoriesJson.writeText(Gson().toJson(configuredRepositories))
         }
+        repositories.clear()
+        val seenUrls = mutableSetOf<String>()
         configuredRepositories.forEach {
-            val url: String? = it["url"] as String?
-            if (url != null) {
+            val url: String? = (it["url"] as? String)?.trimEnd('/')
+            if (url != null && seenUrls.add(url)) {
                 repositories.add(object : Repository {
                     override fun getName(): String {
                         return it["name"] as String
                     }
 
                     override fun getURL(): String {
-                        return if (url.endsWith("/")) {
-                            url.substringBeforeLast("/")
-                        } else {
-                            url
-                        }
+                        return url
                     }
                 })
             }
