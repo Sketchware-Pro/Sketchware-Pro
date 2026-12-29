@@ -245,12 +245,16 @@ def notify_discord(title: str, url: str, notes: str, apk_url: str | None) -> boo
             }
         )
 
-    payload = {
+    payload: dict = {
         "username": username,
         "avatar_url": avatar_url,
         "embeds": [embed],
         "components": [{"type": 1, "components": buttons}],
     }
+    role_id = os.environ.get("DISCORD_PING_ROLE_ID", "1544346343676584106").strip()
+    if role_id:
+        payload["content"] = f"<@&{role_id}>"
+        payload["allowed_mentions"] = {"roles": [role_id]}
     sep = "&" if "?" in webhook_url else "?"
     target_url = f"{webhook_url}{sep}with_components=true" if "with_components=" not in webhook_url else webhook_url
     try:
