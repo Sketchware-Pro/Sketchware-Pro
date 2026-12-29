@@ -16,6 +16,7 @@ import java.nio.file.Files;
 public final class StringFogRuntime {
 
     public static final String RELATIVE_PATH = "com/github/megatronking/stringfog/xor/StringFogImpl.java";
+    public static final String IGNORE_ANNOTATION_RELATIVE_PATH = "com/github/megatronking/stringfog/annotation/StringFogIgnore.java";
 
     private static final String SOURCE = """
             package com.github.megatronking.stringfog.xor;
@@ -43,6 +44,20 @@ public final class StringFogRuntime {
             }
             """;
 
+    private static final String IGNORE_ANNOTATION_SOURCE = """
+            package com.github.megatronking.stringfog.annotation;
+
+            import java.lang.annotation.ElementType;
+            import java.lang.annotation.Retention;
+            import java.lang.annotation.RetentionPolicy;
+            import java.lang.annotation.Target;
+
+            @Retention(RetentionPolicy.CLASS)
+            @Target({ElementType.TYPE, ElementType.CONSTRUCTOR, ElementType.METHOD})
+            public @interface StringFogIgnore {
+            }
+            """;
+
     private StringFogRuntime() {
     }
 
@@ -50,11 +65,16 @@ public final class StringFogRuntime {
      * Writes the runtime class into the generated project's Java source tree so ECJ compiles it.
      */
     public static void writeToJavaSourceDir(File javaFilesPath) throws IOException {
-        File target = new File(javaFilesPath, RELATIVE_PATH);
+        writeSource(javaFilesPath, RELATIVE_PATH, SOURCE);
+        writeSource(javaFilesPath, IGNORE_ANNOTATION_RELATIVE_PATH, IGNORE_ANNOTATION_SOURCE);
+    }
+
+    private static void writeSource(File javaFilesPath, String relativePath, String source) throws IOException {
+        File target = new File(javaFilesPath, relativePath);
         File parent = target.getParentFile();
         if (parent != null) {
             Files.createDirectories(parent.toPath());
         }
-        Files.writeString(target.toPath(), SOURCE, StandardCharsets.UTF_8);
+        Files.writeString(target.toPath(), source, StandardCharsets.UTF_8);
     }
 }
