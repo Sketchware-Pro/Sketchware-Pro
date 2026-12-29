@@ -173,26 +173,26 @@ public class Lx {
 
         if (metadata.g) {
             if (isLibraryNotExcluded(BuiltInLibraries.ANDROIDX_APPCOMPAT, excludedLibraries)) {
-                content.append("implementation 'androidx.appcompat:appcompat:1.7.1'\r\n");
+                content.append("implementation 'androidx.appcompat:appcompat:1.8.0'\r\n");
             }
             if (isLibraryNotExcluded(BuiltInLibraries.MATERIAL, excludedLibraries)) {
-                content.append("implementation 'com.google.android.material:material:1.12.0'\r\n");
+                content.append("implementation 'com.google.android.material:material:1.14.0'\r\n");
             }
         }
 
         String[][] androidXLibraries = {
-                {BuiltInLibraries.ANDROIDX_ACTIVITY, "androidx.activity:activity:1.11.0"},
+                {BuiltInLibraries.ANDROIDX_ACTIVITY, "androidx.activity:activity:1.13.0"},
                 {BuiltInLibraries.ANDROIDX_CARDVIEW, "androidx.cardview:cardview:1.0.0"},
-                {BuiltInLibraries.ANDROIDX_CONSTRAINTLAYOUT, "androidx.constraintlayout:constraintlayout:2.2.1"},
-                {BuiltInLibraries.ANDROIDX_COORDINATORLAYOUT, "androidx.coordinatorlayout:coordinatorlayout:1.3.0"},
-                {BuiltInLibraries.ANDROIDX_CORE, "androidx.core:core:1.17.0"},
-                {BuiltInLibraries.ANDROIDX_CORE_KTX, "androidx.core:core-ktx:1.17.0"},
+                {BuiltInLibraries.ANDROIDX_CONSTRAINTLAYOUT, "androidx.constraintlayout:constraintlayout:2.2.2"},
+                {BuiltInLibraries.ANDROIDX_COORDINATORLAYOUT, "androidx.coordinatorlayout:coordinatorlayout:1.4.0"},
+                {BuiltInLibraries.ANDROIDX_CORE, "androidx.core:core:1.20.0"},
+                {BuiltInLibraries.ANDROIDX_CORE_KTX, "androidx.core:core-ktx:1.20.0"},
                 {BuiltInLibraries.ANDROIDX_DRAWERLAYOUT, "androidx.drawerlayout:drawerlayout:1.1.1"},
-                {BuiltInLibraries.ANDROIDX_FRAGMENT, "androidx.fragment:fragment:1.6.1"},
-                {BuiltInLibraries.ANDROIDX_LIFECYCLE_RUNTIME, "androidx.lifecycle:lifecycle-runtime:2.6.2"},
-                {BuiltInLibraries.ANDROIDX_LIFECYCLE_VIEWMODEL, "androidx.lifecycle:lifecycle-viewmodel:2.6.2"},
+                {BuiltInLibraries.ANDROIDX_FRAGMENT, "androidx.fragment:fragment:1.9.1"},
+                {BuiltInLibraries.ANDROIDX_LIFECYCLE_RUNTIME_ANDROID, "androidx.lifecycle:lifecycle-runtime:2.10.0"},
+                {BuiltInLibraries.ANDROIDX_LIFECYCLE_VIEWMODEL_ANDROID, "androidx.lifecycle:lifecycle-viewmodel:2.10.0"},
                 {BuiltInLibraries.ANDROIDX_RECYCLERVIEW, "androidx.recyclerview:recyclerview:1.4.0"},
-                {BuiltInLibraries.ANDROIDX_SAVEDSTATE, "androidx.savedstate:savedstate:1.2.1"},
+                {BuiltInLibraries.ANDROIDX_SAVEDSTATE_ANDROID, "androidx.savedstate:savedstate:1.4.0"},
                 {BuiltInLibraries.ANDROIDX_TRANSITION, "androidx.transition:transition:1.5.0"},
                 {BuiltInLibraries.ANDROIDX_VIEWPAGER, "androidx.viewpager:viewpager:1.0.0"},
                 {BuiltInLibraries.ANDROIDX_VIEWPAGER2, "androidx.viewpager2:viewpager2:1.1.0-beta02"}
@@ -204,7 +204,7 @@ public class Lx {
         }
 
         if (metadata.isFirebaseEnabled || metadata.x.isFCMUsed) {
-            content.append("implementation platform('com.google.firebase:firebase-bom:34.1.0')\r\n");
+            content.append("implementation platform('com.google.firebase:firebase-bom:35.3.0')\r\n");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.FIREBASE_AUTH, excludedLibraries) && metadata.isFirebaseAuthUsed) {
@@ -220,23 +220,23 @@ public class Lx {
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.PLAY_SERVICES_ADS, excludedLibraries) && metadata.isAdMobEnabled) {
-            content.append("implementation 'com.google.android.gms:play-services-ads:23.4.0'\r\n");
+            content.append("implementation 'com.google.android.gms:play-services-ads:25.6.0'\r\n");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.PLAY_SERVICES_MAPS, excludedLibraries) && metadata.isMapUsed) {
-            content.append("implementation 'com.google.android.gms:play-services-maps:17.0.1'\r\n");
+            content.append("implementation 'com.google.android.gms:play-services-maps:20.1.0'\r\n");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.GLIDE, excludedLibraries) && metadata.isGlideUsed) {
-            content.append("implementation 'com.github.bumptech.glide:glide:4.16.0'\r\n");
+            content.append("implementation 'com.github.bumptech.glide:glide:5.0.10'\r\n");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.GSON, excludedLibraries) && metadata.isGsonUsed) {
-            content.append("implementation 'com.google.code.gson:gson:2.11.0'\r\n");
+            content.append("implementation 'com.google.code.gson:gson:2.15.0'\r\n");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.OKHTTP_ANDROID, excludedLibraries) && metadata.isHttp3Used) {
-            content.append("implementation 'com.squareup.okhttp3:okhttp:4.12.0'\r\n");
+            content.append("implementation 'com.squareup.okhttp3:okhttp:5.5.1'\r\n");
         }
 
         ConstVarComponent extraMetadata = metadata.x;
@@ -253,7 +253,7 @@ public class Lx {
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.LOTTIE, excludedLibraries) && extraMetadata.isLottieUsed) {
-            content.append("implementation 'com.airbnb.android:lottie:6.5.2'\r\n");
+            content.append("implementation 'com.airbnb.android:lottie:6.7.1'\r\n");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.OTPVIEW, excludedLibraries) && extraMetadata.isOTPViewUsed) {
@@ -265,7 +265,7 @@ public class Lx {
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.PLAY_SERVICES_AUTH, excludedLibraries) && extraMetadata.isFBGoogleUsed) {
-            content.append("implementation 'com.google.android.gms:play-services-auth:19.0.0'");
+            content.append("implementation 'com.google.android.gms:play-services-auth:22.0.0'");
         }
 
         if (isLibraryNotExcluded(BuiltInLibraries.FIREBASE_MESSAGING, excludedLibraries) && extraMetadata.isFCMUsed) {
