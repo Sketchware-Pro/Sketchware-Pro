@@ -12,7 +12,8 @@
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface"
         android:fitsSystemWindows="true"
-        app:liftOnScrollColor="@color/transparent">
+        app:liftOnScrollColor="@color/transparent"
+        app:liftOnScroll="false">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/topAppBar"

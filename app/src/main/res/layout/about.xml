@@ -13,7 +13,8 @@
         android:fitsSystemWindows="true"
         android:visibility="gone"
         app:elevation="0dp"
-        app:liftOnScroll="false">
+        app:liftOnScroll="false"
+        app:liftOnScrollColor="@android:color/transparent">
 
         <include layout="@layout/toolbar" />
 
