@@ -215,23 +215,6 @@ public class Jx {
         addFieldsDeclaration();
         addDrawerComponentInitializer();
         initializeEventsCodeGenerator();
-        int targetSdk = VAR_DEFAULT_TARGET_SDK_VERSION;
-        try {
-            targetSdk = Integer.parseInt(settings.getValue(
-                    ProjectSettings.SETTING_TARGET_SDK_VERSION,
-                    String.valueOf(VAR_DEFAULT_TARGET_SDK_VERSION)));
-        } catch (NumberFormatException ignored) {
-        }
-        boolean applyWindowInsets = targetSdk >= 35;
-        boolean hasDrawer = projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_DRAWER);
-        boolean hasToolbar = projectFileBean.hasActivityOption(ProjectFileBean.OPTION_ACTIVITY_TOOLBAR) && buildConfig.g;
-        boolean hasBottomNavigation = false;
-        for (ViewBean viewBean : projectDataManager.d(projectFileBean.getXmlName())) {
-            if (viewBean.type == ViewBeans.VIEW_TYPE_LAYOUT_BOTTOMNAVIGATIONVIEW) {
-                hasBottomNavigation = true;
-                break;
-            }
-        }
         addMoreBlockCodes();
         addAdapterCode();
         addRequestCodeConstants();
@@ -515,18 +498,6 @@ public class Jx {
                 sb.append(EOL);
                 sb.append(componentInitializer);
             }
-        }
-
-        if (applyWindowInsets && !isFragment) {
-            sb.append(EOL);
-            sb.append("SketchwareUtil.applyEdgeToEdgeInsets(this, ")
-                    .append(hasDrawer)
-                    .append(", ")
-                    .append(hasBottomNavigation)
-                    .append(", ")
-                    .append(hasToolbar ? "findViewById(R.id._app_bar)" : "null")
-                    .append(");")
-                    .append(EOL);
         }
 
         String hxG = eventManager.generateViewEvents();

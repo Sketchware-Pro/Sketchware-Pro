@@ -400,6 +400,15 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "applyEdgeToEdgeInsets");
+        hashMap.put("type", " ");
+        hashMap.put("code", "SketchwareUtil.applyEdgeToEdgeInsets(this, %s, %s, %s);");
+        hashMap.put("color", "#8A55D7");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "applyEdgeToEdgeInsets hasDrawer %b hasBottomNav %b appBar %m.view");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "LightStatusBar");
         hashMap.put("type", " ");
         hashMap.put(
