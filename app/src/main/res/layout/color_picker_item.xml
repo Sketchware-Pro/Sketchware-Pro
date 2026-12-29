@@ -18,7 +18,7 @@
         android:id="@+id/tv_color_code"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
         android:padding="8dp"
         tools:text="#4177FF"
@@ -26,10 +26,10 @@
 
     <ImageView
         android:id="@+id/img_selector"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_alignParentStart="true"
         android:layout_centerVertical="true"
-        android:layout_marginLeft="4dp"
+        android:layout_marginStart="8dp"
         tools:src="@drawable/ic_checked_24" />
 </RelativeLayout>
