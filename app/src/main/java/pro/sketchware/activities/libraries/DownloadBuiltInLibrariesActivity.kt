@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.ArrayAdapter
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.besome.sketch.lib.base.BaseAppCompatActivity
 import mod.jbk.build.BuildProgressReceiver
 import mod.jbk.build.BuiltInLibraries
@@ -32,6 +35,17 @@ class DownloadBuiltInLibrariesActivity : BaseAppCompatActivity() {
         setContentView(binding.root)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.scrollView) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(
+                left = insets.left,
+                right = insets.right,
+                bottom = insets.bottom
+            )
+            windowInsets
+        }
         updateInstalledVersionLabel()
 
         binding.versionDropdown.setOnItemClickListener { _, _, position, _ ->
