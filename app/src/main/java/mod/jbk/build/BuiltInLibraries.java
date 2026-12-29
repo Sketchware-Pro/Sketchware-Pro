@@ -959,8 +959,11 @@ public class BuiltInLibraries {
         public final String libsUrl;
         public final String dexsSha256;
         public final String libsSha256;
+        public final String androidJarUrl;
+        public final String androidJarSha256;
         public final long dexsSize;
         public final long libsSize;
+        public final long androidJarSize;
 
         public LibraryRelease(
                 String tagName,
@@ -972,6 +975,22 @@ public class BuiltInLibraries {
                 long dexsSize,
                 long libsSize
         ) {
+            this(tagName, title, dexsUrl, libsUrl, dexsSha256, libsSha256, dexsSize, libsSize, null, null, -1);
+        }
+
+        public LibraryRelease(
+                String tagName,
+                String title,
+                String dexsUrl,
+                String libsUrl,
+                String dexsSha256,
+                String libsSha256,
+                long dexsSize,
+                long libsSize,
+                String androidJarUrl,
+                String androidJarSha256,
+                long androidJarSize
+        ) {
             this.tagName = tagName;
             this.title = title;
             this.dexsUrl = dexsUrl;
@@ -980,6 +999,9 @@ public class BuiltInLibraries {
             this.libsSha256 = libsSha256;
             this.dexsSize = dexsSize;
             this.libsSize = libsSize;
+            this.androidJarUrl = androidJarUrl;
+            this.androidJarSha256 = androidJarSha256;
+            this.androidJarSize = androidJarSize;
         }
 
         public String displayName() {
@@ -1049,9 +1071,9 @@ public class BuiltInLibraries {
                 if (assets == null) {
                     continue;
                 }
-                String dexsUrl = null, libsUrl = null;
-                String dexsSha = null, libsSha = null;
-                long dexsSize = -1, libsSize = -1;
+                String dexsUrl = null, libsUrl = null, androidJarUrl = null;
+                String dexsSha = null, libsSha = null, androidJarSha = null;
+                long dexsSize = -1, libsSize = -1, androidJarSize = -1;
                 for (int j = 0; j < assets.length(); j++) {
                     JSONObject asset = assets.getJSONObject(j);
                     String assetName = asset.optString("name", "");
@@ -1067,10 +1089,14 @@ public class BuiltInLibraries {
                         libsUrl = url;
                         libsSize = size;
                         libsSha = sha;
+                    } else if ("android.jar.zip".equals(assetName)) {
+                        androidJarUrl = url;
+                        androidJarSize = size;
+                        androidJarSha = sha;
                     }
                 }
                 if (dexsUrl != null && !dexsUrl.isEmpty() && libsUrl != null && !libsUrl.isEmpty()) {
-                    releases.add(new LibraryRelease(tagName, name, dexsUrl, libsUrl, dexsSha, libsSha, dexsSize, libsSize));
+                    releases.add(new LibraryRelease(tagName, name, dexsUrl, libsUrl, dexsSha, libsSha, dexsSize, libsSize, androidJarUrl, androidJarSha, androidJarSize));
                 }
             }
             return releases;
@@ -1103,11 +1129,17 @@ public class BuiltInLibraries {
         OkHttpClient client = createHttpClient();
         File dexsTmp = new File(EXTRACTED_COMPILE_ASSETS_PATH, "dexs.zip.tmp");
         File libsTmp = new File(EXTRACTED_COMPILE_ASSETS_PATH, "libs.zip.tmp");
+        File androidJarTmp = new File(EXTRACTED_COMPILE_ASSETS_PATH, "android.jar.zip.tmp");
+        File downloadedAndroidJarMarker = new File(EXTRACTED_COMPILE_ASSETS_PATH, "android.jar.downloaded");
+        boolean hasAndroidJar = release.androidJarUrl != null && !release.androidJarUrl.isEmpty();
         oB fileUtil = new oB(false);
 
         try {
-            downloadAndVerify(client, release.dexsUrl, dexsTmp, release.dexsSha256, release.dexsSize, "dexs.zip", 0, 25, progressReceivers);
-            downloadAndVerify(client, release.libsUrl, libsTmp, release.libsSha256, release.libsSize, "libs.zip", 25, 65, progressReceivers);
+            downloadAndVerify(client, release.dexsUrl, dexsTmp, release.dexsSha256, release.dexsSize, "dexs.zip", 0, 20, progressReceivers);
+            downloadAndVerify(client, release.libsUrl, libsTmp, release.libsSha256, release.libsSize, "libs.zip", 20, hasAndroidJar ? 45 : 70, progressReceivers);
+            if (hasAndroidJar) {
+                downloadAndVerify(client, release.androidJarUrl, androidJarTmp, release.androidJarSha256, release.androidJarSize, "android.jar.zip", 65, 25, progressReceivers);
+            }
 
             notifyProgress(progressReceivers, SketchApplication.getContext().getString(R.string.download_libraries_status_extracting, "dexs.zip"), 90);
             fileUtil.b(EXTRACTED_BUILT_IN_LIBRARY_DEX_FILES_PATH.getAbsolutePath());
@@ -1119,11 +1151,21 @@ public class BuiltInLibraries {
             fileUtil.f(EXTRACTED_BUILT_IN_LIBRARIES_PATH.getAbsolutePath());
             new KB().a(libsTmp.getAbsolutePath(), EXTRACTED_BUILT_IN_LIBRARIES_PATH.getAbsolutePath());
 
+            if (hasAndroidJar) {
+                notifyProgress(progressReceivers, SketchApplication.getContext().getString(R.string.download_libraries_status_extracting, "android.jar.zip"), 98);
+                fileUtil.c(EXTRACTED_COMPILE_ASSETS_PATH.getAbsolutePath() + File.separator + "android.jar");
+                new KB().a(androidJarTmp.getAbsolutePath(), EXTRACTED_COMPILE_ASSETS_PATH.getAbsolutePath());
+                Files.writeString(downloadedAndroidJarMarker.toPath(), release.tagName, StandardCharsets.UTF_8);
+            } else if (downloadedAndroidJarMarker.exists()) {
+                downloadedAndroidJarMarker.delete();
+            }
+
             Files.writeString(versionFile.toPath(), release.tagName, StandardCharsets.UTF_8);
             notifyProgress(progressReceivers, SketchApplication.getContext().getString(R.string.download_libraries_status_completed), 100);
         } finally {
             dexsTmp.delete();
             libsTmp.delete();
+            androidJarTmp.delete();
         }
     }
 
@@ -1217,6 +1259,11 @@ public class BuiltInLibraries {
     }
 
     public static void maybeExtractAndroidJar(@NonNull BuildProgressReceiver... receivers) {
+        File extractedAndroidJar = new File(EXTRACTED_COMPILE_ASSETS_PATH, "android.jar");
+        File downloadedAndroidJarMarker = new File(EXTRACTED_COMPILE_ASSETS_PATH, "android.jar.downloaded");
+        if (downloadedAndroidJarMarker.isFile() && extractedAndroidJar.isFile()) {
+            return;
+        }
         String androidJarArchiveName = "android.jar.zip";
         String androidJarPath = new File(EXTRACTED_COMPILE_ASSETS_PATH, androidJarArchiveName).getAbsolutePath();
         if (ProjectBuilder.hasFileChanged("libs" + File.separator + androidJarArchiveName, androidJarPath)) {
@@ -1224,7 +1271,7 @@ public class BuiltInLibraries {
                 receiver.onProgress("Extracting built-in android.jar...", 7);
             }
             /* Delete android.jar */
-            new oB().c(EXTRACTED_COMPILE_ASSETS_PATH.getAbsolutePath() + File.separator + "android.jar");
+            new oB().c(extractedAndroidJar.getAbsolutePath());
             /* Extract android.jar.zip to android.jar */
             new KB().a(androidJarPath, EXTRACTED_COMPILE_ASSETS_PATH.getAbsolutePath());
         }
