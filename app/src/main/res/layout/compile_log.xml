@@ -12,27 +12,19 @@
         android:layout_height="wrap_content"
         android:fitsSystemWindows="true">
 
-        <com.google.android.material.appbar.CollapsingToolbarLayout
-            android:id="@+id/collapsingToolbar"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/topAppBar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
-            android:fitsSystemWindows="true"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed">
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/topAppBar"
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin"
-                app:navigationIcon="?attr/homeAsUpIndicator"
-                app:title="@string/msg_last_compile_log" />
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
+            android:layout_height="wrap_content"
+            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:title="@string/msg_last_compile_log" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/err_vScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="?attr/colorSurface"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:paddingBottom="50dp"
@@ -73,7 +65,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/msg_awesome_no_bugs_to_fix"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
             android:textSize="20sp" />
 
         <TextView
@@ -82,9 +74,7 @@
             android:layout_marginTop="4dp"
             android:gravity="center"
             android:text="@string/msg_let_s_continue_working_on"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="14sp" />
-
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
     <LinearLayout
@@ -104,7 +94,7 @@
             android:layout_marginHorizontal="5dp"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="20dp"
-            android:src="@drawable/ic_mtrl_formattext"/>
+            android:src="@drawable/ic_mtrl_formattext" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/clearButton"
