@@ -2,7 +2,7 @@ package com.github.megatronking.stringfog.plugin;
 
 import com.github.megatronking.stringfog.IKeyGenerator;
 import com.github.megatronking.stringfog.IStringFog;
-import com.github.megatronking.stringfog.plugin.kg.HardCodeKeyGenerator;
+import com.github.megatronking.stringfog.plugin.kg.RandomKeyGenerator;
 import com.github.megatronking.stringfog.xor.StringFogImpl;
 
 import org.objectweb.asm.ClassReader;
@@ -25,7 +25,7 @@ public class StringFogInjector {
     public static void processDirectory(File compiledClassesDir, File mappingFile) {
         try {
             IStringFog stringFogImpl = new StringFogImpl();
-            IKeyGenerator keyGenerator = new HardCodeKeyGenerator("UTF-8");
+            IKeyGenerator keyGenerator = new RandomKeyGenerator();
             List<String> logs = new ArrayList<>();
             String fogClassName = "com.github.megatronking.stringfog.xor.StringFogImpl";
 
@@ -68,8 +68,10 @@ public class StringFogInjector {
                         writer.write("stringfog mode: base64");
                         writer.newLine();
                         for (String log : logs) {
-                            writer.write(log);
-                            writer.newLine();
+                            if (log != null && !log.equals(fogClassName)) {
+                                writer.write(log);
+                                writer.newLine();
+                            }
                         }
                     }
                 }
