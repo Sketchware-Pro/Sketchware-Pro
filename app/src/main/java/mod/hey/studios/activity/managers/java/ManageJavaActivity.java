@@ -22,7 +22,6 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.Gson;
 
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,9 +36,10 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import dev.pranav.filepicker.FilePickerCallback;
-import dev.pranav.filepicker.FilePickerDialogFragment;
-import dev.pranav.filepicker.FilePickerOptions;
+import com.expressive.filepicker.callbacks.FilePickerCallback;
+import com.expressive.filepicker.FilePickerDialogFragment;
+import com.expressive.filepicker.FilePickerOptions;
+import pro.sketchware.utility.FilePickerPreferences;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
@@ -152,6 +152,7 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
             showImportDialog();
             hideShowOptionsButton(true);
         });
+        binding.getRoot().setOnClickListener(v -> hideShowOptionsButton(true));
 
     }
 
@@ -270,24 +271,34 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     }
 
     private void showImportDialog() {
-        FilePickerOptions options = new FilePickerOptions();
+        FilePickerOptions options = FilePickerPreferences.apply(new FilePickerOptions(), "java_import");
         options.setMultipleSelection(true);
+        options.setSelectionMode(FilePickerOptions.SelectionMode.BOTH);
         options.setExtensions(new String[]{"java", "kt"});
         options.setTitle(Helper.getResString(R.string.manage_java_select_java_kotlin_files));
 
         FilePickerCallback callback = new FilePickerCallback() {
             @Override
-            public void onFilesSelected(@NotNull List<? extends File> files) {
+            public void onFilesSelected(List<File> files) {
                 ExecutorService executor = Executors.newSingleThreadExecutor();
                 executor.execute(() -> {
                     for (File file : files) {
+                        File target = new File(current_path, file.getName());
+                        if (file.isDirectory()) {
+                            try {
+                                FileUtil.copyDirectory(file, target);
+                            } catch (IOException e) {
+                                runOnUiThread(() -> SketchwareUtil.toastError(e.getMessage()));
+                            }
+                            continue;
+                        }
                         String fileContent = FileUtil.readFile(file.getAbsolutePath());
 
                         if (fileContent.contains("package ")) {
                             fileContent = fileContent.replaceFirst(PACKAGE_DECL_REGEX, "package " + getCurrentPkgName() + (file.getName().endsWith(".java") ? ";" : "") + "\n");
                         }
 
-                        FileUtil.writeFile(new File(current_path, file.getName()).getAbsolutePath(), fileContent);
+                        FileUtil.writeFile(target.getAbsolutePath(), fileContent);
                     }
                     runOnUiThread(ManageJavaActivity.this::refresh);
                     executor.shutdown();
