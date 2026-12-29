@@ -5,6 +5,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      test_notify_tag:
+        description: 'Existing release tag (e.g. v7.0.0) to test Telegram/Discord notifications only'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -13,6 +19,7 @@ permissions:
 jobs:
   release-please:
     name: Create Release PR / Release
+    if: ${{ !inputs.test_notify_tag }}
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -69,3 +76,34 @@ jobs:
           gh release upload "${{ needs.release-please.outputs.tag_name }}" \
             "app/build/outputs/apk/release/Sketchware-Pro-${{ needs.release-please.outputs.tag_name }}.apk" \
             --clobber
+
+      - name: Notify Telegram and Discord
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 .github/workflows/notify_release.py
+
+  test-notify:
+    name: Test Release Notification
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_notify_tag != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/workflows/notify_release.py
+          sparse-checkout-cone-mode: false
+
+      - name: Send Test Notification
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.test_notify_tag }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 .github/workflows/notify_release.py
