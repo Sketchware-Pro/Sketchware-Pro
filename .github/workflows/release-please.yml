@@ -84,7 +84,7 @@ jobs:
           RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_ANNOUNCEMENT_TOPIC_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python3 .github/workflows/notify_release.py
 
@@ -104,6 +104,6 @@ jobs:
           RELEASE_TAG: ${{ inputs.test_notify_tag }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_ANNOUNCEMENT_TOPIC_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python3 .github/workflows/notify_release.py

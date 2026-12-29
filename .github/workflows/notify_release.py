@@ -34,14 +34,92 @@ def truncate(text: str, limit: int) -> str:
     return text[: limit - 3].rstrip() + "..."
 
 
-def markdown_to_telegram_html(text: str) -> str:
+def _inline_markdown_to_html(text: str) -> str:
+    placeholders: list[str] = []
+
+    def stash(html_fragment: str) -> str:
+        idx = len(placeholders)
+        placeholders.append(html_fragment)
+        return f"\x00PH{idx}\x00"
+
     escaped = html.escape(text)
-    escaped = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', escaped)
-    escaped = re.sub(r"^#{1,6}\s+(.+)$", r"<b>\1</b>", escaped, flags=re.MULTILINE)
+    escaped = re.sub(
+        r"`([^`]+)`",
+        lambda m: stash(f"<code>{m.group(1)}</code>"),
+        escaped,
+    )
+    escaped = re.sub(
+        r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+        lambda m: stash(f'<a href="{m.group(2)}">{m.group(1)}</a>'),
+        escaped,
+    )
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", escaped)
-    escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
-    escaped = re.sub(r"^\*\s+", "• ", escaped, flags=re.MULTILINE)
+    escaped = re.sub(r"__([^_]+)__", r"<b>\1</b>", escaped)
+    escaped = re.sub(r"~~([^~]+)~~", r"<s>\1</s>", escaped)
+    escaped = re.sub(r"(?<!\w)\*([^\s*][^*]*?[^\s*])\*(?!\w)", r"<i>\1</i>", escaped)
+
+    for idx, fragment in enumerate(placeholders):
+        escaped = escaped.replace(f"\x00PH{idx}\x00", fragment)
     return escaped
+
+
+def markdown_to_telegram_html(text: str) -> str:
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    normalized = re.sub(r"<!--.*?-->", "", normalized, flags=re.DOTALL)
+
+    out_lines: list[str] = []
+    quote_buf: list[str] = []
+
+    def flush_quote() -> None:
+        if quote_buf:
+            out_lines.append("<blockquote>" + "\n".join(quote_buf) + "</blockquote>")
+            quote_buf.clear()
+
+    for raw_line in normalized.splitlines():
+        stripped = raw_line.strip()
+
+        if re.fullmatch(r"[-*_]{3,}", stripped):
+            flush_quote()
+            continue
+
+        if stripped.startswith(">"):
+            content = stripped[1:].strip()
+            alert_match = re.fullmatch(r"\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]", content, flags=re.IGNORECASE)
+            if alert_match:
+                quote_buf.append(f"<b>{alert_match.group(1).title()}:</b>")
+            elif content:
+                quote_buf.append(_inline_markdown_to_html(content))
+            continue
+
+        flush_quote()
+
+        heading_match = re.match(r"^#{1,6}\s+(.+)$", stripped)
+        if heading_match:
+            if out_lines and out_lines[-1] != "":
+                out_lines.append("")
+            heading_text = _inline_markdown_to_html(heading_match.group(1))
+            out_lines.append(f"<b>{heading_text}</b>")
+            continue
+
+        sub_bullet = re.match(r"^(\s{2,})[-*]\s+(.+)$", raw_line)
+        if sub_bullet:
+            out_lines.append(f"  ◦ {_inline_markdown_to_html(sub_bullet.group(2).strip())}")
+            continue
+
+        bullet = re.match(r"^[-*]\s+(.+)$", stripped)
+        if bullet:
+            out_lines.append(f"• {_inline_markdown_to_html(bullet.group(1).strip())}")
+            continue
+
+        if not stripped:
+            if out_lines and out_lines[-1] != "":
+                out_lines.append("")
+            continue
+
+        out_lines.append(_inline_markdown_to_html(stripped))
+
+    flush_quote()
+    return "\n".join(out_lines).strip()
 
 
 def render_telegram_notes(notes: str, max_len: int) -> str:
@@ -56,7 +134,10 @@ def render_telegram_notes(notes: str, max_len: int) -> str:
         if length + extra + len(suffix) > max_len:
             if not kept:
                 return "See release notes for details."
-            return "\n".join(kept) + suffix
+            # Never leave an unclosed <blockquote>
+            while kept and sum(l.count("<blockquote>") - l.count("</blockquote>") for l in kept) > 0:
+                kept.pop()
+            return "\n".join(kept).rstrip() + suffix
         kept.append(line)
         length += extra
     return "\n".join(kept)
