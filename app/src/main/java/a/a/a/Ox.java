@@ -198,8 +198,9 @@ public class Ox {
             int backgroundColor = viewBean.layout.backgroundColor;
             String backgroundResColor = viewBean.layout.backgroundResColor;
 
-            if (backgroundColor != 0xffffff) {
-                if (backgroundColor != 0) {
+            boolean hasResBgColor = backgroundResColor != null && !backgroundResColor.isEmpty();
+            if (backgroundColor != 0xffffff || hasResBgColor) {
+                if (backgroundColor != 0 || hasResBgColor) {
                     int color = backgroundColor;
                     if (nx.c().equals("BottomAppBar")) {
                         if (!toNotAdd.contains("app:backgroundTint") && !injectHandler.contains("backgroundTint") && (backgroundResColor != null)) {
@@ -405,7 +406,8 @@ public class Ox {
 
             int textColor = viewBean.text.textColor;
             String resTextColor = viewBean.text.resTextColor;
-            if (textColor != 0 && !toNotAdd.contains("app:sidebar_text_color") && resTextColor != null) {
+            boolean hasResTextColor = resTextColor != null && !resTextColor.isEmpty();
+            if (!toNotAdd.contains("app:sidebar_text_color") && hasResTextColor) {
                 if (resTextColor.startsWith("?") || resTextColor.startsWith("@color/")) {
                     widgetTag.addAttribute("app", "sidebar_text_color", resTextColor);
                 } else {
@@ -772,8 +774,9 @@ public class Ox {
                 nx.addAttribute("android", "textStyle", "bold|italic");
             }
         }
-        if (viewBean.text.textColor != 0xffffff) {
-            if (!hasAttr("textColor", viewBean) && !toNotAdd.contains("android:textColor") && !injectHandler.contains("textColor") && viewBean.text.resTextColor != null) {
+        boolean hasResTextColor = viewBean.text.resTextColor != null && !viewBean.text.resTextColor.isEmpty();
+        if (viewBean.text.textColor != 0xffffff || hasResTextColor) {
+            if (!hasAttr("textColor", viewBean) && !toNotAdd.contains("android:textColor") && !injectHandler.contains("textColor") && hasResTextColor) {
                 if (viewBean.text.resTextColor.startsWith("?") || viewBean.text.resTextColor.startsWith("@color/")) {
                     nx.addAttribute("android", "textColor", viewBean.text.resTextColor);
                 } else {
@@ -795,8 +798,9 @@ public class Ox {
                         nx.addAttribute("android", "hint", escapeXML(hint));
                     }
                 }
-                if (viewBean.text.hintColor != 0xffffff) {
-                    if (!hasAttr("textColorHint", viewBean) && !toNotAdd.contains("android:textColorHint") && (viewBean.text.resHintColor != null)) {
+                boolean hasResHintColor = viewBean.text.resHintColor != null && !viewBean.text.resHintColor.isEmpty();
+                if (viewBean.text.hintColor != 0xffffff || hasResHintColor) {
+                    if (!hasAttr("textColorHint", viewBean) && !toNotAdd.contains("android:textColorHint") && hasResHintColor) {
                         if (viewBean.text.resHintColor.startsWith("?") || viewBean.text.resHintColor.startsWith("@color/")) {
                             nx.addAttribute("android", "textColorHint", viewBean.text.resHintColor);
                         } else {
