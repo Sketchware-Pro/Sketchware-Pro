@@ -235,3 +235,11 @@
     <fields>;
     <methods>;
 }
+
+# ----------------------------------------------------------------------------
+# 15. DependencyResolver (Jackson XML Deserialization)
+# Repository.checkExists() deserializes maven-metadata.xml and POM files into
+# org.cosmic.ide.dependency.resolver.api.* via Jackson; R8 shrinking breaks
+# those models and causes checkExists() to catch and return false for all repos.
+# ----------------------------------------------------------------------------
+-keep class org.cosmic.ide.dependency.resolver.** { *; }
