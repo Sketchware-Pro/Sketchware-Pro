@@ -757,6 +757,14 @@ public class ColorPickerDialog extends PopupWindow {
                 tvColorName = itemView.findViewById(R.id.tv_color_name);
                 imgSelector = itemView.findViewById(R.id.img_selector);
                 itemView.setOnClickListener(v -> {
+                    int pos = getBindingAdapterPosition();
+                    if (pos == RecyclerView.NO_POSITION) return;
+                    ColorBean[] group = colorGroups.get(l);
+                    if (pos < 0 || pos >= group.length) return;
+                    ColorBean colorBean = group[pos];
+                    String rawColorCode = colorBean.getColorCode(l == 0);
+                    boolean isTransparent = colorBean.colorCode == 0;
+                    boolean isNone = colorBean.colorCode == 0xffffff;
                     if (colorPickerCallback != null) {
                         if (isTransparent) {
                             colorPickerCallback.a(0);
@@ -771,7 +779,11 @@ public class ColorPickerDialog extends PopupWindow {
                     dismiss();
                 });
                 itemView.setOnLongClickListener(v -> {
-                    if (l == 0) showColorRemoveDialog(rawColorCode);
+                    int pos = getBindingAdapterPosition();
+                    if (pos == RecyclerView.NO_POSITION) return false;
+                    ColorBean[] group = colorGroups.get(l);
+                    if (pos < 0 || pos >= group.length) return false;
+                    if (l == 0) showColorRemoveDialog(group[pos].getColorCode(true));
                     return false;
                 });
             }
