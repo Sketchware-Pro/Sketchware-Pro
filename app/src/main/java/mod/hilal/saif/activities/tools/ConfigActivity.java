@@ -37,6 +37,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
@@ -211,7 +212,13 @@ public class ConfigActivity extends BaseAppCompatActivity
         var binding = PreferenceActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        binding.topAppBar.setTitle(R.string.common_word_app_settings);
+        Runnable updateTitle = () -> {
+            boolean inSubScreen = getSupportFragmentManager().getBackStackEntryCount() > 0;
+            binding.topAppBar.setTitle(inSubScreen
+                    ? R.string.pref_file_picker_title
+                    : R.string.common_word_app_settings);
+        };
+        updateTitle.run();
         binding.topAppBar.setNavigationOnClickListener(v -> {
             if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
                 getSupportFragmentManager().popBackStack();
@@ -219,17 +226,12 @@ public class ConfigActivity extends BaseAppCompatActivity
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });
-        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
-            boolean inSubScreen = getSupportFragmentManager().getBackStackEntryCount() > 0;
-            binding.topAppBar.setTitle(inSubScreen
-                    ? R.string.pref_file_picker_title
-                    : R.string.common_word_app_settings);
-        });
-        var fragment = new PreferenceFragment();
-        fragment.setSnackbarView(binding.getRoot());
-        getSupportFragmentManager().beginTransaction()
-                .replace(binding.fragmentContainer.getId(), fragment)
-                .commit();
+        getSupportFragmentManager().addOnBackStackChangedListener(updateTitle::run);
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(binding.fragmentContainer.getId(), new PreferenceFragment())
+                    .commit();
+        }
 
         {
             View view1 = binding.appBarLayout;
@@ -261,7 +263,6 @@ public class ConfigActivity extends BaseAppCompatActivity
     }
 
     public static class PreferenceFragment extends PreferenceFragmentCompat {
-        private View snackbarView;
         private DataStore dataStore;
 
         @Override
@@ -306,7 +307,10 @@ public class ConfigActivity extends BaseAppCompatActivity
                 if (installWithRoot.isChecked()) {
                     Shell.getShell(shell -> {
                         if (!shell.isRoot()) {
-                            Snackbar.make(snackbarView, R.string.config_couldnt_acquire_root, BaseTransientBottomBar.LENGTH_SHORT).show();
+                            View view = getView();
+                            if (view != null) {
+                                Snackbar.make(view, R.string.config_couldnt_acquire_root, BaseTransientBottomBar.LENGTH_SHORT).show();
+                            }
                             installWithRoot.setChecked(false);
                         }
                     });
@@ -356,7 +360,7 @@ public class ConfigActivity extends BaseAppCompatActivity
                         .setPositiveButton(R.string.common_word_save, null)
                         .setNeutralButton(R.string.common_word_reset, (dialogInterface, which) -> {
                             getDataStore().putString(SETTING_BACKUP_FILENAME, null);
-                            Snackbar.make(snackbarView, R.string.config_reset_to_default_complete, BaseTransientBottomBar.LENGTH_SHORT).show();
+                            Snackbar.make(requireView(), R.string.config_reset_to_default_complete, BaseTransientBottomBar.LENGTH_SHORT).show();
                         })
                         .create();
 
@@ -403,27 +407,35 @@ public class ConfigActivity extends BaseAppCompatActivity
                 return;
             }
 
-            Runnable update = () -> updateFilePickerVisibility(
-                    search, showSort, actionBar.isChecked());
-            update.run();
+            updateFilePickerVisibility(search, showSort, sortBy, actionBar.isChecked(), showSort.isChecked());
 
             actionBar.setOnPreferenceChangeListener((preference, newValue) -> {
-                updateFilePickerVisibility(search, showSort, Boolean.TRUE.equals(newValue));
+                updateFilePickerVisibility(search, showSort, sortBy, Boolean.TRUE.equals(newValue), showSort.isChecked());
+                return true;
+            });
+            showSort.setOnPreferenceChangeListener((preference, newValue) -> {
+                updateFilePickerVisibility(search, showSort, sortBy, actionBar.isChecked(), Boolean.TRUE.equals(newValue));
                 return true;
             });
             // App Settings layout/sort are the defaults passed into every picker. When persisting
             // in-picker choices is enabled, changing these here must take effect instead of being
             // overridden by stale values saved from the picker.
-            if (layoutStyle != null) {
-                layoutStyle.setOnPreferenceChangeListener((preference, newValue) -> {
-                    FilePickerDialogFragment.clearPersistedPreferences(requireContext());
+            if (layoutStyle instanceof ListPreference layoutPref) {
+                layoutPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                    if (!Objects.equals(layoutPref.getValue(), newValue)) {
+                        FilePickerDialogFragment.clearPersistedPreferences(requireContext());
+                    }
                     return true;
                 });
             }
-            sortBy.setOnPreferenceChangeListener((preference, newValue) -> {
-                FilePickerDialogFragment.clearPersistedPreferences(requireContext());
-                return true;
-            });
+            if (sortBy instanceof ListPreference sortPref) {
+                sortPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                    if (!Objects.equals(sortPref.getValue(), newValue)) {
+                        FilePickerDialogFragment.clearPersistedPreferences(requireContext());
+                    }
+                    return true;
+                });
+            }
             if (persist != null) {
                 persist.setOnPreferenceChangeListener((preference, newValue) -> {
                     if (!Boolean.TRUE.equals(newValue)) {
@@ -437,9 +449,12 @@ public class ConfigActivity extends BaseAppCompatActivity
         private static void updateFilePickerVisibility(
                 Preference search,
                 Preference showSort,
-                boolean actionBarVisible) {
+                Preference sortBy,
+                boolean actionBarVisible,
+                boolean showSortVisible) {
             search.setVisible(actionBarVisible);
             showSort.setVisible(actionBarVisible);
+            sortBy.setVisible(showSortVisible);
         }
 
         @Override
@@ -456,10 +471,6 @@ public class ConfigActivity extends BaseAppCompatActivity
 
         public DataStore getDataStore() {
             return dataStore;
-        }
-
-        public void setSnackbarView(View snackbarView) {
-            this.snackbarView = snackbarView;
         }
     }
 
