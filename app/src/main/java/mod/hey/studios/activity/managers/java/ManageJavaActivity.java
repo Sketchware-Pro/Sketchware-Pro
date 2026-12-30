@@ -4,9 +4,11 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -153,6 +155,23 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
             hideShowOptionsButton(true);
         });
         binding.getRoot().setOnClickListener(v -> hideShowOptionsButton(true));
+        GestureDetector tapDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onSingleTapUp(@NonNull MotionEvent e) {
+                return true;
+            }
+        });
+        binding.filesListRecyclerView.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
+                if (binding.optionsLayout.getAlpha() > 0f
+                        && rv.findChildViewUnder(e.getX(), e.getY()) == null
+                        && tapDetector.onTouchEvent(e)) {
+                    hideShowOptionsButton(true);
+                }
+                return false;
+            }
+        });
 
     }
 
@@ -286,6 +305,15 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
                         File target = new File(current_path, file.getName());
                         if (file.isDirectory()) {
                             try {
+                                String sourcePath = file.getCanonicalPath();
+                                String targetPath = target.getCanonicalPath();
+                                String sourcePrefix = sourcePath.endsWith(File.separator)
+                                        ? sourcePath
+                                        : sourcePath + File.separator;
+                                if (targetPath.equals(sourcePath) || targetPath.startsWith(sourcePrefix)) {
+                                    runOnUiThread(() -> SketchwareUtil.toastError("Cannot import a folder into itself"));
+                                    continue;
+                                }
                                 FileUtil.copyDirectory(file, target);
                             } catch (IOException e) {
                                 runOnUiThread(() -> SketchwareUtil.toastError(e.getMessage()));
