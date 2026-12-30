@@ -28,8 +28,9 @@ public class BlockSelectorConsts {
     /**
      * Keeps the built-in default title stable in storage.
      */
-    public static String getStoredTitle(String name, String title) {
+    public static String getStoredTitle(String name, String title, String originalTitle) {
         if (DEFAULT_TYPEVIEW_NAME.equals(name)
+                && DEFAULT_TYPEVIEW_TITLE.equals(originalTitle)
                 && Helper.getResString(R.string.block_selector_default_typeview_title).equals(title)) {
             return DEFAULT_TYPEVIEW_TITLE;
         }

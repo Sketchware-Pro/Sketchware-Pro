@@ -152,8 +152,11 @@ public class BlockSelectorManagerFragment extends qA {
         dialog.setView(dialogBinding.getRoot());
         dialog.setPositiveButton(!isEdit ? R.string.common_word_create : R.string.common_word_save, (v, which) -> {
             String selectorName = Helper.getText(dialogBinding.palettesPath);
+            String originalTitle = isEdit ? selectors.get(index).getTitle() : null;
             String selectorTitle = BlockSelectorConsts.getStoredTitle(
-                    selectorName, Objects.requireNonNull(dialogBinding.blocksPath.getText()).toString());
+                    selectorName,
+                    Objects.requireNonNull(dialogBinding.blocksPath.getText()).toString(),
+                    originalTitle);
 
             if (selectorName.isEmpty()) {
                 SketchwareUtil.toast(Helper.getResString(R.string.block_selector_type_selector_name));

@@ -271,7 +271,6 @@ public class ColorPickerDialog extends PopupWindow {
             ColorBean colorBean = colorList.get(j);
             int finalJ = j;
             colorGroupItem.tvColorName.setOnClickListener(v -> {
-                l = finalJ;
                 if (finalJ == 0 && colorGroups.get(finalJ).length == 0) {
                     bB.b(activity, activity.getString(R.string.picker_color_custom_color_not_found), 1).show();
                     return;
@@ -284,6 +283,7 @@ public class ColorPickerDialog extends PopupWindow {
                     SketchwareUtil.toastError(Helper.getResString(R.string.color_picker_enable_material3_first));
                     return;
                 }
+                l = finalJ;
                 if (sc_id != null && finalJ == 1) {
                     binding.colorList.setAdapter(new resColorsAdapter(resColors, -1));
                 } else if (sc_id != null && finalJ == 2) {
