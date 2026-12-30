@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import a.a.a.Gx;
 import a.a.a.Lx;
+import mod.hey.studios.util.Helper;
 import mod.hilal.saif.events.EventsHandler;
 import pro.sketchware.R;
 import pro.sketchware.blocks.generator.components.analyzers.BlockReturnAnalyzer;
@@ -347,21 +348,21 @@ public class ManageEvent {
         return switch (eventName) {
             case "onScrolled", "onRecyclerScrolled" -> "onScroll";
             case "onFailureLink" -> "onFailure";
-            case "onSaveInstanceState" -> "On activity save instance state";
-            case "onCreateOptionsMenu" -> "On create options menu";
+            case "onSaveInstanceState" -> Helper.getResString(R.string.event_description_save_instance_state);
+            case "onCreateOptionsMenu" -> Helper.getResString(R.string.event_description_create_options_menu);
             case "onVerificationCompleted" -> "onVerificationCompleted";
             case "onRecyclerScrollChanged", "onScrollChanged" -> "onScrollStateChanged";
-            case "onCreateContextMenu" -> "On create context menu";
-            case "onRestoreInstanceState" -> "On activity restore instance state";
-            case "onContextItemSelected" -> "On context menu selected";
+            case "onCreateContextMenu" -> Helper.getResString(R.string.event_description_create_context_menu);
+            case "onRestoreInstanceState" -> Helper.getResString(R.string.event_description_restore_instance_state);
+            case "onContextItemSelected" -> Helper.getResString(R.string.event_description_context_item_selected);
             case "onSuccessLink" -> "onSuccess";
             case "onAccountPickerCancelled" -> "onAccountCancelled";
-            case "onFragmentAdded" -> "Return Fragment";
+            case "onFragmentAdded" -> Helper.getResString(R.string.event_description_fragment_added);
             case "onPageChanged" -> "onPageScrollStateChanged";
-            case "onOptionsItemSelected" -> "On options menu selected";
+            case "onOptionsItemSelected" -> Helper.getResString(R.string.event_description_options_item_selected);
             case "onBannerAdClicked" -> "onAdClicked";
             case "onBannerAdLoaded" -> "onAdLoaded";
-            case "onTabAdded" -> "Return Title";
+            case "onTabAdded" -> Helper.getResString(R.string.event_description_tab_added);
             case "onBannerAdFailedToLoad", "onInterstitialAdFailedToLoad" -> "onAdFailedToLoad";
             case "onBannerAdClosed" -> "onAdClosed";
             case "onRewardAdLoaded" -> "onRewardedAdLoaded";

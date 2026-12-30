@@ -3,7 +3,9 @@ package dev.aldi.sayuti.editor.manage;
 import androidx.annotation.NonNull;
 import java.util.Locale;
 import java.util.Objects;
+import mod.hey.studios.util.Helper;
 import org.cosmic.ide.dependency.resolver.api.Artifact;
+import pro.sketchware.R;
 public class DependencyDownloadItem {
 
     public enum DownloadState {
@@ -69,35 +71,37 @@ public class DependencyDownloadItem {
     public void setError(String errorMessage) {
         this.state = DownloadState.ERROR;
         this.errorMessage = errorMessage;
-        this.statusMessage = "Error: " + errorMessage;
+        this.statusMessage = Helper.getResString(R.string.dependency_download_error,
+                errorMessage != null ? errorMessage : Helper.getResString(R.string.dependency_download_unknown_error));
     }
 
     private void updateStatusMessage() {
         switch (state) {
             case PENDING:
-                statusMessage = "Pending...";
+                statusMessage = Helper.getResString(R.string.dependency_download_status_pending);
                 break;
             case RESOLVING:
-                statusMessage = "Resolving dependency...";
+                statusMessage = Helper.getResString(R.string.dependency_download_status_resolving);
                 break;
             case DOWNLOADING:
                 if (totalBytes > 0) {
                     statusMessage = formatBytes(bytesDownloaded) + " / " + formatBytes(totalBytes);
                 } else {
-                    statusMessage = "Downloading...";
+                    statusMessage = Helper.getResString(R.string.dependency_download_status_downloading);
                 }
                 break;
             case UNZIPPING:
-                statusMessage = "Unzipping...";
+                statusMessage = Helper.getResString(R.string.dependency_download_status_unzipping);
                 break;
             case DEXING:
-                statusMessage = "Processing (DEX)...";
+                statusMessage = Helper.getResString(R.string.dependency_download_status_dexing);
                 break;
             case COMPLETED:
-                statusMessage = "Completed";
+                statusMessage = Helper.getResString(R.string.dependency_download_status_completed);
                 break;
             case ERROR:
-                statusMessage = "Error: " + (errorMessage != null ? errorMessage : "Unknown error");
+                statusMessage = Helper.getResString(R.string.dependency_download_error,
+                        errorMessage != null ? errorMessage : Helper.getResString(R.string.dependency_download_unknown_error));
                 break;
         }
     }

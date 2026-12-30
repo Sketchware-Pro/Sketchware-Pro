@@ -328,7 +328,7 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
         }
         String[] items = KNOWN_TEXTMATE_THEMES.toArray(new String[0]);
         new MaterialAlertDialogBuilder(activity)
-                .setTitle("Select Theme")
+                .setTitle(Helper.getResString(R.string.common_word_select_theme))
                 .setSingleChoiceItems(items, selected, listener)
                 .setNegativeButton(R.string.common_word_cancel, null)
                 .show();

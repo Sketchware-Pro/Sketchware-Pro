@@ -7,6 +7,7 @@ import android.os.Parcelable;
 import com.google.gson.annotations.Expose;
 
 import a.a.a.Gx;
+import mod.hey.studios.util.Helper;
 import mod.hilal.saif.components.ComponentsHandler;
 import pro.sketchware.R;
 
@@ -150,42 +151,47 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
         };
     }
 
-    /**
-     * @param context Can be null, as it's not used
-     */
     public static String getComponentName(Context context, int type) {
+        int resId = getComponentNameRes(type);
+        if (resId != 0) {
+            return context != null ? context.getString(resId) : Helper.getResString(resId);
+        }
+        return ComponentsHandler.name(type);
+    }
+
+    private static int getComponentNameRes(int type) {
         return switch (type) {
-            case COMPONENT_TYPE_INTENT -> "Intent";
-            case COMPONENT_TYPE_SHAREDPREF -> "SharedPreferences";
-            case COMPONENT_TYPE_CALENDAR -> "Calendar";
-            case COMPONENT_TYPE_VIBRATOR -> "Vibrator";
-            case COMPONENT_TYPE_TIMERTASK -> "Timer";
-            case COMPONENT_TYPE_FIREBASE -> "Firebase DB";
-            case COMPONENT_TYPE_DIALOG -> "Dialog";
-            case COMPONENT_TYPE_MEDIAPLAYER -> "MediaPlayer";
-            case COMPONENT_TYPE_SOUNDPOOL -> "SoundPool";
-            case COMPONENT_TYPE_OBJECTANIMATOR -> "ObjectAnimator";
-            case COMPONENT_TYPE_GYROSCOPE -> "Gyroscope";
-            case COMPONENT_TYPE_FIREBASE_AUTH -> "Firebase Auth";
-            case COMPONENT_TYPE_INTERSTITIAL_AD -> "Interstitial Ad";
-            case COMPONENT_TYPE_FIREBASE_STORAGE -> "Firebase Storage";
-            case COMPONENT_TYPE_CAMERA -> "Camera";
-            case COMPONENT_TYPE_FILE_PICKER -> "FilePicker";
-            case COMPONENT_TYPE_REQUEST_NETWORK -> "RequestNetwork";
-            case COMPONENT_TYPE_TEXT_TO_SPEECH -> "TextToSpeech";
-            case COMPONENT_TYPE_SPEECH_TO_TEXT -> "SpeechToText";
-            case COMPONENT_TYPE_BLUETOOTH_CONNECT -> "BluetoothConnect";
-            case COMPONENT_TYPE_LOCATION_MANAGER -> "LocationManager";
-            case COMPONENT_TYPE_REWARDED_VIDEO_AD -> "RewardedVideoAd";
-            case COMPONENT_TYPE_PROGRESS_DIALOG -> "ProgressDialog";
-            case COMPONENT_TYPE_DATE_PICKER_DIALOG -> "DatePickerDialog";
-            case COMPONENT_TYPE_TIME_PICKER_DIALOG -> "TimePickerDialog";
-            case COMPONENT_TYPE_NOTIFICATION -> "Notification";
-            case COMPONENT_TYPE_FRAGMENT_ADAPTER -> "FragmentAdapter";
-            case COMPONENT_TYPE_FIREBASE_AUTH_PHONE -> "PhoneAuth";
-            case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> "Cloud Message";
-            case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> "Google Login";
-            default -> ComponentsHandler.name(type);
+            case COMPONENT_TYPE_INTENT -> R.string.component_name_intent;
+            case COMPONENT_TYPE_SHAREDPREF -> R.string.component_name_sharedpreferences;
+            case COMPONENT_TYPE_CALENDAR -> R.string.component_name_calendar;
+            case COMPONENT_TYPE_VIBRATOR -> R.string.component_name_vibrator;
+            case COMPONENT_TYPE_TIMERTASK -> R.string.component_name_timer;
+            case COMPONENT_TYPE_FIREBASE -> R.string.component_name_firebase_db;
+            case COMPONENT_TYPE_DIALOG -> R.string.component_name_dialog;
+            case COMPONENT_TYPE_MEDIAPLAYER -> R.string.component_name_mediaplayer;
+            case COMPONENT_TYPE_SOUNDPOOL -> R.string.component_name_soundpool;
+            case COMPONENT_TYPE_OBJECTANIMATOR -> R.string.component_name_objectanimator;
+            case COMPONENT_TYPE_GYROSCOPE -> R.string.component_name_gyroscope;
+            case COMPONENT_TYPE_FIREBASE_AUTH -> R.string.component_name_firebase_auth;
+            case COMPONENT_TYPE_INTERSTITIAL_AD -> R.string.component_name_interstitial_ad;
+            case COMPONENT_TYPE_FIREBASE_STORAGE -> R.string.component_name_firebase_storage;
+            case COMPONENT_TYPE_CAMERA -> R.string.component_name_camera;
+            case COMPONENT_TYPE_FILE_PICKER -> R.string.component_name_file_picker;
+            case COMPONENT_TYPE_REQUEST_NETWORK -> R.string.component_name_request_network;
+            case COMPONENT_TYPE_TEXT_TO_SPEECH -> R.string.component_name_text_to_speech;
+            case COMPONENT_TYPE_SPEECH_TO_TEXT -> R.string.component_name_speech_to_text;
+            case COMPONENT_TYPE_BLUETOOTH_CONNECT -> R.string.component_name_bluetooth_connect;
+            case COMPONENT_TYPE_LOCATION_MANAGER -> R.string.component_name_location_manager;
+            case COMPONENT_TYPE_REWARDED_VIDEO_AD -> R.string.component_name_rewarded_video_ad;
+            case COMPONENT_TYPE_PROGRESS_DIALOG -> R.string.component_name_progress_dialog;
+            case COMPONENT_TYPE_DATE_PICKER_DIALOG -> R.string.component_name_date_picker_dialog;
+            case COMPONENT_TYPE_TIME_PICKER_DIALOG -> R.string.component_name_time_picker_dialog;
+            case COMPONENT_TYPE_NOTIFICATION -> R.string.component_name_notification;
+            case COMPONENT_TYPE_FRAGMENT_ADAPTER -> R.string.component_name_fragment_adapter;
+            case COMPONENT_TYPE_FIREBASE_AUTH_PHONE -> R.string.component_name_phone_auth;
+            case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE -> R.string.component_name_cloud_message;
+            case COMPONENT_TYPE_FIREBASE_AUTH_GOOGLE_LOGIN -> R.string.component_name_google_login;
+            default -> 0;
         };
     }
 

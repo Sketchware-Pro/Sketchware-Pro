@@ -98,7 +98,7 @@ public class PropertySelectorItem extends RelativeLayout implements View.OnClick
 
     public void setValue(int value) {
         this.value = value;
-        tvValue.setText(sq.a(key, value));
+        tvValue.setText(sq.displayName(key, value));
     }
 
     @Override
@@ -190,7 +190,7 @@ public class PropertySelectorItem extends RelativeLayout implements View.OnClick
 
     private RadioButton getOption(Pair<Integer, String> pair) {
         RadioButton radioButton = new RadioButton(getContext());
-        radioButton.setText(pair.second);
+        radioButton.setText(sq.displayName(key, pair.second));
         radioButton.setTag(pair.first);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

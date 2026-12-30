@@ -64,7 +64,7 @@ public class BlockSelectorManagerFragment extends qA {
             ArrayList<Selector> parsed = parseJson(FileUtil.readFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath()));
             selectors = parsed != null ? parsed : new ArrayList<>();
         } else {
-            selectors.add(new Selector("Select typeview:", "typeview", getTypeViewList()));
+            selectors.add(new Selector(Helper.getResString(R.string.block_selector_default_typeview_title), "typeview", getTypeViewList()));
             saveAllSelectors();
         }
 

@@ -78,9 +78,9 @@ public class CompileLogActivity extends BaseAppCompatActivity {
             });
         }
 
-        final String wrapTextLabel = "Wrap text";
-        final String monospacedFontLabel = "Monospaced font";
-        final String fontSizeLabel = "Font size";
+        final String wrapTextLabel = Helper.getResString(R.string.common_word_word_wrap);
+        final String monospacedFontLabel = Helper.getResString(R.string.compile_log_monospaced_font);
+        final String fontSizeLabel = Helper.getResString(R.string.code_editor_layout_font_size);
 
         PopupMenu options = new PopupMenu(this, binding.formatButton);
         options.getMenu().add(wrapTextLabel).setCheckable(true).setChecked(getWrappedTextPreference());
@@ -88,19 +88,17 @@ public class CompileLogActivity extends BaseAppCompatActivity {
         options.getMenu().add(fontSizeLabel);
 
         options.setOnMenuItemClickListener(menuItem -> {
-            switch (menuItem.getTitle().toString()) {
-                case wrapTextLabel -> {
-                    menuItem.setChecked(!menuItem.isChecked());
-                    toggleWrapText(menuItem.isChecked());
-                }
-                case monospacedFontLabel -> {
-                    menuItem.setChecked(!menuItem.isChecked());
-                    toggleMonospacedText(menuItem.isChecked());
-                }
-                case fontSizeLabel -> changeFontSizeDialog();
-                default -> {
-                    return false;
-                }
+            String title = menuItem.getTitle().toString();
+            if (title.equals(wrapTextLabel)) {
+                menuItem.setChecked(!menuItem.isChecked());
+                toggleWrapText(menuItem.isChecked());
+            } else if (title.equals(monospacedFontLabel)) {
+                menuItem.setChecked(!menuItem.isChecked());
+                toggleMonospacedText(menuItem.isChecked());
+            } else if (title.equals(fontSizeLabel)) {
+                changeFontSizeDialog();
+            } else {
+                return false;
             }
 
             return true;

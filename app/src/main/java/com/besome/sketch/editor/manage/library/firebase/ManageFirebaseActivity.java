@@ -207,25 +207,20 @@ public class ManageFirebaseActivity extends BaseAppCompatActivity implements Vie
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        menu.add(Menu.NONE, Menu.NONE, Menu.NONE, "Help").setIcon(AppCompatResources.getDrawable(this, R.drawable.ic_mtrl_help)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-        menu.add(Menu.NONE, Menu.NONE, Menu.NONE, "Config").setIcon(AppCompatResources.getDrawable(this, R.drawable.ic_mtrl_settings)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        menu.add(Menu.NONE, Menu.NONE, Menu.NONE, Helper.getResString(R.string.manage_firebase_menu_help)).setIcon(AppCompatResources.getDrawable(this, R.drawable.ic_mtrl_help)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        menu.add(Menu.NONE, Menu.NONE, Menu.NONE, Helper.getResString(R.string.manage_firebase_menu_config)).setIcon(AppCompatResources.getDrawable(this, R.drawable.ic_mtrl_settings)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem menuItem) {
         String title = menuItem.getTitle().toString();
-        switch (title) {
-            case "Help":
-                openDoc();
-                break;
-
-            case "Config":
-                toFirebaseActivity();
-                break;
-
-            default:
-                return false;
+        if (title.equals(Helper.getResString(R.string.manage_firebase_menu_help))) {
+            openDoc();
+        } else if (title.equals(Helper.getResString(R.string.manage_firebase_menu_config))) {
+            toFirebaseActivity();
+        } else {
+            return false;
         }
         return super.onOptionsItemSelected(menuItem);
     }
@@ -311,33 +306,33 @@ public class ManageFirebaseActivity extends BaseAppCompatActivity implements Vie
 
         StringBuilder notFoundLog = new StringBuilder();
         boolean hasNullConfig = false;
-        notFoundLog.append("The google-services.json file you selected does not contain the following configurations:\n");
+        notFoundLog.append(Helper.getResString(R.string.manage_firebase_missing_configurations_header));
 
         if (storageBucketMatcher.find()) {
             configureImportFirebaseConfigFromJson(storage_bucket, storageBucketMatcher.group(1));
         } else {
-            notFoundLog.append("StorageBucket, ");
+            notFoundLog.append(Helper.getResString(R.string.manage_firebase_missing_configuration_storage_bucket)).append(", ");
             configureImportFirebaseConfigFromJson(storage_bucket, "");
             hasNullConfig = true;
         }
         if (appIdMatcher.find()) {
             configureImportFirebaseConfigFromJson(app_id, appIdMatcher.group(1));
         } else {
-            notFoundLog.append("App ID, ");
+            notFoundLog.append(Helper.getResString(R.string.manage_firebase_missing_configuration_app_id)).append(", ");
             configureImportFirebaseConfigFromJson(app_id, "");
             hasNullConfig = true;
         }
         if (apiKeyMatcher.find()) {
             configureImportFirebaseConfigFromJson(api_key, apiKeyMatcher.group(1));
         } else {
-            notFoundLog.append("API Key, ");
+            notFoundLog.append(Helper.getResString(R.string.manage_firebase_missing_configuration_api_key)).append(", ");
             configureImportFirebaseConfigFromJson(api_key, "");
             hasNullConfig = true;
         }
         if (rtdbMatcher.find()) {
             configureImportFirebaseConfigFromJson(realtime_db, rtdbMatcher.group(1).replace("https://", ""));
         } else {
-            notFoundLog.append("Realtime Database, ");
+            notFoundLog.append(Helper.getResString(R.string.manage_firebase_missing_configuration_realtime_database)).append(", ");
             configureImportFirebaseConfigFromJson(realtime_db, "");
             hasNullConfig = true;
 

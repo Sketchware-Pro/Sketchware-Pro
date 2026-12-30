@@ -69,7 +69,7 @@
         <item>com.google.android.material.progressindicator.CircularProgressIndicator</item>
         <item>com.google.android.material.progressindicator.LinearProgressIndicator</item>
     </string-array>
-    <string-array name="file_picker_layout_entries" translatable="false">
+    <string-array name="file_picker_layout_entries">
         <item>List</item>
         <item>Grid</item>
     </string-array>
@@ -77,7 +77,7 @@
         <item>LIST</item>
         <item>GRID</item>
     </string-array>
-    <string-array name="file_picker_sort_entries" translatable="false">
+    <string-array name="file_picker_sort_entries">
         <item>Name (A to Z)</item>
         <item>Name (Z to A)</item>
         <item>Size (small first)</item>
@@ -92,5 +92,143 @@
         <item>SIZE_DESC</item>
         <item>DATE_MODIFIED_ASC</item>
         <item>DATE_MODIFIED_DESC</item>
+    </string-array>
+    <string-array name="quiz_questions">
+        <item>Gyroscope component is supported on every device.</item>
+        <item>The index of the first item in the list is 1.</item>
+        <item>Saved SharedPreference data remains even if you delete the application.</item>
+        <item>Saved SharedPreference data will delete after you restart the application.</item>
+        <item>You can only access the events from the \"Event\" tab.</item>
+        <item>You can perform and cancel multiple Timer tasks using a single Timer component.</item>
+        <item>You can use the Firebase Library just by adding it in the \"Component\" tab.</item>
+        <item>It\'s possible to place multiple widgets inside the \"Scroll\" Layout Widget.</item>
+        <item>SoundPool component can play any sound file of any length.</item>
+        <item>Adding a Drawer or FAB in an activity has no effect on the compilation time.</item>
+        <item>The activity\'s lifecycle, \"onStop\" occurs after the \"onDestroy\" event.</item>
+        <item>Deleting the Sketchware app will remove all the saved projects.</item>
+        <item>Sketchware automatically saves the project for you.</item>
+        <item>SharedPreferences and FileUtil does the same thing.</item>
+        <item>You can update the app on the Play Store using a different release key.</item>
+        <item>A local project that has not been backed up can be recovered if deleted.</item>
+        <item>There can be duplicate ID for widgets.</item>
+        <item>You can only disable widgets through its \"enabled\" property.</item>
+        <item>The \"alpha\" property creates a shadow behind the widget.</item>
+        <item>The \"List\" can only store a list of numbers.</item>
+        <item>You can only check for one condition inside the if-else block.</item>
+        <item>Intent component\'s \"CLEAR_TOP\" removes the uppermost screen.</item>
+        <item>The \"finishActivity\" block is used to close the application.</item>
+        <item>It\'s not possible to programmatically scroll the ListView using blocks.</item>
+        <item>It\'s not possible to open other applications using the Intent component.</item>
+        <item>ObjectAnimator component is the only way to animate Widgets.</item>
+        <item>After you add a component, its associated events are automatically added.</item>
+        <item>My Collection of \"Project A\" can not be accessed from \"Project B.\"</item>
+        <item>It\'s possible to upload the APK file to the Play Store without signing.</item>
+        <item>You can delete \"My Collection\" items from the Image, Sound, and Font managers.</item>
+        <item>Setting a fixed dp on the width and height of a widget is usually recommended.</item>
+        <item>You can not use another Layout widget inside a Layout.</item>
+        <item>You can not set the max number of lines a TextView can display.</item>
+        <item>You can not disable the EditText widget.</item>
+        <item>You can not redirect the user to a website using blocks.</item>
+        <item>You can divide a number by 0.</item>
+        <item>You can not copy blocks to other activity.</item>
+        <item>Calendar and CalendarView are the same thing.</item>
+        <item>You can only add one component per activity.</item>
+        <item>Variable names \"Abc\" and \"abc\" are the same variables.</item>
+        <item>You can not add duplicate items in the list.</item>
+        <item>You can UNDO the action of creating a variable.</item>
+        <item>You can create a widget with a duplicate ID.</item>
+        <item>You can lower the version code of your application.</item>
+        <item>Lifecycle event, onCreate, can be deleted.</item>
+        <item>A deleted project can be recovered.</item>
+        <item>A deleted Collection item can be recovered.</item>
+        <item>A variable created in \"Activity A\" can be accessed from \"Activity B.\"</item>
+        <item>A component created in \"Activity A\" can be accessed from \"Activity B.\"</item>
+        <item>You can use custom Blocks created with Sketchware Pro in Sketchware from Google Play.</item>
+        <item>File blocks work on Android 11 and newer when target SDK version is set to 30 and higher.</item>
+        <item>You can choose a file using \"FilePicker\" component.</item>
+        <item>The \"finishAffinity\" block is used to close the application.</item>
+        <item>You can add tags to AndroidManifest in the AndroidManifest manager.</item>
+        <item>You can create your own components in the Component manager.</item>
+        <item>You can back up a single project, with all used custom blocks and libraries.</item>
+        <item>You can add a Drawer in the View Manager.</item>
+        <item>You can set both \"image\" and \"background resource\" on an ImageView.</item>
+        <item>You can easily add events inside the property tab using \"Event\" tab.</item>
+        <item>You can change the color of an ImageView using \"setColorFilter\" block.</item>
+        <item>Lifecycle event, onCreate, is the first thing that is called when the app starts.</item>
+        <item>Trying to access an invalid key from Shared Preference can cause the app to crash.</item>
+        <item>You can upload and download files using Firebase Storage</item>
+        <item>To assign values to list items in ListView, you need to add \"onBindView\" event.</item>
+        <item>You can resize pictures on your device using FileUtil blocks.</item>
+        <item>You can change the default color of status bar in the project\'s advanced settings.</item>
+        <item>You can create a login authentication system using Firebase Auth.</item>
+        <item>You can overlap widgets using translation and rotation properties.</item>
+        <item>To use the Firebase library, you have to first set up the configuration in the Library Settings.</item>
+        <item>ImageView\'s \"ScaleType\" property determines the ratio of the image being displayed.</item>
+        <item>You can create a custom list item for the ListView.</item>
+        <item>Using forever block without the stop block will hang and crash the application.</item>
+        <item>Blocks inside the if-then block will only execute if the condition is true.</item>
+        <item>You can store different types of values using \"Variables.\"</item>
+        <item>Intent component can be used to transfer data between activities.</item>
+        <item>It\'s possible to create a custom item for the ListView.</item>
+        <item>My collection is a shared collection of data for all the projects.</item>
+        <item>It\'s possible to save widgets and blocks for later use.</item>
+        <item>New component blocks are added when you add a component.</item>
+        <item>MoreBlock is a purple block you can create for repetitive tasks.</item>
+        <item>You can programmatically change the font style.</item>
+        <item>There is a Discord community that can help you.</item>
+        <item>You can add onClick event on Widgets other than the Button.</item>
+        <item>You can also add events inside the \"Component\" tab.</item>
+        <item>You can change the language settings for Sketchware.</item>
+        <item>You can edit the image file after it has been added.</item>
+        <item>You can export the project to continue working on Android Studio.</item>
+        <item>You can sign the project to upload it to the Play Store.</item>
+        <item>You need a Play Store Developer account to upload your APK file to the Play Store.</item>
+        <item>You can center the text using the \"gravity\" property.</item>
+        <item>You can view the translated Java and XML source file.</item>
+        <item>You can upload pictures to Firebase Storage.</item>
+        <item>In order to swap the value of two variables, you need a third variable for a placeholder.</item>
+        <item>Weight property is used when you want to make your widget size responsive to the screen size.</item>
+        <item>Trim block in the Operator tab trims the extra white spaces in the beginning and the end.</item>
+        <item>It\'s possible to change a number to String, and vice versa.</item>
+        <item>You can calculate the width of the screen using blocks.</item>
+        <item>You can detect collisions of different widgets using \"getLocationX\" and \"getLocationY\" blocks.</item>
+        <item>Intent component\'s \"CLEAR_TOP\" flag removes all the previous activities in the navigation stack.</item>
+        <item>Intent component\'s \"SINGLE_TOP\" flag re-uses the activity rather than creating a new one if it exists in the navigation stack.</item>
+        <item>The \"startActivity\" block is used to navigate to another activity.</item>
+        <item>In order to play sound using SoundPool, you must assign a max stream count first.</item>
+        <item>You can animate a Widget using the ObjectAnimator component.</item>
+        <item>Some components come with its own events that you can manually add.</item>
+        <item>You can create a pop-up message using the Dialog component.</item>
+        <item>Timer component may not cancel if you assign more than one task to it.</item>
+        <item>You can use MoreBlocks to develop more quickly and efficiently.</item>
+        <item>You can share finished projects to other people without Sketchware.</item>
+        <item>Verbally abusing other people in the community could result in a ban.</item>
+        <item>You can use a MoreBlock within a MoreBlock.</item>
+        <item>It\'s possible to add custom hex color code.</item>
+        <item>You can set an additional set of images on an ImageView using the \"background resource\" property.</item>
+        <item>The events in the \"Drawer\" category appear when you add a widget on the \"drawer.xml\" file.</item>
+        <item>Google\'s Firebase service is free to use for small applications.</item>
+        <item>The Camera component can be used to take pictures.</item>
+        <item>You can create your own validator for the EditText by editing the \"onTextChanged\" event.</item>
+        <item>You can programmatically change the styling of the widgets using blocks.</item>
+        <item>The \"Hint\" property for EditText hints the user for what should be accepted as an input.</item>
+        <item>The \"INVISIBLE\" option for visibility property makes the widget disappear, but still takes up space.</item>
+        <item>It\'s possible to create a landscape application on Sketchware.</item>
+        <item>It\'s possible to infinitely loop a sound file.</item>
+        <item>You can create algorithms with blocks, such as an algorithm that shuffles a deck of card.</item>
+        <item>The \"onCreate\" event is the first lifecycle event that occurs when an activity is started.</item>
+        <item>You can not get an item from the list using an index greater than the size of the list.</item>
+        <item>The items in the \"List\" are ordered by the time save.</item>
+    </string-array>
+    <string-array name="quiz_choice_questions">
+        <item>This component is used to animate Widgets.</item>
+        <item>This component is used to play longer sound files.</item>
+        <item>This width / height property value fills up the parent\'s entire space given.</item>
+        <item>This property lets you position the children inside the layout.</item>
+        <item>This property lets you add spacing around the widget.</item>
+        <item>How do you change the transparency of the background?</item>
+        <item>How do you set a number keyboard type for EditText?</item>
+        <item>Which lifecycle event gets called when an activity is restarted?</item>
+        <item>Which property gets applied if you apply both \"singleLine=true\" and \"lines=3\" property on EditText?</item>
     </string-array>
 </resources>

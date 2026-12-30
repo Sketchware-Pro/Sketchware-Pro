@@ -74,10 +74,10 @@ public class PropertyColorItem extends RelativeLayout implements View.OnClickLis
         this.value = value;
         resValue = null;
         if (value == 0) {
-            tvValue.setText("TRANSPARENT");
+            tvValue.setText(Helper.getResString(R.string.common_word_transparent));
             viewColor.setBackgroundColor(value);
         } else if (value == 0xffffff) {
-            tvValue.setText("NONE");
+            tvValue.setText(Helper.getResString(R.string.common_word_none));
             viewColor.setBackgroundColor(value);
         } else {
             tvValue.setText(String.format("#%08X", value));
@@ -93,9 +93,9 @@ public class PropertyColorItem extends RelativeLayout implements View.OnClickLis
         this.value = value;
         this.resValue = resValue;
         if (value == 0) {
-            tvValue.setText("TRANSPARENT");
+            tvValue.setText(Helper.getResString(R.string.common_word_transparent));
         } else if (value == 0xffffff) {
-            tvValue.setText("NONE");
+            tvValue.setText(Helper.getResString(R.string.common_word_none));
         } else {
             tvValue.setText(resValue);
         }
@@ -145,8 +145,10 @@ public class PropertyColorItem extends RelativeLayout implements View.OnClickLis
     private void showColorPicker(View anchorView) {
         String tvValueStr = tvValue.getText().toString();
         String color;
-        if (tvValueStr.equals("NONE") || tvValueStr.equals("TRANSPARENT")) {
-            color = tvValueStr;
+        if (tvValueStr.equals(Helper.getResString(R.string.common_word_none))) {
+            color = "NONE";
+        } else if (tvValueStr.equals(Helper.getResString(R.string.common_word_transparent))) {
+            color = "TRANSPARENT";
         } else
             color = Objects.requireNonNullElseGet(resValue, () -> String.format("#%06X", value));
 

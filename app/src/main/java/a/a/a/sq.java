@@ -10,6 +10,7 @@ import com.besome.sketch.beans.LayoutBean;
 import com.besome.sketch.beans.TextBean;
 import com.besome.sketch.beans.ViewBean;
 
+import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 
 public class sq {
@@ -172,5 +173,76 @@ public class sq {
         } else {
             return new Pair[0];
         }
+    }
+
+    public static String displayName(String property, int value) {
+        if ("property_first_day_of_week".equals(property)) {
+            return getWeekdayName(a(property, value));
+        }
+        return a(property, value);
+    }
+
+    public static String displayName(String property, String value) {
+        return switch (property) {
+            case "property_first_day_of_week" -> getWeekdayName(value);
+            case "property_progressbar_style" -> getProgressStyleName(value);
+            default -> value;
+        };
+    }
+
+    public static String displayColorName(String colorName) {
+        if (colorName == null) {
+            return "";
+        }
+        return switch (colorName) {
+            case "RED" -> Helper.getResString(R.string.color_name_red);
+            case "PINK" -> Helper.getResString(R.string.color_name_pink);
+            case "PURPLE" -> Helper.getResString(R.string.color_name_purple);
+            case "DEEP PURPLE" -> Helper.getResString(R.string.color_name_deep_purple);
+            case "INDIGO" -> Helper.getResString(R.string.color_name_indigo);
+            case "BLUE" -> Helper.getResString(R.string.color_name_blue);
+            case "LIGHT BLUE" -> Helper.getResString(R.string.color_name_light_blue);
+            case "CYAN" -> Helper.getResString(R.string.color_name_cyan);
+            case "TEAL" -> Helper.getResString(R.string.color_name_teal);
+            case "GREEN" -> Helper.getResString(R.string.color_name_green);
+            case "LIGHT GREEN" -> Helper.getResString(R.string.color_name_light_green);
+            case "LIME" -> Helper.getResString(R.string.color_name_lime);
+            case "YELLOW" -> Helper.getResString(R.string.color_name_yellow);
+            case "AMBER" -> Helper.getResString(R.string.color_name_amber);
+            case "ORANGE" -> Helper.getResString(R.string.color_name_orange);
+            case "DEEP ORANGE" -> Helper.getResString(R.string.color_name_deep_orange);
+            case "BROWN" -> Helper.getResString(R.string.color_name_brown);
+            case "GREY" -> Helper.getResString(R.string.color_name_grey);
+            case "BLUE GREY" -> Helper.getResString(R.string.color_name_blue_grey);
+            case "BLACK" -> Helper.getResString(R.string.color_name_black);
+            case "WHITE" -> Helper.getResString(R.string.color_name_white);
+            case "TRANSPARENT" -> Helper.getResString(R.string.color_name_transparent);
+            case "NONE" -> Helper.getResString(R.string.color_name_none);
+            case "CUSTOM" -> Helper.getResString(R.string.color_name_custom);
+            default -> colorName;
+        };
+    }
+
+    private static String getWeekdayName(String value) {
+        return switch (value) {
+            case "Sunday" -> Helper.getResString(R.string.weekday_sunday);
+            case "Monday" -> Helper.getResString(R.string.weekday_monday);
+            case "Tuesday" -> Helper.getResString(R.string.weekday_tuesday);
+            case "Wednesday" -> Helper.getResString(R.string.weekday_wednesday);
+            case "Thursday" -> Helper.getResString(R.string.weekday_thursday);
+            case "Friday" -> Helper.getResString(R.string.weekday_friday);
+            case "Saturday" -> Helper.getResString(R.string.weekday_saturday);
+            default -> value;
+        };
+    }
+
+    private static String getProgressStyleName(String value) {
+        if (ViewBean.PROGRESSBAR_STYLE_CIRCLE.equals(value) || "Circle".equals(value)) {
+            return Helper.getResString(R.string.progress_style_circle);
+        }
+        if (ViewBean.PROGRESSBAR_STYLE_HORIZONTAL.equals(value) || "Horizontal".equals(value)) {
+            return Helper.getResString(R.string.progress_style_horizontal);
+        }
+        return value;
     }
 }

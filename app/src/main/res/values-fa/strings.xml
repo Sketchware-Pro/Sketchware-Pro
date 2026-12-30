@@ -956,4 +956,26 @@ ACTION_VIEW
     <string name="property_enabled">فعال</string>
     <string name="property_image">تصویر</string>
     <string name="property_custom_view_listview">نمای سفارشی</string>
+    <string name="assets_manager_create_short">ایجاد</string>
+    <string name="assets_manager_import_short">وارد کردن</string>
+    <string name="pref_file_picker_title">گزینه‌های انتخابگر فایل</string>
+    <string name="pref_file_picker_summary">کنترل‌های چیدمان، مرتب‌سازی، جستجو و نمایان بودن</string>
+    <string name="pref_file_picker_persist">ماندگار کردن تنظیمات انتخابگر</string>
+    <string name="pref_file_picker_persist_desc">ذخیره انتخاب‌های چیدمان و مرتب‌سازی انجام‌شده در انتخابگر بین جلسات</string>
+    <string name="pref_file_picker_remember_dir">به‌خاطر سپردن آخرین پوشه</string>
+    <string name="pref_file_picker_remember_dir_desc">باز کردن هر انتخابگر در آخرین مکانی که استفاده شده بود</string>
+    <string name="pref_file_picker_layout_style">سبک چیدمان</string>
+    <string name="pref_file_picker_layout_desc">انتخاب نحوه نمایش فایل‌ها و پوشه‌ها</string>
+    <string name="pref_file_picker_sort_by">مرتب‌سازی بر اساس</string>
+    <string name="pref_file_picker_sort_desc">مرتب کردن موارد بر اساس نام، اندازه یا تاریخ تغییر</string>
+    <string name="pref_file_picker_show_sort">نمایش گزینه مرتب‌سازی</string>
+    <string name="pref_file_picker_show_sort_desc">اجازه تغییر ترتیب مرتب‌سازی در انتخابگر</string>
+    <string name="pref_file_picker_search">نمایش جستجو</string>
+    <string name="pref_file_picker_search_desc">نمایش دکمه جستجو در نوار اقدام انتخابگر</string>
+    <string name="pref_file_picker_action_bar">نمایش نوار اقدام</string>
+    <string name="pref_file_picker_action_bar_desc">نمایش کنترل‌های داخل انتخابگر. در حالت خاموش، گزینه‌های مرتبط اینجا پنهان می‌شوند اما مقادیر ذخیره‌شده خود را حفظ می‌کنند</string>
+    <string name="pref_file_picker_folders_first">نمایش پوشه‌ها در ابتدا</string>
+    <string name="pref_file_picker_folders_first_desc">فهرست کردن پوشه‌ها پیش از فایل‌ها</string>
+    <string name="pref_file_picker_show_hidden">نمایش فایل‌های مخفی</string>
+    <string name="pref_file_picker_show_hidden_desc">شامل کردن فایل‌ها و پوشه‌های نقطه‌دار</string>
 </resources>

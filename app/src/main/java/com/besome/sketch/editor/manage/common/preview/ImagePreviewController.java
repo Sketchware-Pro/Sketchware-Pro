@@ -122,7 +122,7 @@ public class ImagePreviewController {
         binding.layoutImgInform.setVisibility(View.VISIBLE);
         binding.layoutImgModify.setVisibility(View.GONE);
         binding.tvImgcnt.setVisibility(View.VISIBLE);
-        binding.tvImgcnt.setText("+ " + (totalCount - 1) + " more");
+        binding.tvImgcnt.setText(context.getString(R.string.image_preview_more_count, totalCount - 1));
     }
 
     public void resetTransformations() {

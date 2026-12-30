@@ -801,9 +801,7 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
     private void showMultiCommonNameDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.design_manager_image_title_apply_same_naming)
-                .setMessage("All selected images will share one base name and be numbered "
-                        + "automatically (base_1, base_2, ...). Unchecking restores each "
-                        + "image's individual name.")
+                .setMessage(Helper.getResString(R.string.design_manager_image_common_name_message))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
@@ -1238,7 +1236,7 @@ public class AddResourceActivity extends BaseDialogActivity implements View.OnCl
             if (activity == null) return;
             ImagePreviewController preview = activity.imagePreviewController;
             try {
-                publishProgress("Now processing..");
+                publishProgress(Helper.getResString(R.string.design_manager_now_processing));
 
                 if (activity.isCollectionMode) {
                     if (activity.editing) {

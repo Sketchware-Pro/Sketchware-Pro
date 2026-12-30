@@ -292,7 +292,7 @@ public class ColorPickerDialog extends PopupWindow {
                     binding.colorList.setAdapter(colorsAdapter);
                 }
             });
-            colorGroupItem.tvColorName.setText(colorBean.colorName);
+            colorGroupItem.tvColorName.setText(sq.displayColorName(colorBean.colorName));
             colorGroupItem.tvColorName.setTextColor(colorBean.displayNameColor);
             colorGroupItem.tvColorName.setBackgroundColor(colorBean.colorCode);
             binding.layoutColorTitle.addView(colorGroupItem);
@@ -714,12 +714,12 @@ public class ColorPickerDialog extends PopupWindow {
 
             holder.tvColorCode.setText(colorBean.getColorCode(l == 0));
             if (position == 0) {
-                holder.tvColorName.setText(((ColorBean[]) colorGroups.get(l))[0].colorName);
+                holder.tvColorName.setText(sq.displayColorName(((ColorBean[]) colorGroups.get(l))[0].colorName));
             } else {
                 holder.tvColorName.setText("");
             }
             if (l == 1 && sc_id != null) {
-                holder.tvColorName.setText(((ColorBean[]) colorGroups.get(l))[position].colorName);
+                holder.tvColorName.setText(sq.displayColorName(((ColorBean[]) colorGroups.get(l))[position].colorName));
             }
 
             holder.tvColorCode.setTextColor(((ColorBean[]) colorGroups.get(l))[position].displayNameColor);

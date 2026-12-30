@@ -371,9 +371,7 @@ public class CollectionImportActivity extends BaseAppCompatActivity {
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(titleRes)
-                .setMessage("All selected items will share one base name and be numbered "
-                        + "automatically (base_1, base_2, ...). Unchecking restores each "
-                        + "item's individual name.")
+                .setMessage(getString(R.string.design_manager_common_name_message))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }

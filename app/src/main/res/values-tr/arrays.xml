@@ -1,0 +1,152 @@
+<resources>
+    <string-array name="file_picker_layout_entries">
+        <item>Liste</item>
+        <item>Izgara</item>
+    </string-array>
+    <string-array name="file_picker_sort_entries">
+        <item>Ad (A’dan Z’ye)</item>
+        <item>Ad (Z’den A’ya)</item>
+        <item>Boyut (küçükten büyüğe)</item>
+        <item>Boyut (büyükten küçüğe)</item>
+        <item>Değiştirme tarihi (en eski önce)</item>
+        <item>Değiştirme tarihi (en yeni önce)</item>
+    </string-array>
+    <string-array name="quiz_questions">
+        <item>Gyroscope bileşeni her cihazda desteklenir.</item>
+        <item>Listedeki ilk öğenin indeksi 1\'dir.</item>
+        <item>Kaydedilen SharedPreference verileri uygulamayı silseniz bile kalır.</item>
+        <item>Kaydedilen SharedPreference verileri uygulamayı yeniden başlattıktan sonra silinir.</item>
+        <item>Olaylara yalnızca “Event” sekmesinden erişebilirsiniz.</item>
+        <item>Tek bir Timer bileşeniyle birden fazla Timer görevini gerçekleştirip iptal edebilirsiniz.</item>
+        <item>Firebase Kitaplığını kullanmak için yalnızca “Component” sekmesine eklemeniz yeterlidir.</item>
+        <item>“Scroll” Düzen Bileşeni içine birden fazla widget yerleştirmek mümkündür.</item>
+        <item>SoundPool bileşeni her uzunluktaki herhangi bir ses dosyasını çalabilir.</item>
+        <item>Bir aktiviteye Drawer veya FAB eklemenin derleme süresine hiçbir etkisi yoktur.</item>
+        <item>Aktivitenin yaşam döngüsünde “onStop”, “onDestroy” olayından sonra gerçekleşir.</item>
+        <item>Sketchware uygulamasını silmek kaydedilen tüm projeleri kaldırır.</item>
+        <item>Sketchware projeyi sizin için otomatik olarak kaydeder.</item>
+        <item>SharedPreferences ve FileUtil aynı şeyi yapar.</item>
+        <item>Uygulamayı Play Store\'da farklı bir yayın anahtarıyla güncelleyebilirsiniz.</item>
+        <item>Yedeklenmemiş yerel bir proje silinirse kurtarılabilir.</item>
+        <item>Widget\'lar için yinelenen kimlikler olabilir.</item>
+        <item>Widget\'ları yalnızca “enabled” özelliği üzerinden devre dışı bırakabilirsiniz.</item>
+        <item>“alpha” özelliği widget\'ın arkasında bir gölge oluşturur.</item>
+        <item>“List” yalnızca sayılardan oluşan bir liste saklayabilir.</item>
+        <item>if-else bloğunun içinde yalnızca bir koşulu kontrol edebilirsiniz.</item>
+        <item>Intent bileşeninin “CLEAR_TOP” bayrağı en üstteki ekranı kaldırır.</item>
+        <item>“finishActivity” bloğu uygulamayı kapatmak için kullanılır.</item>
+        <item>Blokları kullanarak ListView\'ı programlı olarak kaydırmak mümkün değildir.</item>
+        <item>Intent bileşenini kullanarak diğer uygulamaları açmak mümkün değildir.</item>
+        <item>ObjectAnimator bileşeni widget\'ları canlandırmanın tek yoludur.</item>
+        <item>Bir bileşen ekledikten sonra ilişkili olayları otomatik olarak eklenir.</item>
+        <item>“Project A” koleksiyonuma “Project B” üzerinden erişilemez.</item>
+        <item>APK dosyasını imzalamadan Play Store\'a yüklemek mümkündür.</item>
+        <item>“My Collection” öğelerini Görsel, Ses ve Yazı Tipi yöneticilerinden silebilirsiniz.</item>
+        <item>Widget\'ın genişliği ve yüksekliği için sabit dp ayarlamak genellikle önerilir.</item>
+        <item>Bir Layout içinde başka bir Layout bileşeni kullanamazsınız.</item>
+        <item>TextView\'ın görüntüleyebileceği maksimum satır sayısını ayarlayamazsınız.</item>
+        <item>EditText bileşenini devre dışı bırakamazsınız.</item>
+        <item>Blokları kullanarak kullanıcıyı bir web sitesine yönlendiremezsiniz.</item>
+        <item>Bir sayıyı 0\'a bölebilirsiniz.</item>
+        <item>Blokları başka bir aktiviteye kopyalayamazsınız.</item>
+        <item>Calendar ve CalendarView aynı şeydir.</item>
+        <item>Her aktiviteye yalnızca bir bileşen ekleyebilirsiniz.</item>
+        <item>“Abc” ve “abc” değişken isimleri aynı değişkenlerdir.</item>
+        <item>Listeye yinelenen öğeler ekleyemezsiniz.</item>
+        <item>Bir değişken oluşturma işlemini GERİ ALABİLİRSİNİZ.</item>
+        <item>Yinelenen kimliğe sahip bir widget oluşturabilirsiniz.</item>
+        <item>Uygulamanızın sürüm kodunu düşürebilirsiniz.</item>
+        <item>onCreate yaşam döngüsü olayı silinebilir.</item>
+        <item>Silinen bir proje kurtarılabilir.</item>
+        <item>Silinen bir Collection öğesi kurtarılabilir.</item>
+        <item>“Activity A” içinde oluşturulan bir değişkene “Activity B” üzerinden erişilebilir.</item>
+        <item>“Activity A” içinde oluşturulan bir bileşene “Activity B” üzerinden erişilebilir.</item>
+        <item>Sketchware Pro ile oluşturulan özel Blokları Google Play\'deki Sketchware\'de kullanabilirsiniz.</item>
+        <item>Hedef SDK sürümü 30 ve üzeri olarak ayarlandığında dosya blokları Android 11 ve daha yeni sürümlerde çalışır.</item>
+        <item>“FilePicker” bileşenini kullanarak bir dosya seçebilirsiniz.</item>
+        <item>“finishAffinity” bloğu uygulamayı kapatmak için kullanılır.</item>
+        <item>AndroidManifest yöneticisinde AndroidManifest\'e etiket ekleyebilirsiniz.</item>
+        <item>Component yöneticisinde kendi bileşenlerinizi oluşturabilirsiniz.</item>
+        <item>Kullanılan tüm özel bloklar ve kitaplıklarla birlikte tek bir projeyi yedekleyebilirsiniz.</item>
+        <item>View Manager içinde bir Drawer ekleyebilirsiniz.</item>
+        <item>Bir ImageView üzerinde hem “image” hem de “background resource” ayarlayabilirsiniz.</item>
+        <item>“Event” sekmesini kullanarak özellik sekmesi içine kolayca olay ekleyebilirsiniz.</item>
+        <item>“setColorFilter” bloğunu kullanarak bir ImageView\'ın rengini değiştirebilirsiniz.</item>
+        <item>onCreate yaşam döngüsü olayı uygulama başladığında çağrılan ilk şeydir.</item>
+        <item>Shared Preference içinden geçersiz bir anahtara erişmeye çalışmak uygulamanın çökmesine neden olabilir.</item>
+        <item>Firebase Storage kullanarak dosya yükleyip indirebilirsiniz.</item>
+        <item>ListView\'daki liste öğelerine değer atamak için “onBindView” olayını eklemelisiniz.</item>
+        <item>FileUtil bloklarını kullanarak cihazınızdaki resimlerin boyutunu değiştirebilirsiniz.</item>
+        <item>Projenin gelişmiş ayarlarında durum çubuğunun varsayılan rengini değiştirebilirsiniz.</item>
+        <item>Firebase Auth kullanarak bir giriş kimlik doğrulama sistemi oluşturabilirsiniz.</item>
+        <item>translation ve rotation özelliklerini kullanarak widget\'ları üst üste bindirebilirsiniz.</item>
+        <item>Firebase kitaplığını kullanmak için önce Library Settings bölümünde yapılandırmayı ayarlamalısınız.</item>
+        <item>ImageView\'ın “ScaleType” özelliği görüntülenen görselin oranını belirler.</item>
+        <item>ListView için özel bir liste öğesi oluşturabilirsiniz.</item>
+        <item>stop bloğu olmadan forever bloğunu kullanmak uygulamayı kilitler ve çökertir.</item>
+        <item>if-then bloğunun içindeki bloklar yalnızca koşul doğruysa çalışır.</item>
+        <item>“Variables” kullanarak farklı türde değerler saklayabilirsiniz.</item>
+        <item>Intent bileşeni aktiviteler arasında veri aktarmak için kullanılabilir.</item>
+        <item>ListView için özel bir öğe oluşturmak mümkündür.</item>
+        <item>My collection tüm projeler için paylaşılan bir veri koleksiyonudur.</item>
+        <item>Widget\'ları ve blokları daha sonra kullanmak üzere kaydetmek mümkündür.</item>
+        <item>Bir bileşen eklediğinizde yeni bileşen blokları eklenir.</item>
+        <item>MoreBlock, tekrarlayan görevler için oluşturabileceğiniz mor bir bloktur.</item>
+        <item>Yazı tipi stilini programlı olarak değiştirebilirsiniz.</item>
+        <item>Size yardımcı olabilecek bir Discord topluluğu var.</item>
+        <item>Button dışındaki Widget\'lara onClick olayı ekleyebilirsiniz.</item>
+        <item>Olayları “Component” sekmesinin içine de ekleyebilirsiniz.</item>
+        <item>Sketchware\'in dil ayarlarını değiştirebilirsiniz.</item>
+        <item>Görsel dosyasını eklendikten sonra düzenleyebilirsiniz.</item>
+        <item>Projeyi Android Studio\'da çalışmaya devam etmek için dışa aktarabilirsiniz.</item>
+        <item>Projeyi Play Store\'a yüklemek için imzalayabilirsiniz.</item>
+        <item>APK dosyanızı Play Store\'a yüklemek için bir Play Store Geliştirici hesabına ihtiyacınız vardır.</item>
+        <item>“gravity” özelliğini kullanarak metni ortalayabilirsiniz.</item>
+        <item>Çevrilmiş Java ve XML kaynak dosyasını görüntüleyebilirsiniz.</item>
+        <item>Firebase Storage\'a resim yükleyebilirsiniz.</item>
+        <item>İki değişkenin değerini takas etmek için yer tutucu olarak üçüncü bir değişkene ihtiyacınız vardır.</item>
+        <item>Weight özelliği, widget boyutunuzu ekran boyutuna duyarlı hale getirmek istediğinizde kullanılır.</item>
+        <item>Operator sekmesindeki Trim bloğu başındaki ve sonundaki fazla boşlukları kırpar.</item>
+        <item>Bir sayıyı String\'e ve tam tersini dönüştürmek mümkündür.</item>
+        <item>Blokları kullanarak ekranın genişliğini hesaplayabilirsiniz.</item>
+        <item>“getLocationX” ve “getLocationY” bloklarını kullanarak farklı widget\'ların çarpışmalarını tespit edebilirsiniz.</item>
+        <item>Intent bileşeninin “CLEAR_TOP” bayrağı gezinme yığınındaki tüm önceki aktiviteleri kaldırır.</item>
+        <item>Intent bileşeninin “SINGLE_TOP” bayrağı, gezinme yığınında varsa aktiviteyi yeniden oluşturmak yerine tekrar kullanır.</item>
+        <item>“startActivity” bloğu başka bir aktiviteye gitmek için kullanılır.</item>
+        <item>SoundPool ile ses çalmak için önce maksimum akış sayısını atamalısınız.</item>
+        <item>ObjectAnimator bileşenini kullanarak bir Widget\'ı canlandırabilirsiniz.</item>
+        <item>Bazı bileşenler manuel olarak ekleyebileceğiniz kendi olaylarıyla gelir.</item>
+        <item>Dialog bileşenini kullanarak açılır bir mesaj oluşturabilirsiniz.</item>
+        <item>Timer bileşenine birden fazla görev atarsanız iptal etmeyebilir.</item>
+        <item>Daha hızlı ve verimli geliştirmek için MoreBlocks kullanabilirsiniz.</item>
+        <item>Tamamlanan projeleri Sketchware olmadan diğer kişilerle paylaşabilirsiniz.</item>
+        <item>Topluluktaki diğer insanlara sözlü hakaret etmek yasaklanmanıza neden olabilir.</item>
+        <item>Bir MoreBlock içinde başka bir MoreBlock kullanabilirsiniz.</item>
+        <item>Özel hex renk kodu eklemek mümkündür.</item>
+        <item>“background resource” özelliğini kullanarak ImageView üzerinde ek bir görsel kümesi ayarlayabilirsiniz.</item>
+        <item>“Drawer” kategorisindeki olaylar, “drawer.xml” dosyasına bir widget eklediğinizde görünür.</item>
+        <item>Google\'ın Firebase hizmeti küçük uygulamalar için ücretsizdir.</item>
+        <item>Camera bileşeni fotoğraf çekmek için kullanılabilir.</item>
+        <item>“onTextChanged” olayını düzenleyerek EditText için kendi doğrulayıcınızı oluşturabilirsiniz.</item>
+        <item>Blokları kullanarak widget\'ların stilini programlı olarak değiştirebilirsiniz.</item>
+        <item>EditText için “Hint” özelliği kullanıcıya hangi girdinin kabul edileceğini ipucu olarak gösterir.</item>
+        <item>visibility özelliği için “INVISIBLE” seçeneği widget\'ı görünmez yapar ancak yine de yer kaplar.</item>
+        <item>Sketchware\'de yatay bir uygulama oluşturmak mümkündür.</item>
+        <item>Bir ses dosyasını sonsuz döngüde çalmak mümkündür.</item>
+        <item>Bloklarla algoritmalar oluşturabilirsiniz; örneğin bir kart destesini karıştıran bir algoritma.</item>
+        <item>“onCreate” olayı bir aktivite başlatıldığında gerçekleşen ilk yaşam döngüsü olayıdır.</item>
+        <item>Listenin boyutundan büyük bir indeks kullanarak listeden öğe alamazsınız.</item>
+        <item>“List” içindeki öğeler kaydedilme zamanına göre sıralanır.</item>
+    </string-array>
+    <string-array name="quiz_choice_questions">
+        <item>Bu bileşen Widget\'ları canlandırmak için kullanılır.</item>
+        <item>Bu bileşen daha uzun ses dosyalarını çalmak için kullanılır.</item>
+        <item>Bu width / height özellik değeri, verilen ebeveynin tüm alanını doldurur.</item>
+        <item>Bu özellik, alt öğeleri düzenin içine yerleştirmenizi sağlar.</item>
+        <item>Bu özellik, widget çevresine boşluk eklemenizi sağlar.</item>
+        <item>Arka planın saydamlığını nasıl değiştirirsiniz?</item>
+        <item>EditText için sayısal klavye türünü nasıl ayarlarsınız?</item>
+        <item>Bir aktivite yeniden başlatıldığında hangi yaşam döngüsü olayı çağrılır?</item>
+        <item>Bir EditText üzerinde hem “singleLine=true” hem de “lines=3” özelliğini uygularsanız hangi özellik uygulanır?</item>
+    </string-array>
+</resources>

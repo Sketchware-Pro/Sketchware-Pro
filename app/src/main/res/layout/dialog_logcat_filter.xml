@@ -11,7 +11,7 @@
         android:id="@+id/textInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Package name"
+        android:hint="@string/logcat_filter_package_name_hint"
         app:endIconMode="clear_text">
 
         <com.google.android.material.textfield.TextInputEditText

@@ -71,7 +71,7 @@ public class PropertyStringPairSelectorItem extends RelativeLayout implements Vi
 
     public void setValue(String value) {
         this.value = value;
-        tvValue.setText(value);
+        tvValue.setText(sq.displayName(key, value));
     }
 
     @Override
@@ -160,7 +160,7 @@ public class PropertyStringPairSelectorItem extends RelativeLayout implements Vi
 
     private RadioButton getOption(Pair<String, String> pair) {
         RadioButton radioButton = new RadioButton(getContext());
-        radioButton.setText(pair.second);
+        radioButton.setText(sq.displayName(key, pair.second));
         radioButton.setTag(pair.first);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

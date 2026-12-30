@@ -145,7 +145,7 @@
                     android:paddingLeft="8dp"
                     android:paddingTop="8dp"
                     android:paddingRight="8dp"
-                    android:text="New menu: "
+                    android:text="@string/menu_activity_new_menu_label"
                     android:textColor="#ff616161"
                     android:textSize="16sp" />
 

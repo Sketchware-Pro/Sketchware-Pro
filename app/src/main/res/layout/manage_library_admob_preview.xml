@@ -346,7 +346,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center|left"
-                            android:text="Ad Name : "
+                            android:text="@string/admob_preview_ad_name_label"
                             android:textColor="?colorControlNormal"
                             android:textSize="14sp" />
 
@@ -369,7 +369,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center|left"
-                            android:text="Ad Unit ID : "
+                            android:text="@string/admob_preview_ad_unit_id_label"
                             android:textColor="?colorControlNormal"
                             android:textSize="14sp" />
 

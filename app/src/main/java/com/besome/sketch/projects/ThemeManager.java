@@ -2,11 +2,13 @@ package com.besome.sketch.projects;
 
 import static mod.hey.studios.util.ProjectFile.getDefaultColor;
 
+import android.content.Context;
 import android.graphics.Color;
 
 import java.util.Random;
 
 import mod.hey.studios.util.ProjectFile;
+import pro.sketchware.R;
 
 
 public class ThemeManager {
@@ -70,6 +72,27 @@ public class ThemeManager {
 
     public static ThemePreset[] getThemePresets() {
         return THEME_PRESETS;
+    }
+
+    public static String getDisplayName(Context context, ThemePreset preset) {
+        int resId = switch (preset.name) {
+            case "Material Purple" -> R.string.theme_preset_material_purple;
+            case "Material Blue" -> R.string.theme_preset_material_blue;
+            case "Material Green" -> R.string.theme_preset_material_green;
+            case "Material Red" -> R.string.theme_preset_material_red;
+            case "Material Orange" -> R.string.theme_preset_material_orange;
+            case "Material Teal" -> R.string.theme_preset_material_teal;
+            case "Material Indigo" -> R.string.theme_preset_material_indigo;
+            case "Material Pink" -> R.string.theme_preset_material_pink;
+            case "Dark Purple" -> R.string.theme_preset_dark_purple;
+            case "Dark Blue" -> R.string.theme_preset_dark_blue;
+            case "Light Purple" -> R.string.theme_preset_light_purple;
+            case "Light Blue" -> R.string.theme_preset_light_blue;
+            case "Random Theme" -> R.string.theme_preset_random;
+            case "Default" -> R.string.theme_preset_default;
+            default -> 0;
+        };
+        return resId != 0 ? context.getString(resId) : preset.name;
     }
 
     public static ThemePreset generateRandomTheme() {
