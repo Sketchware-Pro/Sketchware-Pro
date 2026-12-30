@@ -711,22 +711,25 @@ public class ColorPickerDialog extends PopupWindow {
         @Override
         public void onBindViewHolder(ColorViewHolder holder, int position) {
             ColorBean colorBean = ((ColorBean[]) colorGroups.get(l))[position];
+            String rawColorCode = colorBean.getColorCode(l == 0);
+            boolean isTransparent = colorBean.colorCode == 0;
+            boolean isNone = colorBean.colorCode == 0xffffff;
 
-            holder.tvColorCode.setText(colorBean.getColorCode(l == 0));
+            holder.tvColorCode.setText(isTransparent || isNone ? "" : rawColorCode);
             if (position == 0) {
-                holder.tvColorName.setText(sq.displayColorName(((ColorBean[]) colorGroups.get(l))[0].colorName));
+                holder.tvColorName.setText(sq.displayColorName(colorBean.colorName));
             } else {
                 holder.tvColorName.setText("");
             }
             if (l == 1 && sc_id != null) {
-                holder.tvColorName.setText(sq.displayColorName(((ColorBean[]) colorGroups.get(l))[position].colorName));
+                holder.tvColorName.setText(sq.displayColorName(colorBean.colorName));
             }
 
-            holder.tvColorCode.setTextColor(((ColorBean[]) colorGroups.get(l))[position].displayNameColor);
-            holder.tvColorName.setTextColor(((ColorBean[]) colorGroups.get(l))[position].displayNameColor);
-            holder.layoutColorItem.setBackgroundColor(((ColorBean[]) colorGroups.get(l))[position].colorCode);
+            holder.tvColorCode.setTextColor(colorBean.displayNameColor);
+            holder.tvColorName.setTextColor(colorBean.displayNameColor);
+            holder.layoutColorItem.setBackgroundColor(colorBean.colorCode);
             if (position == m && l == k) {
-                holder.imgSelector.setImageResource(((ColorBean[]) colorGroups.get(l))[position].icon);
+                holder.imgSelector.setImageResource(colorBean.icon);
                 holder.imgSelector.setVisibility(View.VISIBLE);
             } else {
                 holder.imgSelector.setVisibility(View.GONE);
@@ -755,20 +758,20 @@ public class ColorPickerDialog extends PopupWindow {
                 imgSelector = itemView.findViewById(R.id.img_selector);
                 itemView.setOnClickListener(v -> {
                     if (colorPickerCallback != null) {
-                        if (Helper.getText(tvColorCode).equals("TRANSPARENT")) {
+                        if (isTransparent) {
                             colorPickerCallback.a(0);
-                        } else if (Helper.getText(tvColorCode).equals("NONE")) {
+                        } else if (isNone) {
                             colorPickerCallback.a(0xffffff);
                         } else if (l == 1 && sc_id != null) {
-                            colorPickerCallback.a((String) tvColorName.getText(), Color.parseColor(Helper.getText(tvColorCode)));
+                            colorPickerCallback.a(colorBean.colorName, Color.parseColor(rawColorCode));
                         } else {
-                            colorPickerCallback.a(Color.parseColor(Helper.getText(tvColorCode)));
+                            colorPickerCallback.a(Color.parseColor(rawColorCode));
                         }
                     }
                     dismiss();
                 });
                 itemView.setOnLongClickListener(v -> {
-                    if (l == 0) showColorRemoveDialog(Helper.getText(tvColorCode));
+                    if (l == 0) showColorRemoveDialog(rawColorCode);
                     return false;
                 });
             }

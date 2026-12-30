@@ -234,8 +234,8 @@
     <string name="common_word_shortcuts">Kısayollar</string>
     <string name="common_word_delete_shortcut">Kısayolu Sil</string>
     <string name="common_word_add_shortcut">Kısayol Ekle</string>
-    <string name="common_word_transparent">TRANSPARENT</string>
-    <string name="common_word_none">NONE</string>
+    <string name="common_word_transparent">Saydam</string>
+    <string name="common_word_none">Yok</string>
     <string name="common_word_unpin_project">Projenin sabitlemesini kaldır</string>
     <string name="common_word_compile_log">Derleme günlüğü</string>
     <string name="common_word_new_folder">Yeni klasör</string>

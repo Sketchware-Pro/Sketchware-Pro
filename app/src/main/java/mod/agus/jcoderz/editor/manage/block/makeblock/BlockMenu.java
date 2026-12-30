@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 
+import pro.sketchware.fragments.settings.block.selector.BlockSelectorConsts;
 import pro.sketchware.utility.FileUtil;
 
 /**
@@ -29,7 +30,7 @@ public class BlockMenu {
                 for (int i = 0; i < jSONArray.length(); i++) {
                     JSONObject jSONObject = jSONArray.getJSONObject(i);
                     if (jSONObject.getString("name").equals(name)) {
-                        result = new Pair<>(jSONObject.getString("title"), jsonarrayToArr(jSONObject.getJSONArray("data")));
+                        result = new Pair<>(BlockSelectorConsts.getDisplayTitle(name, jSONObject.getString("title")), jsonarrayToArr(jSONObject.getJSONArray("data")));
                         break;
                     }
                 }

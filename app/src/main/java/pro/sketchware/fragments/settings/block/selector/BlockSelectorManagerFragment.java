@@ -64,7 +64,7 @@ public class BlockSelectorManagerFragment extends qA {
             ArrayList<Selector> parsed = parseJson(FileUtil.readFile(BlockSelectorConsts.BLOCK_SELECTORS_FILE.getAbsolutePath()));
             selectors = parsed != null ? parsed : new ArrayList<>();
         } else {
-            selectors.add(new Selector(Helper.getResString(R.string.block_selector_default_typeview_title), "typeview", getTypeViewList()));
+            selectors.add(new Selector(BlockSelectorConsts.DEFAULT_TYPEVIEW_TITLE, BlockSelectorConsts.DEFAULT_TYPEVIEW_NAME, getTypeViewList()));
             saveAllSelectors();
         }
 
@@ -129,8 +129,9 @@ public class BlockSelectorManagerFragment extends qA {
         dialogBinding.tilBlocksPath.setHint(Helper.getResString(R.string.block_selector_selector_title_hint));
 
         if (isEdit) {
-            dialogBinding.palettesPath.setText(selectors.get(index).getName());
-            dialogBinding.blocksPath.setText(selectors.get(index).getTitle());
+            Selector selector = selectors.get(index);
+            dialogBinding.palettesPath.setText(selector.getName());
+            dialogBinding.blocksPath.setText(BlockSelectorConsts.getDisplayTitle(selector.getName(), selector.getTitle()));
         }
 
         addBasicTextChangedListener(dialogBinding.palettesPath, str -> {
@@ -151,7 +152,8 @@ public class BlockSelectorManagerFragment extends qA {
         dialog.setView(dialogBinding.getRoot());
         dialog.setPositiveButton(!isEdit ? R.string.common_word_create : R.string.common_word_save, (v, which) -> {
             String selectorName = Helper.getText(dialogBinding.palettesPath);
-            String selectorTitle = Objects.requireNonNull(dialogBinding.blocksPath.getText()).toString();
+            String selectorTitle = BlockSelectorConsts.getStoredTitle(
+                    selectorName, Objects.requireNonNull(dialogBinding.blocksPath.getText()).toString());
 
             if (selectorName.isEmpty()) {
                 SketchwareUtil.toast(Helper.getResString(R.string.block_selector_type_selector_name));
