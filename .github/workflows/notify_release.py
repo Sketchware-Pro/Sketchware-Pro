@@ -31,7 +31,19 @@ def truncate(text: str, limit: int) -> str:
     text = (text or "").strip()
     if len(text) <= limit:
         return text
-    return text[: limit - 3].rstrip() + "..."
+    suffix = "\n\n*...full changelog available via **Release Notes** below.*"
+    lines = text.splitlines()
+    kept: list[str] = []
+    length = 0
+    for line in lines:
+        extra = len(line) + (1 if kept else 0)
+        if length + extra + len(suffix) > limit:
+            if not kept:
+                return text[: max(0, limit - len(suffix))].rstrip() + suffix
+            return "\n".join(kept).rstrip() + suffix
+        kept.append(line)
+        length += extra
+    return "\n".join(kept)
 
 
 def _inline_markdown_to_html(text: str) -> str:
@@ -126,7 +138,7 @@ def render_telegram_notes(notes: str, max_len: int) -> str:
     if not notes.strip():
         return "See release notes for details."
     lines = markdown_to_telegram_html(notes.strip()).splitlines()
-    suffix = "\n..."
+    suffix = "\n\n<i>...full changelog available via <b>Release Notes</b> below.</i>"
     kept: list[str] = []
     length = 0
     for line in lines:
