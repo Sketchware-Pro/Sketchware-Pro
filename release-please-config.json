@@ -1,8 +1,22 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "bootstrap-sha": "6f69717f91a6dcdfc4cf9f6fabcdc4c0dc44dc6f",
+  "bootstrap-sha": "0162502ec9b64732389d3a26fd4630ab46e70dc2",
   "include-v-in-tag": true,
   "include-component-in-tag": false,
+  "changelog-sections": [
+    { "type": "feat", "section": "🧩 Features" },
+    { "type": "fix", "section": "🛠️ Fixes" },
+    { "type": "perf", "section": "⚡ Performance Improvements" },
+    { "type": "refactor", "section": "🧹 Refactors", "hidden": true },
+    { "type": "deps", "section": "📦 Dependencies" },
+    { "type": "build", "section": "📦 Build & Dependencies", "hidden": true },
+    { "type": "revert", "section": "⏪ Reverts" },
+    { "type": "chore", "section": "Miscellaneous", "hidden": true },
+    { "type": "ci", "section": "CI", "hidden": true },
+    { "type": "docs", "section": "Documentation", "hidden": true },
+    { "type": "style", "section": "Styles", "hidden": true },
+    { "type": "test", "section": "Tests", "hidden": true }
+  ],
   "packages": {
     ".": {
       "release-type": "simple",
