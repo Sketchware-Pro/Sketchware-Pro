@@ -60,7 +60,7 @@ def get_user_bio(username):
 def has_recent_activity(username):
   logging.info(f"Checking recent activity for user: {username}")
   url = f"{GITHUB_API_BASE}/repos/{GITHUB_REPO}/commits"
-  params = {"author": username, "since": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat() + "Z"}
+  params = {"author": username, "since": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()}
   response = requests.get(url, headers=HEADERS, params=params)
   if response.status_code == 200:
     logging.info(f"Recent activity checked for user: {username}")

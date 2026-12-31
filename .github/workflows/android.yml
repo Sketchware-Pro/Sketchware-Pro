@@ -187,17 +187,25 @@ jobs:
           pip install requests
 
       - name: Run Update App Script
+        env:
+          GH_ABOUT_APP_WORKFLOW_TOKEN: ${{ secrets.GH_ABOUT_APP_WORKFLOW_TOKEN }}
         run: python .github/workflows/update_app_data.py
 
       - name: Commit and Push Changes
         env:
           GH_ABOUT_APP_WORKFLOW_TOKEN: ${{ secrets.GH_ABOUT_APP_WORKFLOW_TOKEN }}
         run: |
+          mv about.json /tmp/about.json
           git checkout host
+          mv /tmp/about.json about.json
           git config --global user.name "Sketchware Pro Actions"
           git config --global user.email "hello@sketchware.pro"
           git add about.json
-          git commit -m "feat: Update app about screen data"
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes to about.json"
+          else
+            git commit -m "feat: Update app about screen data"
+            git push
+          fi
         continue-on-error: true
       
