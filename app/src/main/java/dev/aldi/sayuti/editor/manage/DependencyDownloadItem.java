@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import java.util.Locale;
 import java.util.Objects;
 import mod.hey.studios.util.Helper;
-import org.cosmic.ide.dependency.resolver.api.Artifact;
+import com.w3wide.resolver.model.Coordinate;
 import pro.sketchware.R;
 public class DependencyDownloadItem {
 
@@ -26,9 +26,9 @@ public class DependencyDownloadItem {
     private final long totalBytes;
     private final int progress; // 0-100
     private String errorMessage;
-    private final Artifact artifact;
+    private final Coordinate artifact;
 
-    public DependencyDownloadItem(@NonNull Artifact artifact) {
+    public DependencyDownloadItem(@NonNull Coordinate artifact) {
         this.artifact = artifact;
         this.name = artifact.toString();
         this.displayName = artifact.getArtifactId() + "-" + artifact.getVersion();
@@ -59,7 +59,7 @@ public class DependencyDownloadItem {
         return progress;
     }
 
-    public Artifact getArtifact() {
+    public Coordinate getArtifact() {
         return artifact;
     }
 

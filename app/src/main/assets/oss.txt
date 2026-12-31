@@ -99,11 +99,11 @@ Libraries added with Sketchware Pro
 	https://github.com/Netsnake-TN/FilePicker
 	MIT License (derived from PranavPurwar/FilePicker)
 
-* Cosmic-IDE/DependencyResolver
+* w3wide/AndroidDependencyResolver
 
-    https://github.com/Cosmic-IDE/DependencyResolver
-    GNU General Public License v3.0
-    No changes made to v1.1.1 (revision 290880eb6cec27dadbab8ab8257f9f688daf45b3)
+    https://github.com/w3wide/AndroidDependencyResolver
+    MIT License
+    No changes made to v0.1.0
 
 * Cosmic-IDE/kotlinc-android
 

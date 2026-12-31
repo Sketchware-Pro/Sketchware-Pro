@@ -25,7 +25,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.Gson;
 
-import org.cosmic.ide.dependency.resolver.api.Artifact;
+import com.w3wide.resolver.model.Coordinate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -205,7 +205,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
 
             resolver.resolveDependency(new DependencyResolver.DependencyResolverCallback() {
                 @Override
-                public void onResolving(@NonNull Artifact artifact, @NonNull Artifact dependency) {
+                public void onResolving(@NonNull Coordinate artifact, @NonNull Coordinate dependency) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dependency);
@@ -215,7 +215,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onResolutionComplete(@NonNull Artifact dep) {
+                public void onResolutionComplete(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         updateDependencyState(dep, DependencyDownloadItem.DownloadState.COMPLETED);
@@ -223,7 +223,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onArtifactNotFound(@NonNull Artifact dep) {
+                public void onArtifactNotFound(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         setDownloadState(false);
@@ -232,7 +232,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onSkippingResolution(@NonNull Artifact dep) {
+                public void onSkippingResolution(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
@@ -242,7 +242,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onVersionNotFound(@NonNull Artifact dep) {
+                public void onVersionNotFound(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
@@ -265,7 +265,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onDependenciesNotFound(@NonNull Artifact dep) {
+                public void onDependenciesNotFound(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
@@ -278,17 +278,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onInvalidScope(@NonNull Artifact dep, @NonNull String scope) {
-                    handler.post(() -> {
-                        if (!isAdded() || binding == null) return;
-                        DependencyDownloadItem item = findOrCreateDependencyItem(dep);
-                        item.setError(Helper.getResString(R.string.library_downloader_invalid_scope, scope));
-                        dependencyAdapter.updateDependency(item);
-                    });
-                }
-
-                @Override
-                public void invalidPackaging(@NonNull Artifact dep) {
+                public void invalidPackaging(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
@@ -301,7 +291,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onDownloadStart(@NonNull Artifact dep) {
+                public void onDownloadStart(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         setDownloadState(true);
@@ -313,7 +303,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onDownloadEnd(@NonNull Artifact dep) {
+                public void onDownloadEnd(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         updateDependencyState(dep, DependencyDownloadItem.DownloadState.COMPLETED);
@@ -322,7 +312,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onDownloadError(@NonNull Artifact dep, @NonNull Throwable e) {
+                public void onDownloadError(@NonNull Coordinate dep, @NonNull Throwable e) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dep);
@@ -335,7 +325,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void unzipping(@NonNull Artifact artifact) {
+                public void unzipping(@NonNull Coordinate artifact) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         updateDependencyState(artifact, DependencyDownloadItem.DownloadState.UNZIPPING);
@@ -343,7 +333,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void dexing(@NonNull Artifact dep) {
+                public void dexing(@NonNull Coordinate dep) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         updateDependencyState(dep, DependencyDownloadItem.DownloadState.DEXING);
@@ -351,7 +341,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void dexingFailed(@NonNull Artifact dependency, @NonNull Exception e) {
+                public void dexingFailed(@NonNull Coordinate dependency, @NonNull Exception e) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
                         DependencyDownloadItem item = findOrCreateDependencyItem(dependency);
@@ -396,7 +386,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
         });
     }
 
-    private DependencyDownloadItem findOrCreateDependencyItem(Artifact artifact) {
+    private DependencyDownloadItem findOrCreateDependencyItem(Coordinate artifact) {
         for (DependencyDownloadItem item : downloadItems) {
             if (item.getArtifact().equals(artifact)) {
                 return item;
@@ -408,7 +398,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
         return newItem;
     }
 
-    private void updateDependencyState(Artifact artifact, DependencyDownloadItem.DownloadState state) {
+    private void updateDependencyState(Coordinate artifact, DependencyDownloadItem.DownloadState state) {
         for (DependencyDownloadItem item : downloadItems) {
             if (item.getArtifact().equals(artifact)) {
                 item.setState(state);
