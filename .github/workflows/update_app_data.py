@@ -9,7 +9,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 # Constants
 GITHUB_REPO = "Sketchware-Pro/Sketchware-Pro"
-GITHUB_TOKEN = os.getenv("GH_ABOUT_APP_WORKFLOW_TOKEN")
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN") or os.getenv("GH_ABOUT_APP_WORKFLOW_TOKEN")
 GITHUB_API_BASE = "https://api.github.com"
 GITHUB_ABOUT_APP_FILE = "about.json"
 GITHUB_ABOUT_APP_URL = f"https://raw.githubusercontent.com/Sketchware-Pro/Sketchware-Pro/refs/heads/host/{GITHUB_ABOUT_APP_FILE}"
@@ -79,16 +79,23 @@ def update_team_data(collaborators, contributors):
 
     data = response.json()
     updated_team = []
+    existing_team = data.get("team") or []
 
-    logging.info("Updating team data with collaborators")
-    for user in collaborators:
-      updated_team.append({
-        "user_username": user.get("login"),
-        "user_img": user.get("avatar_url"),
-        "description": get_user_bio(user.get("login")),
-        "is_core_team": True,
-        "is_active": has_recent_activity(user.get("login")),
-      })
+    if collaborators is not None:
+      logging.info("Updating team data with collaborators")
+      for user in collaborators:
+        updated_team.append({
+          "user_username": user.get("login"),
+          "user_img": user.get("avatar_url"),
+          "description": get_user_bio(user.get("login")),
+          "is_core_team": True,
+          "is_active": has_recent_activity(user.get("login")),
+        })
+    else:
+      logging.warning("Collaborators unavailable; preserving existing core team entries")
+      for user in existing_team:
+        if user.get("is_core_team"):
+          updated_team.append(user)
 
     collaborator_usernames = {user["user_username"] for user in updated_team}
     logging.info("Updating team data with contributors")
@@ -116,8 +123,10 @@ def main():
   logging.info("Starting update_app_data script")
   collaborators = get_collaborators()
   contributors = get_contributors()
-  if collaborators is not None and contributors is not None:
+  if contributors is not None:
     update_team_data(collaborators, contributors)
+  else:
+    raise SystemExit("Failed to fetch contributors")
   logging.info("Finished update_app_data script")
 
 if __name__ == "__main__":

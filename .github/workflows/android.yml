@@ -26,6 +26,12 @@ on:
       - 'gradlew.bat'
       - 'settings.gradle'
   workflow_dispatch:
+    inputs:
+      only_update_app_data:
+        description: 'Run only the Update App Data job'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   notifyTelegram:
@@ -54,7 +60,7 @@ jobs:
         continue-on-error: true
 
   build:
-    if: "github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(main): release')"
+    if: "(github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(main): release')) && !inputs.only_update_app_data"
     name: Build APKs
     runs-on: ubuntu-latest
     outputs:
@@ -169,9 +175,11 @@ jobs:
         continue-on-error: true
 
   updateAppData:
-    if: github.event_name == 'push'
+    if: "github.event_name == 'push' || inputs.only_update_app_data"
     name: Update App Data
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -188,12 +196,10 @@ jobs:
 
       - name: Run Update App Script
         env:
-          GH_ABOUT_APP_WORKFLOW_TOKEN: ${{ secrets.GH_ABOUT_APP_WORKFLOW_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python .github/workflows/update_app_data.py
 
       - name: Commit and Push Changes
-        env:
-          GH_ABOUT_APP_WORKFLOW_TOKEN: ${{ secrets.GH_ABOUT_APP_WORKFLOW_TOKEN }}
         run: |
           mv about.json /tmp/about.json
           git checkout host
@@ -207,5 +213,4 @@ jobs:
             git commit -m "feat: Update app about screen data"
             git push
           fi
-        continue-on-error: true
       
