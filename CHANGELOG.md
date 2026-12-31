@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.2.1](https://github.com/Sketchware-Pro/Sketchware-Pro/compare/v7.2.0...v7.2.1) (2026-12-31)
+
+
+### 🛠️ Fixes
+
+* **build:** disable R8 minification for release builds ([c8a3539](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/c8a35396e21708b3ddf26af4bb39d66c0eb47ba3))
+
 ## [7.2.0](https://github.com/Sketchware-Pro/Sketchware-Pro/compare/v7.1.0...v7.2.0) (2026-12-31)
 
 
