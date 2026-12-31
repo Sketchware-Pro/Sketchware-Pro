@@ -2,149 +2,184 @@
   "discordInviteLink": "https://discord.gg/kq39yhT4rX",
   "team": [
     {
-      "user_username": "JavkhlanK",
-      "user_img": "https://avatars.githubusercontent.com/u/40118124?v=4",
-      "description": "hi",
-      "is_core_team": true,
-      "is_active": false
-    },
-    {
-      "user_username": "hasrat-ali",
-      "user_img": "https://avatars.githubusercontent.com/u/42956453?v=4",
-      "description": "Joined GitHub on 09/2018 with 4 public repositories, and 53 followers.",
-      "is_core_team": true,
-      "is_active": true
-    },
-    {
       "user_username": "ilyassesalama",
       "user_img": "https://avatars.githubusercontent.com/u/46769766?v=4",
-      "description": "Joined GitHub on 01/2019 with 11 public repositories, and 70 followers.",
+      "description": "Joined GitHub on 01/2019 with 12 public repositories, and 92 followers.",
       "is_core_team": true,
       "is_active": false
     },
     {
       "user_username": "PranavPurwar",
       "user_img": "https://avatars.githubusercontent.com/u/75154889?v=4",
-      "description": "owner and main developer at @Cosmic-Ide ",
+      "description": "Developer tools, backend systems, and local-first software. Founder @Cosmic-Ide, @aload0, @Bryte-Edu\r\n",
       "is_core_team": true,
-      "is_active": true
+      "is_active": false
     },
     {
       "user_username": "aikrq",
       "user_img": "https://avatars.githubusercontent.com/u/95296093?v=4",
-      "description": "Simple person.\r\n",
+      "description": "Joined GitHub on 11/2021 with 2 public repositories, and 95 followers.",
       "is_core_team": true,
       "is_active": true
     },
     {
       "user_username": "elfilibusterismo",
       "user_img": "https://avatars.githubusercontent.com/u/113604229?v=4",
-      "description": "Joined GitHub on 09/2022 with 4 public repositories, and 8 followers.",
+      "description": "Joined GitHub on 09/2022 with 7 public repositories, and 38 followers.",
       "is_core_team": true,
       "is_active": false
     },
     {
       "user_username": "trindadedev13",
       "user_img": "https://avatars.githubusercontent.com/u/171992413?v=4",
-      "description": "I don't know how to code",
+      "description": "love",
       "is_core_team": true,
-      "is_active": true
+      "is_active": false
     },
     {
       "user_username": "Edward-NewGate-KOC",
       "user_img": "https://avatars.githubusercontent.com/u/174376858?v=4",
-      "description": "The One Piece is Real !!!",
+      "description": "Joined GitHub on 07/2024 with 7 public repositories, and 42 followers.",
+      "is_core_team": true,
+      "is_active": false
+    },
+    {
+      "user_username": "mtFAHIMio",
+      "user_img": "https://avatars.githubusercontent.com/u/180502689?v=4",
+      "description": "Dream, learn, and try to know something new.",
       "is_core_team": true,
       "is_active": true
     },
     {
-      "user_username": "NiceSapien",
-      "user_img": "https://avatars.githubusercontent.com/u/71333407",
-      "description": "Created the website and docs. Visit https://nicesapien.dev",
+      "user_username": "j-px",
+      "user_img": "https://avatars.githubusercontent.com/u/40118124?v=4",
+      "description": "hi",
       "is_core_team": false,
       "is_active": false
     },
     {
+      "user_username": "hasrat-ali",
+      "user_img": "https://avatars.githubusercontent.com/u/42956453?v=4",
+      "description": "Hi",
+      "is_core_team": false,
+      "is_active": true
+    },
+    {
       "user_username": "khaled-0",
       "user_img": "https://avatars.githubusercontent.com/u/74397286?v=4",
-      "description": "Joined GitHub on 11/2020 with 13 public repositories, and 27 followers.",
+      "description": "Joined GitHub on 11/2020 with 11 public repositories, and 69 followers.",
       "is_core_team": false,
       "is_active": false
     },
     {
       "user_username": "SectionTN",
       "user_img": "https://avatars.githubusercontent.com/u/73752904?v=4",
-      "description": "now i am become death, the destroyer of worlds.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "SyntaxGalaxy",
-      "user_img": "https://avatars.githubusercontent.com/u/96680248?v=4",
-      "description": "Joined GitHub on 12/2021 with 23 public repositories, and 16 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "tyron12233",
-      "user_img": "https://avatars.githubusercontent.com/u/74818961?v=4",
-      "description": "Joined GitHub on 11/2020 with 38 public repositories, and 289 followers.",
+      "description": "i cannot be good, i must be perfection.",
       "is_core_team": false,
       "is_active": false
     },
     {
       "user_username": "Mustiy0",
       "user_img": "https://avatars.githubusercontent.com/u/87241434?v=4",
-      "description": "Joined GitHub on 07/2021 with 3 public repositories, and 2 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "Raival-e",
-      "user_img": "https://avatars.githubusercontent.com/u/81700082?v=4",
-      "description": "Joined GitHub on 03/2021 with 3 public repositories, and 48 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "Unepix",
-      "user_img": "https://avatars.githubusercontent.com/u/119621099?v=4",
-      "description": "Joined GitHub on 12/2022 with 1 public repositories, and 0 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "iyxan23",
-      "user_img": "https://avatars.githubusercontent.com/u/31884435?v=4",
-      "description": "a self-taught coder and tinkerer. big fan of neovim, nixos, nextjs, and rust. wannabe oss dev.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "hosni-fraj",
-      "user_img": "https://avatars.githubusercontent.com/u/82328277?v=4",
-      "description": "Joined GitHub on 04/2021 with 4 public repositories, and 14 followers.",
+      "description": "Joined GitHub on 07/2021 with 18 public repositories, and 7 followers.",
       "is_core_team": false,
       "is_active": false
     },
     {
       "user_username": "Bobur-777",
       "user_img": "https://avatars.githubusercontent.com/u/107874622?v=4",
-      "description": "Joined GitHub on 06/2022 with 3 public repositories, and 7 followers.",
+      "description": "I love cats",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "Netsnake-TN",
+      "user_img": "https://avatars.githubusercontent.com/u/236276175?v=4",
+      "description": "Joined GitHub on 10/2025 with 17 public repositories, and 31 followers.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "tyron12233",
+      "user_img": "https://avatars.githubusercontent.com/u/74818961?v=4",
+      "description": "Joined GitHub on 11/2020 with 69 public repositories, and 612 followers.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "TheRealAshik",
+      "user_img": "https://avatars.githubusercontent.com/u/177647015?v=4",
+      "description": "Hello, I'm Ashik Ahmed. I'm a developer at @OpenCrafter for SynapseApp. I am specifically known for beautiful UI designs. Follow me for more.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "Boy-Offi9",
+      "user_img": "https://avatars.githubusercontent.com/u/193658509?v=4",
+      "description": "Focus \u2022 Build \u2022 Level Up",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "Raival-e",
+      "user_img": "https://avatars.githubusercontent.com/u/81700082?v=4",
+      "description": "Joined GitHub on 03/2021 with 2 public repositories, and 105 followers.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "iyxan23",
+      "user_img": "https://avatars.githubusercontent.com/u/31884435?v=4",
+      "description": "a self-taught coder since 10, now CS undergrad @ UMS. big fan of neovim, nextjs, gcp, and rust. oss dev wannabe.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "hosni-fraj",
+      "user_img": "https://avatars.githubusercontent.com/u/82328277?v=4",
+      "description": "Joined GitHub on 04/2021 with 4 public repositories, and 19 followers.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "waelchateur",
+      "user_img": "https://avatars.githubusercontent.com/u/23665062?v=4",
+      "description": "Joined GitHub on 11/2016 with 926 public repositories, and 47 followers.",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "artinn722",
+      "user_img": "https://avatars.githubusercontent.com/u/164079858?v=4",
+      "description": "Joined GitHub on 03/2024 with 4 public repositories, and 1 followers.",
       "is_core_team": false,
       "is_active": true
     },
     {
+      "user_username": "bestwall2",
+      "user_img": "https://avatars.githubusercontent.com/u/85714557?v=4",
+      "description": "Hi My Name is Ahmed ,  18 years ,  I live in Morocco .\ud83c\udf41\ud83c\udf42\u2615",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
       "user_username": "nethical6",
       "user_img": "https://avatars.githubusercontent.com/u/79095297?v=4",
-      "description": "full time unemployed",
+      "description": "hi",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "DevVigilante",
+      "user_img": "https://avatars.githubusercontent.com/u/96680248?v=4",
+      "description": "Self taught, Atheist, Chill",
       "is_core_team": false,
       "is_active": false
     },
     {
       "user_username": "MartLintz",
       "user_img": "https://avatars.githubusercontent.com/u/107445122?v=4",
-      "description": "Joined GitHub on 06/2022 with 10 public repositories, and 0 followers.",
+      "description": "Joined GitHub on 06/2022 with 11 public repositories, and 0 followers.",
       "is_core_team": false,
       "is_active": false
     },
@@ -156,92 +191,50 @@
       "is_active": false
     },
     {
-      "user_username": "HAKANKOKCU",
+      "user_username": "webmturn",
+      "user_img": "https://avatars.githubusercontent.com/u/178453730?v=4",
+      "description": "Qingdao University College of Continuing Education",
+      "is_core_team": false,
+      "is_active": false
+    },
+    {
+      "user_username": "kuskebabi",
       "user_img": "https://avatars.githubusercontent.com/u/103432992?v=4",
-      "description": "Just a birt",
+      "description": "Just a stupid birb",
       "is_core_team": false,
       "is_active": false
     },
     {
-      "user_username": "thisisshadow",
-      "user_img": "https://avatars.githubusercontent.com/u/116355867?v=4",
-      "description": "Joined GitHub on 10/2022 with 1 public repositories, and 5 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "BlueCatSoftware",
-      "user_img": "https://avatars.githubusercontent.com/u/73719772?v=4",
-      "description": "Android freak ",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "NerblyTeam",
-      "user_img": "https://avatars.githubusercontent.com/u/82004419?v=4",
-      "description": "Joined GitHub on 04/2021 with 1 public repositories, and 2 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "omeraydindev",
-      "user_img": "https://avatars.githubusercontent.com/u/45513948?v=4",
-      "description": "I do Android, Flutter, Web, RE and many more stuff.\r\n",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "lahds17",
-      "user_img": "https://avatars.githubusercontent.com/u/89412366?v=4",
-      "description": "bread",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "wolfdeveloper01",
-      "user_img": "https://avatars.githubusercontent.com/u/171734728?v=4",
-      "description": "Joined GitHub on 06/2024 with 9 public repositories, and 2 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "ToastcodeDev",
-      "user_img": "https://avatars.githubusercontent.com/u/67870123?v=4",
-      "description": "Joined GitHub on 07/2020 with 2 public repositories, and 8 followers.",
-      "is_core_team": false,
-      "is_active": false
-    },
-    {
-      "user_username": "TheClashFruit",
-      "user_img": "https://avatars.githubusercontent.com/u/55049569?v=4",
-      "description": "Creator of cursed stuff.",
+      "user_username": "alejandroHAR",
+      "user_img": "https://avatars.githubusercontent.com/u/33562302?v=4",
+      "description": "Joined GitHub on 11/2017 with 14 public repositories, and 39 followers.",
       "is_core_team": false,
       "is_active": false
     }
   ],
   "archived_team": [
-        {
+    {
       "user_username": "Agus JCoderz",
       "user_img": "https://i.imgur.com/N2mJVX3.jpg",
       "description": "Main Modder",
       "is_core_team": true,
       "is_active": false
     },
-        {
+    {
       "user_username": "Hilal Saif",
       "user_img": "https://i.imgur.com/uAudAvd.jpg",
       "description": "Main Modder",
       "is_core_team": true,
       "is_active": false
     },
-        {
+    {
       "user_username": "Aldi Sayuti",
       "user_img": "https://i.imgur.com/08zcyKH.png",
       "description": "Main Modder",
       "is_core_team": true,
       "is_active": false
     },
-        {
+    {
       "user_username": "Mike Anderson",
       "user_img": "https://i.imgur.com/c5Vetpo.jpg",
       "description": "Main Modder",
