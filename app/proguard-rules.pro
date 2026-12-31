@@ -243,3 +243,15 @@
 # those models and causes checkExists() to catch and return false for all repos.
 # ----------------------------------------------------------------------------
 -keep class org.cosmic.ide.dependency.resolver.** { *; }
+
+# ----------------------------------------------------------------------------
+# 16. Embedded Kotlin Compiler (kotlinc) Reflection
+# kotlinc reflects on @Argument annotations, kotlin.Metadata, and PSI/stub
+# element constructors (e.g., KtClass.<init>(ASTNode)). Keeping all of
+# org.jetbrains.kotlin.** matches ECJ (org.eclipse.jdt.**) in section 7 and
+# prevents R8 shrinking crashes during Kotlin compilation.
+# ----------------------------------------------------------------------------
+-keep class kotlin.** { *; }
+-keep class org.jetbrains.kotlin.** { *; }
+-keep class com.intellij.** { *; }
+-dontwarn org.jetbrains.kotlin.buildtools.internal.cri.**
