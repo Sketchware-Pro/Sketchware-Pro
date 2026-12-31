@@ -1,5 +1,20 @@
 # Changelog
 
+## [7.2.0](https://github.com/Sketchware-Pro/Sketchware-Pro/compare/v7.1.0...v7.2.0) (2026-12-31)
+
+
+### 🧩 Features
+
+* **i18n:** complete Persian and Turkish localization ([c53c07f](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/c53c07f3d4204fc2c471f2146572458cde4fd7e2))
+
+
+### 🛠️ Fixes
+
+* **build-settings:** default dexer to D8 and remove obsolete Dx option ([b1a3964](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/b1a39647afa8385be7295ce664653a1bf4571d34))
+* **r8:** keep DependencyResolver models for Jackson XML deserialization ([27c3dd0](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/27c3dd0a58ec4cbc28b5d48bf3cde96ccaa1c2ca))
+* **r8:** keep kotlin, kotlinc, and IntelliJ PSI classes for embedded Kotlin compiler ([7612400](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/7612400f830341affc54c243f4d4ec7030edee2d))
+* **xml:** emit resource color attributes even when raw color is default ([b0da30a](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/b0da30aa317d34ff1eeea52e2b9d9e5c169fd0de))
+
 ## v7.1.0 — Release Notes
 
 ### 🚀 Highlights
