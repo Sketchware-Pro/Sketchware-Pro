@@ -2,6 +2,13 @@
   "discordInviteLink": "https://discord.gg/kq39yhT4rX",
   "team": [
     {
+      "user_username": "hasrat-ali",
+      "user_img": "https://avatars.githubusercontent.com/u/42956453?v=4",
+      "description": "Hi",
+      "is_core_team": true,
+      "is_active": true
+    },
+    {
       "user_username": "ilyassesalama",
       "user_img": "https://avatars.githubusercontent.com/u/46769766?v=4",
       "description": "Joined GitHub on 01/2019 with 12 public repositories, and 92 followers.",
@@ -56,13 +63,6 @@
       "description": "hi",
       "is_core_team": false,
       "is_active": false
-    },
-    {
-      "user_username": "hasrat-ali",
-      "user_img": "https://avatars.githubusercontent.com/u/42956453?v=4",
-      "description": "Hi",
-      "is_core_team": false,
-      "is_active": true
     },
     {
       "user_username": "khaled-0",
