@@ -912,10 +912,6 @@ ACTION_VIEW
     <string name="msg_most_downloaded_projects">Most downloaded projects</string>
     <string name="msg_type_e_g_arraylist_lt">Type, e.g. ArrayList&lt;Data&gt;</string>
     <string name="msg_name_e_g_datalist">Name, e.g. dataList</string>
-    <string name="msg_sort_by_project_name">Sort by Project Name</string>
-    <string name="msg_sort_by_id">Sort by ID</string>
-    <string name="msg_ascending_a_z">Ascending (A-Z)</string>
-    <string name="msg_descending_z_a">Descending (Z-A)</string>
     <string name="sort_caption_by">Sort by</string>
     <string name="sort_caption_order">Order</string>
     <string name="msg_sort_by_name">Project name</string>

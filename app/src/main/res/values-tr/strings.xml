@@ -861,10 +861,13 @@ ACTION_VIEW
     <string name="msg_most_downloaded_projects">En çok indirilen projeler</string>
     <string name="msg_type_e_g_arraylist_lt">Tür, ör. ArrayList&lt;Data&gt;</string>
     <string name="msg_name_e_g_datalist">Ad, ör. dataList</string>
-    <string name="msg_sort_by_project_name">Proje Adına Göre Sırala</string>
-    <string name="msg_sort_by_id">ID\'ye Göre Sırala</string>
-    <string name="msg_ascending_a_z">Artan (A-Z)</string>
-    <string name="msg_descending_z_a">Azalan (Z-A)</string>
+    <string name="sort_caption_by">Sıralama ölçütü</string>
+    <string name="sort_caption_order">Yön</string>
+    <string name="msg_sort_by_name">Proje adı</string>
+    <string name="msg_sort_app_name">Uygulama adı</string>
+    <string name="msg_sort_id">ID</string>
+    <string name="msg_sort_ascending_short">A-Z</string>
+    <string name="msg_sort_descending_short">Z-A</string>
     <string name="msg_get_your_projects_in_a">Projelerinize birkaç dokunuşla ulaşın</string>
     <string name="msg_activating_stringfog_will_encrypt_th">StringFog\'u etkinleştirmek metinleri derleme sırasında şifreler; bu da uygulamanıza tersine mühendislik uygulanmasını zorlaştırır.</string>
     <string name="msg_last_compile_log">Son Derleme Günlüğü</string>

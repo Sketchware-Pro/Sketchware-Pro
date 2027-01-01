@@ -911,10 +911,13 @@ ACTION_VIEW
     <string name="msg_most_downloaded_projects">بیشترین پروژه‌های دانلودشده</string>
     <string name="msg_type_e_g_arraylist_lt">نوع، مثال: ArrayList&lt;Data&gt;</string>
     <string name="msg_name_e_g_datalist">نام، مثال: dataList</string>
-    <string name="msg_sort_by_project_name">مرتب‌سازی بر اساس نام پروژه</string>
-    <string name="msg_sort_by_id">مرتب‌سازی بر اساس شناسه</string>
-    <string name="msg_ascending_a_z">صعودی (A-Z)</string>
-    <string name="msg_descending_z_a">نزولی (Z-A)</string>
+    <string name="sort_caption_by">مرتب‌سازی بر اساس</string>
+    <string name="sort_caption_order">ترتیب</string>
+    <string name="msg_sort_by_name">نام پروژه</string>
+    <string name="msg_sort_app_name">نام برنامه</string>
+    <string name="msg_sort_id">شناسه</string>
+    <string name="msg_sort_ascending_short">A-Z</string>
+    <string name="msg_sort_descending_short">Z-A</string>
     <string name="msg_get_your_projects_in_a">پروژه‌های خود را در چند کلیک دریافت کنید</string>
     <string name="msg_activating_stringfog_will_encrypt_th">فعال‌سازی StringFog رشته‌ها را در زمان کامپایل رمزگذاری می‌کند که مهندسی معکوس اپلیکیشن شما را سخت‌تر می‌کند.</string>
     <string name="msg_last_compile_log">آخرین لاگ کامپایل</string>
