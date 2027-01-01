@@ -13,7 +13,7 @@ markwon = "4.6.2"
 coreSplashscreen = "1.2.0"
 libsu = "5.0.4"
 libadb = "3.1.1"
-dependencyresolver = "0.1.1"
+dependencyresolver = "0.2.0"
 #noinspection NewerVersionAvailable
 ecj = "3.26.0"
 exifinterface = "1.4.2"
