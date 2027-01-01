@@ -1,6 +1,5 @@
 package dev.aldi.sayuti.editor.manage;
 
-import pro.sketchware.utility.UI;
 
 import static android.net.ConnectivityManager.NetworkCallback;
 
@@ -71,7 +70,6 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = LibraryDownloaderDialogBinding.inflate(inflater, container, false);
-                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 

@@ -1,6 +1,5 @@
 package pro.sketchware.dialogs;
 
-import pro.sketchware.utility.UI;
 
 import android.content.Intent;
 import android.hardware.Sensor;
@@ -74,7 +73,6 @@ public class InnerAddComponentBottomSheet extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = LogicAddComponentDialogBinding.inflate(inflater, container, false);
-                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 

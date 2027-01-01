@@ -1,6 +1,5 @@
 package com.besome.sketch.editor.manage.font;
 
-import pro.sketchware.utility.UI;
 
 import android.os.Bundle;
 import android.os.Handler;
@@ -38,7 +37,6 @@ public class ManageFontActivity extends BaseAppCompatActivity {
 
         binding = ManageFontBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         if (!isStoragePermissionGranted()) {
             finish();

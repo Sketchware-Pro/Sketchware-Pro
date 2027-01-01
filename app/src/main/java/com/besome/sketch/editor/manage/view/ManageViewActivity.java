@@ -1,6 +1,5 @@
 package com.besome.sketch.editor.manage.view;
 
-import pro.sketchware.utility.UI;
 
 import static pro.sketchware.utility.SketchwareUtil.dpToPx;
 
@@ -265,7 +264,6 @@ public class ManageViewActivity extends BaseAppCompatActivity implements OnClick
 
         binding = ManageViewBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         binding.topAppBar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

@@ -1,6 +1,5 @@
 package mod.hilal.saif.activities.android_manifest;
 
-import pro.sketchware.utility.UI;
 
 import static pro.sketchware.utility.GsonUtils.getGson;
 import static pro.sketchware.utility.SketchwareUtil.getDip;
@@ -47,7 +46,6 @@ public class AndroidManifestInjectionDetails extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityManageCustomAttributeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         if (getIntent().hasExtra("sc_id") && getIntent().hasExtra("file_name") && getIntent().hasExtra("type")) {
             src_id = getIntent().getStringExtra("sc_id");

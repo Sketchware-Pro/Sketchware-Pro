@@ -5,8 +5,6 @@ import pro.sketchware.utility.UI;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 
@@ -16,7 +14,6 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 
 import java.util.ArrayList;
 
-import a.a.a.DeviceUtils;
 import a.a.a.NB;
 import a.a.a.Op;
 import a.a.a.Rp;
@@ -49,13 +46,6 @@ public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implemen
         return syVar;
     }
 
-    private void setActionContainerHeight() {
-        binding.layoutButton.measure(0, 0);
-        binding.scrollView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                getResources().getDisplayMetrics().heightPixels - DeviceUtils.a(getApplicationContext()) - DeviceUtils.f(getApplicationContext()) - binding.layoutButton.getMeasuredHeight()));
-        binding.scrollView.requestLayout();
-    }
-
     @Override
     public void onClick(View v) {
         int id = v.getId();
@@ -71,7 +61,6 @@ public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implemen
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        setActionContainerHeight();
     }
 
     @Override
@@ -109,7 +98,6 @@ public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implemen
     public void onPostCreate(Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
         loadViews(Rp.h().a(widgetName).widgets);
-        setActionContainerHeight();
     }
 
     private ItemView loadView(ViewBean view) {
