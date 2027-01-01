@@ -919,6 +919,7 @@ ACTION_VIEW
     <string name="sort_caption_by">Sort by</string>
     <string name="sort_caption_order">Order</string>
     <string name="msg_sort_by_name">Project name</string>
+    <string name="msg_sort_app_name">Application name</string>
     <string name="msg_sort_id">ID</string>
     <string name="msg_sort_ascending_short">A-Z</string>
     <string name="msg_sort_descending_short">Z-A</string>

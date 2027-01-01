@@ -11,6 +11,7 @@ public class ProjectComparator implements Comparator<HashMap<String, Object>> {
 
     public static final int SORT_BY_NAME = 1;
     public static final int SORT_BY_ID = 2;
+    public static final int SORT_BY_APP_NAME = 16;
     public static final int SORT_ORDER_ASCENDING = 4;
     public static final int SORT_ORDER_DESCENDING = 8;
     public static final int DEFAULT = SORT_BY_ID | SORT_ORDER_DESCENDING;
@@ -36,7 +37,9 @@ public class ProjectComparator implements Comparator<HashMap<String, Object>> {
             return 1;
         }
 
-        if ((sortBy & SORT_BY_ID) == SORT_BY_ID) {
+        if ((sortBy & SORT_BY_APP_NAME) == SORT_BY_APP_NAME) {
+            return MapUtils.c(first, "my_app_name").compareTo(MapUtils.c(second, "my_app_name")) * (isSortOrderAscending ? 1 : -1);
+        } else if ((sortBy & SORT_BY_ID) == SORT_BY_ID) {
             return Integer.compare(
                     Integer.parseInt(MapUtils.c(first, "sc_id")),
                     Integer.parseInt(MapUtils.c(second, "sc_id"))) * (isSortOrderAscending ? 1 : -1);

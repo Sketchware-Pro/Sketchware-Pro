@@ -296,13 +296,17 @@ public class ProjectsFragment extends DA {
         SortProjectDialogBinding dialogBinding = SortProjectDialogBinding.inflate(LayoutInflater.from(requireActivity()));
 
         int storedValue = preference.a("sortBy", ProjectComparator.DEFAULT);
-        bindSortCard(dialogBinding.sortByGroup, dialogBinding.sortByName,
+        View[] byGroup = {dialogBinding.sortByAppName, dialogBinding.sortByName, dialogBinding.sortByID};
+        View[] orderGroup = {dialogBinding.sortOrderAsc, dialogBinding.sortOrderDesc};
+        bindSortCard(byGroup, dialogBinding.sortByAppName,
+                (storedValue & ProjectComparator.SORT_BY_APP_NAME) == ProjectComparator.SORT_BY_APP_NAME);
+        bindSortCard(byGroup, dialogBinding.sortByName,
                 (storedValue & ProjectComparator.SORT_BY_NAME) == ProjectComparator.SORT_BY_NAME);
-        bindSortCard(dialogBinding.sortByGroup, dialogBinding.sortByID,
+        bindSortCard(byGroup, dialogBinding.sortByID,
                 (storedValue & ProjectComparator.SORT_BY_ID) == ProjectComparator.SORT_BY_ID);
-        bindSortCard(dialogBinding.sortOrderGroup, dialogBinding.sortOrderAsc,
+        bindSortCard(orderGroup, dialogBinding.sortOrderAsc,
                 (storedValue & ProjectComparator.SORT_ORDER_ASCENDING) == ProjectComparator.SORT_ORDER_ASCENDING);
-        bindSortCard(dialogBinding.sortOrderGroup, dialogBinding.sortOrderDesc,
+        bindSortCard(orderGroup, dialogBinding.sortOrderDesc,
                 (storedValue & ProjectComparator.SORT_ORDER_DESCENDING) == ProjectComparator.SORT_ORDER_DESCENDING);
 
         dialog.setView(dialogBinding.getRoot());
@@ -310,6 +314,9 @@ public class ProjectsFragment extends DA {
             int sortValue = 0;
             if (dialogBinding.sortByName.isSelected()) {
                 sortValue |= ProjectComparator.SORT_BY_NAME;
+            }
+            if (dialogBinding.sortByAppName.isSelected()) {
+                sortValue |= ProjectComparator.SORT_BY_APP_NAME;
             }
             if (dialogBinding.sortByID.isSelected()) {
                 sortValue |= ProjectComparator.SORT_BY_ID;
@@ -328,12 +335,11 @@ public class ProjectsFragment extends DA {
         dialog.show();
     }
 
-    private void bindSortCard(ViewGroup group, View card, boolean selected) {
+    private void bindSortCard(View[] group, View card, boolean selected) {
         card.setSelected(selected);
         card.setOnClickListener(v -> {
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                child.setSelected(child == card);
+            for (View member : group) {
+                member.setSelected(member == card);
             }
         });
     }
