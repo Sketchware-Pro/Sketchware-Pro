@@ -412,6 +412,16 @@ public class ViewBeanFactory {
             if (paddingBottom > -1) {
                 bean.paddingBottom = paddingBottom;
             }
+
+            int paddingStart = getDimen("android:paddingStart", attributes, injectAttributes);
+            int paddingEnd = getDimen("android:paddingEnd", attributes, injectAttributes);
+
+            if (paddingStart > -1) {
+                bean.paddingStart = paddingStart;
+            }
+            if (paddingEnd > -1) {
+                bean.paddingEnd = paddingEnd;
+            }
         }
 
         String contentPadding = attributes.getOrDefault("app:contentPadding", null);
@@ -478,6 +488,16 @@ public class ViewBeanFactory {
 
             if (marginBottom > -1) {
                 bean.marginBottom = marginBottom;
+            }
+
+            int marginStart = getDimen("android:layout_marginStart", attributes, injectAttributes);
+            int marginEnd = getDimen("android:layout_marginEnd", attributes, injectAttributes);
+
+            if (marginStart > -1) {
+                bean.marginStart = marginStart;
+            }
+            if (marginEnd > -1) {
+                bean.marginEnd = marginEnd;
             }
         }
     }

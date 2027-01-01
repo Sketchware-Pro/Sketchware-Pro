@@ -42,6 +42,7 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
     public int m;
     private Context context;
     private String key = "";
+    public boolean useStartEnd;
     private View propertyItem;
     private View propertyMenuItem;
     private ImageView imgLeftIcon;
@@ -135,7 +136,8 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
         k = top;
         l = right;
         m = bottom;
-        tvValue.setText(Helper.getResString(R.string.property_indent_summary, j, k, l, m));
+        int summaryRes = useStartEnd ? R.string.property_indent_summary_start_end : R.string.property_indent_summary;
+        tvValue.setText(Helper.getResString(summaryRes, j, k, l, m));
     }
 
     private void showDialog() {
@@ -150,6 +152,11 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
 
         popupBinding.tiAll.setHint(String.format(Helper.getResString(R.string.property_enter_value), propertyType.toLowerCase()));
         popupBinding.chkPtyAll.setText(Helper.getResString(R.string.property_indent_all_sides, propertyType));
+
+        popupBinding.chkPtyStartEnd.setChecked(useStartEnd);
+        updateStartEndHints(popupBinding, useStartEnd);
+        popupBinding.chkPtyStartEnd.setOnClickListener(v ->
+                updateStartEndHints(popupBinding, popupBinding.chkPtyStartEnd.isChecked()));
 
         MinMaxInputValidator ti_all = new MinMaxInputValidator(context, popupBinding.tiAll, 0, 999);
         MinMaxInputValidator ti_left = new MinMaxInputValidator(context, popupBinding.tiLeft, 0, 999);
@@ -218,6 +225,7 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
 
         dialog.setView(view);
         dialog.setPositiveButton(R.string.common_word_save, (v, which) -> {
+            useStartEnd = popupBinding.chkPtyStartEnd.isChecked();
             if (popupBinding.chkPtyAll.isChecked()) {
                 if (ti_all.b() && ti_left.b() && ti_right.b() && ti_top.b() && ti_bottom.b()) {
                     int left = Integer.parseInt(Helper.getText(popupBinding.etLeft));
@@ -244,5 +252,10 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
         });
         dialog.setNegativeButton(R.string.common_word_cancel, null);
         dialog.show();
+    }
+
+    private void updateStartEndHints(PropertyPopupInputIndentBinding popupBinding, boolean startEnd) {
+        popupBinding.tiLeft.setHint(Helper.getResString(startEnd ? R.string.common_word_start : R.string.common_word_left));
+        popupBinding.tiRight.setHint(Helper.getResString(startEnd ? R.string.common_word_end : R.string.common_word_right));
     }
 }

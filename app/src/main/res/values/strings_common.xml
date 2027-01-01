@@ -159,6 +159,8 @@
     <string name="common_word_right">right</string>
     <string name="common_word_top">top</string>
     <string name="common_word_bottom">bottom</string>
+    <string name="common_word_start">start</string>
+    <string name="common_word_end">end</string>
     <string name="common_word_enable_material3">Enable Material3</string>
     <string name="common_word_daynight">DayNight</string>
     <string name="common_word_filter">Filter</string>

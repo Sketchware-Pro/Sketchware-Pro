@@ -651,6 +651,13 @@ public class Ox {
         int marginTop = layoutBean.marginTop;
         int marginRight = layoutBean.marginRight;
         int marginBottom = layoutBean.marginBottom;
+        boolean startEnd = layoutBean.marginStart > 0 || layoutBean.marginEnd > 0;
+        if (startEnd) {
+            marginLeft = layoutBean.marginStart;
+            marginRight = layoutBean.marginEnd;
+        }
+        String leftAttr = startEnd ? "layout_marginStart" : "layout_marginLeft";
+        String rightAttr = startEnd ? "layout_marginEnd" : "layout_marginRight";
 
         if (marginLeft == marginRight && marginTop == marginBottom
                 && marginLeft == marginTop && marginLeft > 0) {
@@ -660,14 +667,14 @@ public class Ox {
             return;
         }
 
-        if (marginLeft > 0 && !toNotAdd.contains("android:layout_marginLeft") && !injectHandler.contains("layout_marginLeft")) {
-            nx.addAttribute("android", "layout_marginLeft", marginLeft + "dp");
+        if (marginLeft > 0 && !toNotAdd.contains("android:" + leftAttr) && !injectHandler.contains(leftAttr)) {
+            nx.addAttribute("android", leftAttr, marginLeft + "dp");
         }
         if (viewBean.layout.marginTop > 0 && !toNotAdd.contains("android:layout_marginTop") && !injectHandler.contains("layout_marginTop")) {
             nx.addAttribute("android", "layout_marginTop", viewBean.layout.marginTop + "dp");
         }
-        if (marginRight > 0 && !toNotAdd.contains("android:layout_marginRight") && !injectHandler.contains("layout_marginRight")) {
-            nx.addAttribute("android", "layout_marginRight", marginRight + "dp");
+        if (marginRight > 0 && !toNotAdd.contains("android:" + rightAttr) && !injectHandler.contains(rightAttr)) {
+            nx.addAttribute("android", rightAttr, marginRight + "dp");
         }
         if (marginBottom > 0 && !toNotAdd.contains("android:layout_marginBottom") && !injectHandler.contains("layout_marginBottom")) {
             nx.addAttribute("android", "layout_marginBottom", marginBottom + "dp");
@@ -688,6 +695,11 @@ public class Ox {
         int paddingTop = layoutBean.paddingTop;
         int paddingRight = layoutBean.paddingRight;
         int paddingBottom = layoutBean.paddingBottom;
+        if (layoutBean.paddingStart > 0 || layoutBean.paddingEnd > 0) {
+            // CardView has no contentPaddingStart/End attributes, so start/end falls back to left/right
+            paddingLeft = layoutBean.paddingStart;
+            paddingRight = layoutBean.paddingEnd;
+        }
 
         if (paddingLeft == paddingRight && paddingTop == paddingBottom
                 && paddingLeft == paddingTop && paddingLeft > 0) {
@@ -725,6 +737,13 @@ public class Ox {
         int paddingTop = layoutBean.paddingTop;
         int paddingRight = layoutBean.paddingRight;
         int paddingBottom = layoutBean.paddingBottom;
+        boolean startEnd = layoutBean.paddingStart > 0 || layoutBean.paddingEnd > 0;
+        if (startEnd) {
+            paddingLeft = layoutBean.paddingStart;
+            paddingRight = layoutBean.paddingEnd;
+        }
+        String leftAttr = startEnd ? "paddingStart" : "paddingLeft";
+        String rightAttr = startEnd ? "paddingEnd" : "paddingRight";
 
         if (paddingLeft == paddingRight && paddingTop == paddingBottom
                 && paddingLeft == paddingTop && paddingLeft > 0) {
@@ -734,14 +753,14 @@ public class Ox {
             return;
         }
 
-        if (paddingLeft > 0 && !toNotAdd.contains("android:paddingLeft") && !injectHandler.contains("paddingLeft")) {
-            nx.addAttribute("android", "paddingLeft", paddingLeft + "dp");
+        if (paddingLeft > 0 && !toNotAdd.contains("android:" + leftAttr) && !injectHandler.contains(leftAttr)) {
+            nx.addAttribute("android", leftAttr, paddingLeft + "dp");
         }
         if (paddingTop > 0 && !toNotAdd.contains("android:paddingTop") && !injectHandler.contains("paddingTop")) {
             nx.addAttribute("android", "paddingTop", paddingTop + "dp");
         }
-        if (paddingRight > 0 && !toNotAdd.contains("android:paddingRight") && !injectHandler.contains("paddingRight")) {
-            nx.addAttribute("android", "paddingRight", paddingRight + "dp");
+        if (paddingRight > 0 && !toNotAdd.contains("android:" + rightAttr) && !injectHandler.contains(rightAttr)) {
+            nx.addAttribute("android", rightAttr, paddingRight + "dp");
         }
         if (paddingBottom > 0 && !toNotAdd.contains("android:paddingBottom") && !injectHandler.contains("paddingBottom")) {
             nx.addAttribute("android", "paddingBottom", paddingBottom + "dp");
