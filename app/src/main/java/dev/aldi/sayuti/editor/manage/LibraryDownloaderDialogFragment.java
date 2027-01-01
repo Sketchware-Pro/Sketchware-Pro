@@ -308,10 +308,13 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
-                public void onDownloadEnd(@NonNull Coordinate dep) {
+                public void onDownloadEnd(@NonNull Coordinate dep, boolean fromCache) {
                     handler.post(() -> {
                         if (!isAdded() || binding == null) return;
-                        updateDependencyState(dep, DependencyDownloadItem.DownloadState.COMPLETED);
+                        DependencyDownloadItem item = findOrCreateDependencyItem(dep);
+                        item.setFromCache(fromCache);
+                        item.setState(DependencyDownloadItem.DownloadState.COMPLETED);
+                        dependencyAdapter.updateDependency(item);
                         updateOverallProgress();
                     });
                 }

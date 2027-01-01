@@ -26,6 +26,7 @@ public class DependencyDownloadItem {
     private final long totalBytes;
     private final int progress; // 0-100
     private String errorMessage;
+    private boolean fromCache;
     private final Coordinate artifact;
 
     public DependencyDownloadItem(@NonNull Coordinate artifact) {
@@ -68,6 +69,11 @@ public class DependencyDownloadItem {
         updateStatusMessage();
     }
 
+    public void setFromCache(boolean fromCache) {
+        this.fromCache = fromCache;
+        updateStatusMessage();
+    }
+
     public void setError(String errorMessage) {
         this.state = DownloadState.ERROR;
         this.errorMessage = errorMessage;
@@ -97,7 +103,9 @@ public class DependencyDownloadItem {
                 statusMessage = Helper.getResString(R.string.dependency_download_status_dexing);
                 break;
             case COMPLETED:
-                statusMessage = Helper.getResString(R.string.dependency_download_status_completed);
+                statusMessage = Helper.getResString(fromCache
+                        ? R.string.dependency_download_status_completed_cached
+                        : R.string.dependency_download_status_completed);
                 break;
             case ERROR:
                 statusMessage = Helper.getResString(R.string.dependency_download_error,

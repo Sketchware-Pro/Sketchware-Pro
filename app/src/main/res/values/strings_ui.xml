@@ -588,6 +588,7 @@
     <string name="compile_log_monospaced_font">Monospaced font</string>
     <string name="dependency_download_error">Error: %1$s</string>
     <string name="dependency_download_status_completed">Completed</string>
+    <string name="dependency_download_status_completed_cached">Completed (from cache)</string>
     <string name="dependency_download_status_dexing">Processing (DEX)...</string>
     <string name="dependency_download_status_downloading">Downloading...</string>
     <string name="dependency_download_status_pending">Pending...</string>

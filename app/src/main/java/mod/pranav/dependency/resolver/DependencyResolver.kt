@@ -120,6 +120,9 @@ class DependencyResolver(
         open fun onDependenciesNotFound(artifact: Coordinate) {}
         open fun onDownloadStart(artifact: Coordinate) {}
         open fun onDownloadEnd(artifact: Coordinate) {}
+        open fun onDownloadEnd(artifact: Coordinate, fromCache: Boolean) {
+            onDownloadEnd(artifact)
+        }
         open fun onDownloadError(artifact: Coordinate, error: Throwable) {}
         open fun unzipping(artifact: Coordinate) {}
         open fun dexing(artifact: Coordinate) {}
@@ -147,7 +150,7 @@ class DependencyResolver(
                         is ResolutionEvent.DownloadStarted ->
                             callback.onDownloadStart(event.artifact.coordinate)
                         is ResolutionEvent.DownloadCompleted ->
-                            callback.onDownloadEnd(event.artifact.coordinate)
+                            callback.onDownloadEnd(event.artifact.coordinate, event.fromCache)
                         else -> {}
                     }
                 }
