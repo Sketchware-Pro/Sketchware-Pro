@@ -1,17 +1,11 @@
 package a.a.a;
 
-import static android.system.OsConstants.S_IRUSR;
-import static android.system.OsConstants.S_IWUSR;
-import static android.system.OsConstants.S_IXUSR;
-
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.StrictMode;
-import android.system.Os;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.util.Log;
@@ -148,7 +142,7 @@ public class ProjectBuilder {
             LogUtil.e(TAG, "Somehow failed to get package info about us!", e);
         }
 
-        aapt2Binary = new File(context.getCacheDir(), "aapt2");
+        aapt2Binary = new File(context.getApplicationInfo().nativeLibraryDir, "libaapt2.so");
         build_settings = new BuildSettings(yqVar.sc_id);
         this.context = context;
         yq = yqVar;
@@ -233,6 +227,12 @@ public class ProjectBuilder {
         return true;
     }
 
+    public boolean isShrinkResourcesEnabled() {
+        return proguard != null
+                && proguard.isShrinkingEnabled()
+                && proguard.isShrinkResourcesEnabled();
+    }
+
     private static int getDexNumber(String filename) {
         if (filename.equals("classes.dex")) {
             return 1;
@@ -261,7 +261,10 @@ public class ProjectBuilder {
             FileUtil.deleteFile(yq.binDirectoryPath + File.separator + "r8.json");
         }
         FileUtil.makeDir(yq.binDirectoryPath + File.separator + "dex");
-        if (!shrinkerSkipped && proguard.isShrinkingEnabled() && proguard.isR8Enabled()) return;
+        if (!shrinkerSkipped && proguard.isShrinkingEnabled() && proguard.isR8Enabled()) {
+            shrinkResourcesIfNeeded();
+            return;
+        }
 
         long savedTimeMillis = System.currentTimeMillis();
         try {
@@ -270,6 +273,28 @@ public class ProjectBuilder {
         } catch (Exception e) {
             LogUtil.e(TAG, "D8 failed to process .class files", e);
             throw e;
+        }
+        shrinkResourcesIfNeeded();
+    }
+
+    private void shrinkResourcesIfNeeded() {
+        if (!isShrinkResourcesEnabled()) return;
+        File protoApk = new File(yq.resourcesApkPath);
+        boolean convertToBinary = !buildAppBundle;
+        long savedTimeMillis = System.currentTimeMillis();
+        boolean ok = pro.sketchware.build.ResourceShrinker.shrink(
+                aapt2Binary,
+                protoApk,
+                new File(yq.binDirectoryPath, "dex"),
+                convertToBinary);
+        if (ok) {
+            LogUtil.d(TAG, "Resource shrinking took "
+                    + (System.currentTimeMillis() - savedTimeMillis) + " ms");
+        } else {
+            LogUtil.e(TAG, "Resource shrinking failed; keeping original resources");
+            if (convertToBinary) {
+                pro.sketchware.build.ResourceShrinker.convertToBinary(aapt2Binary, protoApk);
+            }
         }
     }
 
@@ -720,29 +745,6 @@ public class ProjectBuilder {
         } else {
             dexesToAddButNotMerge = dexes;
             LogUtil.d(TAG, "Skipped merging DEX files due to debug build with minSdkVersion >= 21");
-        }
-    }
-
-    /**
-     * Extracts AAPT2 binaries (if they need to be extracted).
-     *
-     * @throws By If anything goes wrong while extracting
-     */
-    public void maybeExtractAapt2() throws By {
-        var abi = Build.SUPPORTED_ABIS[0];
-        try {
-            if (hasFileChanged("aapt/aapt2-" + abi, aapt2Binary.getAbsolutePath())) {
-                Os.chmod(aapt2Binary.getAbsolutePath(), S_IRUSR | S_IWUSR | S_IXUSR);
-            }
-        } catch (Exception e) {
-            LogUtil.e(TAG, "Failed to extract AAPT2 binaries", e);
-            // noinspection ConstantValue: the bytecode's lying
-            throw new By(
-                    e instanceof FileNotFoundException fileNotFoundException ?
-                            "Looks like the device's architecture (" + abi + ") isn't supported.\n"
-                                    + Log.getStackTraceString(fileNotFoundException)
-                            : "Couldn't extract AAPT2 binaries! Message: " + e.getMessage()
-            );
         }
     }
 

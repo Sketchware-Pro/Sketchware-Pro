@@ -17,8 +17,7 @@ android {
     defaultConfig {
         applicationId = "pro.sketchware"
         namespace = "pro.sketchware"
-        //noinspection ExpiredTargetSdkVersion since we don't target getting Sketchware Pro on Google Play.
-        targetSdk = 28
+        targetSdk = 37
         minSdk = 26
         versionCode = 150
         versionName = "v7.2.1" // x-release-please-version
@@ -37,6 +36,7 @@ android {
     }
 
     packaging {
+        jniLibs.useLegacyPackaging = true
         resources.excludes += "license/*"
         resources.excludes += "META-INF/DEPENDENCIES"
         resources.pickFirsts += "api_database/*"
@@ -110,6 +110,7 @@ dependencies {
         exclude group: "com.intellij", module: "annotations"
     }
 
+    implementation libs.protobuf.java
     implementation libs.bundles.shrinker
     implementation libs.zipalign.java
     implementation libs.apksig

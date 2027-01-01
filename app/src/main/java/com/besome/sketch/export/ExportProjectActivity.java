@@ -670,14 +670,6 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     return;
                 }
 
-                /* Check AAPT/AAPT2 */
-                publishProgress(Helper.getResString(R.string.export_project_progress_extracting_aapt));
-                builder.maybeExtractAapt2();
-                if (canceled) {
-                    cancel(true);
-                    return;
-                }
-
                 /* Check built-in libraries */
                 publishProgress(Helper.getResString(R.string.design_progress_extracting_builtin_libs));
                 BuiltInLibraries.extractCompileAssets(this);
