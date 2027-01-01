@@ -10,6 +10,7 @@ import static dev.aldi.sayuti.editor.manage.LocalLibrariesUtil.createLibraryMap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.format.Formatter;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -49,6 +50,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
 
     private DependencyDownloadAdapter dependencyAdapter;
     private final List<DependencyDownloadItem> downloadItems = new ArrayList<>();
+    private final List<String> resolutionWarnings = new ArrayList<>();
     private ExecutorService downloadExecutor;
 
     private final Gson gson = new Gson();
@@ -98,6 +100,8 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
         minSdk = getArguments().getInt("minSdk", 21);
 
         binding.btnDownload.setOnClickListener(v -> initDownloadFlow());
+        binding.btnClearCache.setOnClickListener(v -> clearMavenCache());
+        refreshCacheSize();
 
         connectivityManager = (ConnectivityManager) requireContext().getSystemService(Context.CONNECTIVITY_SERVICE);
         registerNetworkCallback();
@@ -189,6 +193,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
         binding.overallProgress.setVisibility(View.VISIBLE);
         binding.dependenciesRecyclerView.setVisibility(View.VISIBLE);
 
+        resolutionWarnings.clear();
         setDownloadState(true);
 
         var resolver = new DependencyResolver(group, artifact, version,
@@ -354,6 +359,14 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                 }
 
                 @Override
+                public void onWarnings(@NonNull List<String> warnings) {
+                    handler.post(() -> {
+                        resolutionWarnings.clear();
+                        resolutionWarnings.addAll(warnings);
+                    });
+                }
+
+                @Override
                 public void onTaskCompleted(@NonNull List<String> dependencies) {
                     handler.post(() -> {
                         SketchwareUtil.toast(Helper.getResString(R.string.library_downloader_library_downloaded));
@@ -378,8 +391,21 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
                             FileUtil.writeFile(localLibFile, gson.toJson(enabledLibs));
                         }
                         if (!isAdded() || getActivity() == null) return;
-                        dismiss();
-                        if (onLibraryDownloadedTask != null) onLibraryDownloadedTask.invoke();
+                        if (!resolutionWarnings.isEmpty()) {
+                            StringBuilder sb = new StringBuilder();
+                            for (String warning : resolutionWarnings) {
+                                if (sb.length() > 0) sb.append("\n\n");
+                                sb.append("• ").append(warning);
+                            }
+                            new MaterialAlertDialogBuilder(requireContext())
+                                    .setTitle(R.string.local_library_manager_warnings_title)
+                                    .setMessage(sb.toString())
+                                    .setPositiveButton(android.R.string.ok, (d, w) -> finishDownload())
+                                    .setOnDismissListener(d -> finishDownload())
+                                    .show();
+                        } else {
+                            finishDownload();
+                        }
                     });
                 }
             });
@@ -430,6 +456,7 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
 
         binding.dependencyInput.setEnabled(!downloading);
         binding.cbSkipSubdependencies.setEnabled(!downloading);
+        binding.btnClearCache.setEnabled(!downloading);
         setCancelable(!downloading);
 
         if (!downloading) {
@@ -440,7 +467,43 @@ public class LibraryDownloaderDialogFragment extends BottomSheetDialogFragment {
 
             downloadItems.clear();
             dependencyAdapter.setDependencies(new ArrayList<>());
+            refreshCacheSize();
         }
+    }
+
+    private boolean finishedDownload = false;
+
+    private void finishDownload() {
+        if (finishedDownload || !isAdded() || getActivity() == null) return;
+        finishedDownload = true;
+        dismiss();
+        if (onLibraryDownloadedTask != null) onLibraryDownloadedTask.invoke();
+    }
+
+    private void refreshCacheSize() {
+        Handler handler = new Handler(Looper.getMainLooper());
+        downloadExecutor.execute(() -> {
+            long bytes = DependencyResolver.getCacheSizeBytes();
+            handler.post(() -> {
+                if (!isAdded() || binding == null) return;
+                String formatted = Formatter.formatShortFileSize(requireContext(), bytes);
+                binding.tvMavenCacheSize.setText(Helper.getResString(R.string.local_library_manager_maven_cache_size, formatted));
+                binding.btnClearCache.setEnabled(bytes > 0);
+            });
+        });
+    }
+
+    private void clearMavenCache() {
+        binding.btnClearCache.setEnabled(false);
+        Handler handler = new Handler(Looper.getMainLooper());
+        downloadExecutor.execute(() -> {
+            DependencyResolver.clearCache();
+            handler.post(() -> {
+                if (!isAdded() || binding == null) return;
+                SketchwareUtil.toast(Helper.getResString(R.string.local_library_manager_cache_cleared));
+                refreshCacheSize();
+            });
+        });
     }
 
     private boolean isNetworkAvailable() {

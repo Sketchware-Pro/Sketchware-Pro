@@ -48,13 +48,29 @@ class DependencyResolver(
           |    {"url": "$JITPACK_URL", "name": "JitPack"}
           |]
         """.trimMargin()
+
+        @JvmStatic
+        fun getCacheDir(): File =
+            File(FileUtil.getExternalStorageDir(), ".sketchware/libs/maven_cache")
+
+        @JvmStatic
+        fun getCacheSizeBytes(): Long {
+            val dir = getCacheDir()
+            if (!dir.exists()) return 0L
+            return dir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+        }
+
+        @JvmStatic
+        fun clearCache(): Boolean {
+            val dir = getCacheDir()
+            return !dir.exists() || dir.deleteRecursively()
+        }
     }
 
     private val downloadPath: String =
         FileUtil.getExternalStorageDir() + "/.sketchware/libs/local_libs"
 
-    private val cacheDir: File =
-        File(FileUtil.getExternalStorageDir(), ".sketchware/libs/maven_cache")
+    private val cacheDir: File = getCacheDir()
 
     private val repositoriesJson = Paths.get(
         Environment.getExternalStorageDirectory().absolutePath,
@@ -108,6 +124,7 @@ class DependencyResolver(
         open fun unzipping(artifact: Coordinate) {}
         open fun dexing(artifact: Coordinate) {}
         open fun onTaskCompleted(artifacts: List<String>) {}
+        open fun onWarnings(warnings: List<String>) {}
         open fun dexingFailed(artifact: Coordinate, e: Exception) {}
         open fun invalidPackaging(artifact: Coordinate) {}
         open fun onResolutionError(error: Exception) {}
@@ -144,6 +161,10 @@ class DependencyResolver(
             } catch (e: Exception) {
                 callback.onResolutionError(e)
                 return@runBlocking
+            }
+
+            if (result.warnings.isNotEmpty()) {
+                callback.onWarnings(result.warnings.map { it.message })
             }
 
             val rootArtifact = result.artifacts.firstOrNull { it.isRoot }

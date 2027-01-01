@@ -656,6 +656,10 @@ ACTION_VIEW
     <string name="local_library_manager_no_libraries_title">No Local libraries available</string>
     <string name="local_library_manager_no_libraries_body">You don\'t have any Local libraries yet, try downloading one.</string>
     <string name="local_library_manager_skip_downloading_dependencies">Skip downloading sub-dependencies</string>
+    <string name="local_library_manager_maven_cache_size">Maven cache: %1$s</string>
+    <string name="local_library_manager_clear_cache">Clear cache</string>
+    <string name="local_library_manager_cache_cleared">Maven cache cleared</string>
+    <string name="local_library_manager_warnings_title">Downloaded with warnings</string>
     <string name="signatures_title">Signatures</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_appearance_description">Change the Sketchware appearance</string>
