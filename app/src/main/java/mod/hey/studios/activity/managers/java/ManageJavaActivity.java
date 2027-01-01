@@ -504,25 +504,39 @@ public class ManageJavaActivity extends BaseAppCompatActivity {
     }
 
     private void showDeleteDialog(int position) {
-        boolean isInManifest = frc.getJavaManifestList().contains(filesAdapter.getFullName(position));
+        String path = filesAdapter.getItem(position);
+        boolean isFolder = filesAdapter.isFolder(position);
+        // Every value that depends on the file's content must be captured BEFORE the
+        // file is deleted: FileUtil.readFile (used by getFullName) creates an empty
+        // file when called with a path that does not exist, so evaluating getFullName
+        // after the deletion resurrects the just-deleted file as an empty file, and
+        // the deleted file shows up again after refresh() as if it was never deleted.
+        String fullName = isFolder ? null : filesAdapter.getFullName(position);
+        boolean isInManifest = fullName != null && frc.getJavaManifestList().contains(fullName);
+        boolean isServiceInManifest = fullName != null && frc.getServiceManifestList().contains(fullName);
 
-        new MaterialAlertDialogBuilder(this).setTitle(Helper.getResString(R.string.common_delete_item_title, filesAdapter.getFileName(position))).setMessage((Helper.getResString(filesAdapter.isFolder(position) ? R.string.common_delete_folder_question : R.string.common_delete_file_question) + " " + (isInManifest ? Helper.getResString(R.string.manage_java_delete_removes_from_manifest) + " " : "") + Helper.getResString(R.string.common_action_cannot_be_undone))).setPositiveButton(R.string.common_word_delete, (dialog, which) -> {
-            FileUtil.deleteFile(filesAdapter.getItem(position));
+        new MaterialAlertDialogBuilder(this).setTitle(Helper.getResString(R.string.common_delete_item_title, filesAdapter.getFileName(position))).setMessage((Helper.getResString(isFolder ? R.string.common_delete_folder_question : R.string.common_delete_file_question) + " " + (isInManifest ? Helper.getResString(R.string.manage_java_delete_removes_from_manifest) + " " : "") + Helper.getResString(R.string.common_action_cannot_be_undone))).setPositiveButton(R.string.common_word_delete, (dialog, which) -> {
+            FileUtil.deleteFile(path);
 
-            if (!filesAdapter.isFolder(position) && !FileUtil.isExistFile(filesAdapter.getItem(position))) {
+            if (!isFolder && !FileUtil.isExistFile(path)) {
                 if (isInManifest) {
-                    frc.getJavaManifestList().remove(filesAdapter.getFullName(position));
+                    frc.getJavaManifestList().remove(fullName);
                     FileUtil.writeFile(fpu.getManifestJava(sc_id), new Gson().toJson(frc.listJavaManifest));
                 }
 
-                if (frc.getServiceManifestList().contains(filesAdapter.getFullName(position))) {
-                    frc.getServiceManifestList().remove(filesAdapter.getFullName(position));
+                if (isServiceInManifest) {
+                    frc.getServiceManifestList().remove(fullName);
                     FileUtil.writeFile(fpu.getManifestService(sc_id), new Gson().toJson(frc.listServiceManifest));
                 }
             }
 
             refresh();
-            SketchwareUtil.toast(Helper.getResString(R.string.common_word_deleted_successfully));
+
+            if (FileUtil.isExistFile(path)) {
+                SketchwareUtil.toastError(Helper.getResString(R.string.common_error_unknown));
+            } else {
+                SketchwareUtil.toast(Helper.getResString(R.string.common_word_deleted_successfully));
+            }
         }).setNegativeButton(R.string.common_word_cancel, null).create().show();
     }
 
