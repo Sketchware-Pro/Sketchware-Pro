@@ -158,6 +158,8 @@
     <string name="common_word_attr">attr</string>
     <string name="common_word_left">چپ</string>
     <string name="common_word_right">راست</string>
+    <string name="common_word_start">آغاز</string>
+    <string name="common_word_end">پایان</string>
     <string name="common_word_top">بالا</string>
     <string name="common_word_bottom">پایین</string>
     <string name="common_word_enable_material3">فعال‌سازی Material3</string>

@@ -826,6 +826,7 @@ ACTION_VIEW
     <string name="msg_create_new_view">Yeni görünüm oluştur</string>
     <string name="msg_enter_padding_value">İç boşluk değerini girin</string>
     <string name="msg_padding_on_all_sides">Tüm kenarlarda iç boşluk</string>
+    <string name="msg_use_start_end">left/right yerine start/end kullan</string>
     <string name="msg_enter_item_name">Öğe Adını Girin</string>
     <string name="msg_enter_item_value">Öğe Değerini Girin</string>
     <string name="msg_material3_theme_preference">Material3 Tema Tercihi :</string>

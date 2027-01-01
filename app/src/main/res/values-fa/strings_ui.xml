@@ -628,6 +628,7 @@
     <string name="myprojects_button_config">پیکربندی</string>
     <string name="property_indent_all_sides">%1$s در همه طرف‌ها</string>
     <string name="property_indent_summary">چپ: %1$d، بالا: %2$d، راست: %3$d، پایین: %4$d</string>
+    <string name="property_indent_summary_start_end">آغاز: %1$d، بالا: %2$d، پایان: %3$d، پایین: %4$d</string>
     <string name="property_widget_id">شناسه ویجت</string>
 
     <string name="logcat_filter_package_name_hint">نام پکیج</string>

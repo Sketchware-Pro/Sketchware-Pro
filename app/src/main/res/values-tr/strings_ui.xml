@@ -627,6 +627,7 @@
     <string name="myprojects_button_config">Yapılandırma</string>
     <string name="property_indent_all_sides">%1$s tüm kenarlarda</string>
     <string name="property_indent_summary">sol: %1$d, üst: %2$d, sağ: %3$d, alt: %4$d</string>
+    <string name="property_indent_summary_start_end">başlangıç: %1$d, üst: %2$d, son: %3$d, alt: %4$d</string>
     <string name="property_widget_id">widget kimliği</string>
 
     <string name="logcat_filter_package_name_hint">Paket adı</string>
