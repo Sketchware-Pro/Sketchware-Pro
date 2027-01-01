@@ -188,18 +188,26 @@ class DependencyResolver(
                     )
                 )
             )
-            val dependencyClasspath = mutableListOf<Path>()
-            buildSettings.getValue(BuildSettings.SETTING_CLASSPATH, "")
-                .split(":")
-                .filter { it.isNotEmpty() }
-                .forEach { dependencyClasspath.add(Paths.get(it)) }
-
             val artifactsToProcess = if (skipDependencies) {
                 callback.onSkippingResolution(rootArtifact.coordinate)
                 listOf(rootArtifact)
             } else {
                 result.binaryArtifacts
             }
+
+            val incomingArtifactIds = artifactsToProcess.map { it.coordinate.artifactId }.toSet()
+            val dependencyClasspath = mutableListOf<Path>()
+            buildSettings.getValue(BuildSettings.SETTING_CLASSPATH, "")
+                .split(":")
+                .filter { it.isNotEmpty() }
+                .map { Paths.get(it) }
+                .filterNot { path ->
+                    val parentName = path.parent?.fileName?.toString() ?: return@filterNot false
+                    incomingArtifactIds.any { id ->
+                        parentName == id || parentName.startsWith("$id-v")
+                    }
+                }
+                .forEach { dependencyClasspath.add(it) }
 
             val preparedJars = mutableListOf<Pair<Coordinate, Path>>()
             for (artifact in artifactsToProcess) {
