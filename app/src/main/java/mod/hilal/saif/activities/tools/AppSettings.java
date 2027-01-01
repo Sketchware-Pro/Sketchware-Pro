@@ -118,7 +118,7 @@ public class AppSettings extends BaseAppCompatActivity {
         deviceCategory.setTitle(getString(R.string.app_settings_device_category));
         preferences.add(deviceCategory);
 
-        deviceCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_folder, Helper.getResString(R.string.main_drawer_title_storage), getString(R.string.app_settings_storage_desc), new ActivityLauncher(StorageUsageActivity.class)), true);
+        deviceCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_folder, Helper.getResString(R.string.main_drawer_title_storage), getString(R.string.app_settings_storage_desc), new ActivityLauncher(StorageUsageActivity.class)), false);
 
         preferences.forEach(content::addView);
     }
