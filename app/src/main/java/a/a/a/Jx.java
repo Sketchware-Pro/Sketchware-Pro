@@ -209,6 +209,10 @@ public class Jx {
         boolean isDialogFragment = projectFileBean.fileName.contains("_dialog_fragment");
         boolean isBottomDialogFragment = projectFileBean.fileName.contains("_bottomdialog_fragment");
         boolean isFragment = projectFileBean.fileName.contains("_fragment");
+        // WebView is inflated from XML during setContentView()/inflate(). Ensure its
+        // private data directory exists before Android's WebView constructor runs.
+        boolean hasWebView = projectDataManager.d(projectFileBean.getXmlName()).stream()
+                .anyMatch(viewBean -> viewBean.type == ViewBean.VIEW_TYPE_WIDGET_WEBVIEW);
 
         extraVariables();
         handleAppCompat();
@@ -382,6 +386,9 @@ public class Jx {
                 sb.append("public View onCreateView(LayoutInflater _inflater, ViewGroup _container, " +
                         "Bundle _savedInstanceState) {").append(EOL);
             }
+            if (hasWebView) {
+                sb.append("new java.io.File(getContext().getApplicationInfo().dataDir, \"app_webview\").mkdirs();").append(EOL);
+            }
             if (isViewBindingEnabled) {
                 sb.append("binding = ").append(bindingName).append(".inflate(_inflater, _container, false);").append(EOL);
                 sb.append("initialize(_savedInstanceState, binding.getRoot());");
@@ -393,6 +400,9 @@ public class Jx {
             sb.append("@Override").append(EOL);
             sb.append("protected void onCreate(Bundle _savedInstanceState) {").append(EOL);
             sb.append("super.onCreate(_savedInstanceState);").append(EOL);
+            if (hasWebView) {
+                sb.append("new java.io.File(getApplicationInfo().dataDir, \"app_webview\").mkdirs();").append(EOL);
+            }
 
             if (isViewBindingEnabled) {
                 sb.append("binding = ").append(bindingName).append(".inflate(getLayoutInflater());").append(EOL);
