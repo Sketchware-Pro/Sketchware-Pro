@@ -32,6 +32,7 @@ okio = "3.18.2"
 preference = "1.2.1"
 #noinspection NewerVersionAvailable
 proguardCore = "9.0.2"
+aapt2Proto = "9.4.1-15978811"
 protobufJava = "4.36.2"
 r8 = "9.4.26"
 recyclerview = "1.4.0"
@@ -104,6 +105,7 @@ okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 proguard-core = { module = "com.guardsquare:proguard-core", version.ref = "proguardCore" }
 
+aapt2-proto = { module = "com.android.tools.build:aapt2-proto", version.ref = "aapt2Proto" }
 protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "protobufJava" }
 r8 = { module = "com.android.tools:r8", version.ref = "r8" }
 

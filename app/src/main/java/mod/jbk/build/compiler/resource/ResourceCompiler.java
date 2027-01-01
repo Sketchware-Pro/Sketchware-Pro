@@ -150,7 +150,7 @@ public class ResourceCompiler {
             ArrayList<String> args = new ArrayList<>();
             args.add(aapt2.getAbsolutePath());
             args.add("link");
-            if (buildAppBundle) {
+            if (buildAppBundle || buildHelper.isShrinkResourcesEnabled()) {
                 args.add("--proto-format");
             }
             args.add("--allow-reserved-package-id");

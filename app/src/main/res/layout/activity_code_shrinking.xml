@@ -398,6 +398,63 @@
                 </com.google.android.material.listitem.ListItemLayout>
 
                 <com.google.android.material.listitem.ListItemLayout
+                    android:id="@+id/shrink_resources_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="3dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <com.google.android.material.listitem.ListItemCardView
+                        style="?attr/listItemCardViewSegmentedStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardElevation="0dp"
+                        app:shapeAppearance="@style/ShapeAppearance.CodeShrinking.Middle"
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardForegroundColor="@android:color/transparent">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:minHeight="52dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/code_shrinking_shrink_resources"
+                                    android:textAppearance="?attr/textAppearanceBodyLargeEmphasized" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@string/code_shrinking_shrink_resources_hint"
+                                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/shrink_resources_switch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:contentDescription="@string/code_shrinking_shrink_resources"
+                                app:thumbIcon="@drawable/ic_switch_thumb_state"
+                                app:thumbIconSize="18dp" />
+                        </LinearLayout>
+                    </com.google.android.material.listitem.ListItemCardView>
+                </com.google.android.material.listitem.ListItemLayout>
+
+                <com.google.android.material.listitem.ListItemLayout
                     android:id="@+id/rules_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

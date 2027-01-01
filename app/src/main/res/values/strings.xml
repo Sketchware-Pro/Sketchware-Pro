@@ -643,6 +643,8 @@ ACTION_VIEW
     <string name="code_shrinking_obfuscate_hint">Renames classes and members so your code is harder to read.</string>
     <string name="code_shrinking_optimize">Optimize</string>
     <string name="code_shrinking_optimize_hint">Inlines and merges classes. Off by default because it can change runtime behavior.</string>
+    <string name="code_shrinking_shrink_resources">Shrink resources</string>
+    <string name="code_shrinking_shrink_resources_hint">Removes unused resources from the APK after code shrinking.</string>
     <string name="code_shrinking_enable_stringfog">StringFog</string>
     <string name="code_shrinking_stringfog_hint">Encrypts string constants at compile time. Works with any protection mode.</string>
     <string name="code_shrinking_debug">Debug mode</string>

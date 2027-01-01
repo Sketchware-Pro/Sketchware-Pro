@@ -111,6 +111,7 @@ dependencies {
     }
 
     implementation libs.protobuf.java
+    implementation libs.aapt2.proto
     implementation libs.bundles.shrinker
     implementation libs.zipalign.java
     implementation libs.apksig
