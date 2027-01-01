@@ -35,10 +35,10 @@ public final class ResourceShrinker {
     }
 
     public static boolean shrink(
-            File aapt2, File protoApk, File dexDirectory, boolean convertToBinary) {
+            File aapt2, File protoApk, java.util.List<File> dexFiles, boolean convertToBinary) {
         File shrunkProto = new File(protoApk.getParentFile(), "resources-shrunk.zip");
         try {
-            Set<String> dexStrings = collectDexStrings(dexDirectory);
+            Set<String> dexStrings = collectDexStrings(dexFiles);
             Resources.ResourceTable table;
             Set<String> rootNames = new HashSet<>(dexStrings);
             Set<String> xmlRefs = new HashSet<>();
@@ -200,34 +200,16 @@ public final class ResourceShrinker {
         }
     }
 
-    public static void convertToBinary(File aapt2, File protoApk) {
-        File binary = new File(protoApk.getParentFile(), "resources-converted-binary.zip");
-        ArrayList<String> cmd = new ArrayList<>();
-        cmd.add(aapt2.getAbsolutePath());
-        cmd.add("convert");
-        cmd.add("--output-format");
-        cmd.add("binary");
-        cmd.add("-o");
-        cmd.add(binary.getAbsolutePath());
-        cmd.add(protoApk.getAbsolutePath());
-        BinaryExecutor executor = new BinaryExecutor();
-        executor.setCommands(cmd);
-        executor.execute();
-        if (binary.exists()) {
-            try {
-                Files.copy(binary.toPath(), protoApk.toPath(),
-                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException ignored) {
-            }
-            binary.delete();
-        }
-    }
-
-    private static Set<String> collectDexStrings(File dexDirectory) {
+    /**
+     * Reads the string table of every given DEX file. Every DEX that ends up in the APK has to be
+     * scanned, not just the app's own output, because a resource referenced only from library code
+     * is still used at runtime.
+     */
+    private static Set<String> collectDexStrings(List<File> dexFiles) {
         Set<String> out = new HashSet<>();
-        File[] dexes = dexDirectory.listFiles((d, n) -> n.endsWith(".dex"));
-        if (dexes == null) return out;
-        for (File dex : dexes) {
+        if (dexFiles == null) return out;
+        for (File dex : dexFiles) {
+            if (dex == null || !dex.isFile()) continue;
             try {
                 byte[] b = Files.readAllBytes(dex.toPath());
                 if (b.length < 0x40) continue;

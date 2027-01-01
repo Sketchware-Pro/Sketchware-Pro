@@ -277,7 +277,7 @@ public class ProjectBuilder {
         shrinkResourcesIfNeeded();
     }
 
-    private void shrinkResourcesIfNeeded() {
+    private void shrinkResourcesIfNeeded() throws Exception {
         if (!isShrinkResourcesEnabled()) return;
         File protoApk = new File(yq.resourcesApkPath);
         boolean convertToBinary = !buildAppBundle;
@@ -285,17 +285,14 @@ public class ProjectBuilder {
         boolean ok = pro.sketchware.build.ResourceShrinker.shrink(
                 aapt2Binary,
                 protoApk,
-                new File(yq.binDirectoryPath, "dex"),
+                collectDexFiles(false),
                 convertToBinary);
-        if (ok) {
-            LogUtil.d(TAG, "Resource shrinking took "
-                    + (System.currentTimeMillis() - savedTimeMillis) + " ms");
-        } else {
-            LogUtil.e(TAG, "Resource shrinking failed; keeping original resources");
-            if (convertToBinary) {
-                pro.sketchware.build.ResourceShrinker.convertToBinary(aapt2Binary, protoApk);
-            }
+        if (!ok) {
+            LogUtil.e(TAG, "Resource shrinking failed");
+            throw new By("Resource shrinking failed");
         }
+        LogUtil.d(TAG, "Resource shrinking took "
+                + (System.currentTimeMillis() - savedTimeMillis) + " ms");
     }
 
     public String getClasspath() {
@@ -659,6 +656,35 @@ public class ProjectBuilder {
      */
     public void getDexFilesReady() throws Exception {
         long savedTimeMillis = System.currentTimeMillis();
+        ArrayList<File> dexes = collectDexFiles(true);
+
+        LogUtil.d(TAG, "Will merge these " + dexes.size() + " DEX files to classes.dex: " + dexes);
+
+        if (settings.getMinSdkVersion() < 21 || !yq.N.isDebugBuild) {
+            try {
+                dexLibraries(new File(yq.binDirectoryPath), dexes);
+            } catch (Exception | OutOfMemoryError | StackOverflowError e) {
+                if (settings.getMinSdkVersion() < 21) {
+                    throw e;
+                }
+
+                /* dx's DexMerger can overflow on big inputs (BufferOverflowException), ART supports multiple DEX files natively */
+                LogUtil.e(TAG, "Merging DEX files failed, placing them without merging", new RuntimeException(e));
+                placeDexesWithoutMerging(dexes);
+                dexesToAddButNotMerge = new ArrayList<>();
+            }
+            LogUtil.d(TAG, "Merging DEX files took " + (System.currentTimeMillis() - savedTimeMillis) + " ms");
+        } else {
+            dexesToAddButNotMerge = dexes;
+            LogUtil.d(TAG, "Skipped merging DEX files due to debug build with minSdkVersion >= 21");
+        }
+    }
+
+    /**
+     * Collects every DEX file that reaches the APK: app output plus the prebuilt DEX files of
+     * built-in libraries and local libraries (except Full-Mode ones handled by the shrinker).
+     */
+    private ArrayList<File> collectDexFiles(boolean reportErrors) {
         ArrayList<File> dexes = new ArrayList<>();
 
         /* Add AndroidX MultiDex library if needed */
@@ -714,10 +740,10 @@ public class ProjectBuilder {
                             }
                         }
                     }
-                } else {
+                } else if (reportErrors) {
                     SketchwareUtil.toastError(Helper.getResString(R.string.build_invalid_local_lib_dex_file_path, i1), Toast.LENGTH_LONG);
                 }
-            } else {
+            } else if (reportErrors) {
                 SketchwareUtil.toastError(Helper.getResString(R.string.build_invalid_local_lib_name, i1), Toast.LENGTH_LONG);
             }
         }
@@ -725,27 +751,7 @@ public class ProjectBuilder {
         for (String file : FileUtil.listFiles(yq.binDirectoryPath + File.separator + "dex", "dex")) {
             dexes.add(new File(file));
         }
-
-        LogUtil.d(TAG, "Will merge these " + dexes.size() + " DEX files to classes.dex: " + dexes);
-
-        if (settings.getMinSdkVersion() < 21 || !yq.N.isDebugBuild) {
-            try {
-                dexLibraries(new File(yq.binDirectoryPath), dexes);
-            } catch (Exception | OutOfMemoryError | StackOverflowError e) {
-                if (settings.getMinSdkVersion() < 21) {
-                    throw e;
-                }
-
-                /* dx's DexMerger can overflow on big inputs (BufferOverflowException), ART supports multiple DEX files natively */
-                LogUtil.e(TAG, "Merging DEX files failed, placing them without merging", new RuntimeException(e));
-                placeDexesWithoutMerging(dexes);
-                dexesToAddButNotMerge = new ArrayList<>();
-            }
-            LogUtil.d(TAG, "Merging DEX files took " + (System.currentTimeMillis() - savedTimeMillis) + " ms");
-        } else {
-            dexesToAddButNotMerge = dexes;
-            LogUtil.d(TAG, "Skipped merging DEX files due to debug build with minSdkVersion >= 21");
-        }
+        return dexes;
     }
 
     /**

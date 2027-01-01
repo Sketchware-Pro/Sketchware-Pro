@@ -509,7 +509,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         } else if (button == binding.shrinkResourcesSwitch) {
             snapshot.shrinkResourcesEnabled = isChecked;
             renderSnapshot(snapshot);
-            ioExecutor.execute(() -> pg.setShrinkResourcesEnabled(isChecked));
+            writeAndRefreshConflicts(() -> pg.setShrinkResourcesEnabled(isChecked));
         } else if (button == binding.obfuscateSwitch) {
             snapshot.obfuscateEnabled = isChecked;
             writeAndRefreshConflicts(() -> pg.setObfuscateEnabled(isChecked));
