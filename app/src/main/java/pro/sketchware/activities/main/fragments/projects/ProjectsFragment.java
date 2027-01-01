@@ -11,7 +11,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.RadioButton;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -295,36 +294,30 @@ public class ProjectsFragment extends DA {
         dialog.setTitle(R.string.logic_sort_menu);
 
         SortProjectDialogBinding dialogBinding = SortProjectDialogBinding.inflate(LayoutInflater.from(requireActivity()));
-        RadioButton sortByName = dialogBinding.sortByName;
-        RadioButton sortByID = dialogBinding.sortByID;
-        RadioButton sortOrderAsc = dialogBinding.sortOrderAsc;
-        RadioButton sortOrderDesc = dialogBinding.sortOrderDesc;
 
         int storedValue = preference.a("sortBy", ProjectComparator.DEFAULT);
-        if ((storedValue & ProjectComparator.SORT_BY_NAME) == ProjectComparator.SORT_BY_NAME) {
-            sortByName.setChecked(true);
-        } else if ((storedValue & ProjectComparator.SORT_BY_ID) == ProjectComparator.SORT_BY_ID) {
-            sortByID.setChecked(true);
-        }
-        if ((storedValue & ProjectComparator.SORT_ORDER_ASCENDING) == ProjectComparator.SORT_ORDER_ASCENDING) {
-            sortOrderAsc.setChecked(true);
-        } else if ((storedValue & ProjectComparator.SORT_ORDER_DESCENDING) == ProjectComparator.SORT_ORDER_DESCENDING) {
-            sortOrderDesc.setChecked(true);
-        }
+        bindSortCard(dialogBinding.sortByGroup, dialogBinding.sortByName,
+                (storedValue & ProjectComparator.SORT_BY_NAME) == ProjectComparator.SORT_BY_NAME);
+        bindSortCard(dialogBinding.sortByGroup, dialogBinding.sortByID,
+                (storedValue & ProjectComparator.SORT_BY_ID) == ProjectComparator.SORT_BY_ID);
+        bindSortCard(dialogBinding.sortOrderGroup, dialogBinding.sortOrderAsc,
+                (storedValue & ProjectComparator.SORT_ORDER_ASCENDING) == ProjectComparator.SORT_ORDER_ASCENDING);
+        bindSortCard(dialogBinding.sortOrderGroup, dialogBinding.sortOrderDesc,
+                (storedValue & ProjectComparator.SORT_ORDER_DESCENDING) == ProjectComparator.SORT_ORDER_DESCENDING);
 
         dialog.setView(dialogBinding.getRoot());
         dialog.setPositiveButton(R.string.common_word_save, (v, which) -> {
             int sortValue = 0;
-            if (sortByName.isChecked()) {
+            if (dialogBinding.sortByName.isSelected()) {
                 sortValue |= ProjectComparator.SORT_BY_NAME;
             }
-            if (sortByID.isChecked()) {
+            if (dialogBinding.sortByID.isSelected()) {
                 sortValue |= ProjectComparator.SORT_BY_ID;
             }
-            if (sortOrderAsc.isChecked()) {
+            if (dialogBinding.sortOrderAsc.isSelected()) {
                 sortValue |= ProjectComparator.SORT_ORDER_ASCENDING;
             }
-            if (sortOrderDesc.isChecked()) {
+            if (dialogBinding.sortOrderDesc.isSelected()) {
                 sortValue |= ProjectComparator.SORT_ORDER_DESCENDING;
             }
             preference.a("sortBy", sortValue, true);
@@ -333,5 +326,15 @@ public class ProjectsFragment extends DA {
         });
         dialog.setNegativeButton(R.string.common_word_cancel, null);
         dialog.show();
+    }
+
+    private void bindSortCard(ViewGroup group, View card, boolean selected) {
+        card.setSelected(selected);
+        card.setOnClickListener(v -> {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                child.setSelected(child == card);
+            }
+        });
     }
 }

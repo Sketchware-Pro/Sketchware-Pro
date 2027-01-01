@@ -916,6 +916,12 @@ ACTION_VIEW
     <string name="msg_sort_by_id">Sort by ID</string>
     <string name="msg_ascending_a_z">Ascending (A-Z)</string>
     <string name="msg_descending_z_a">Descending (Z-A)</string>
+    <string name="sort_caption_by">Sort by</string>
+    <string name="sort_caption_order">Order</string>
+    <string name="msg_sort_by_name">Project name</string>
+    <string name="msg_sort_id">ID</string>
+    <string name="msg_sort_ascending_short">A-Z</string>
+    <string name="msg_sort_descending_short">Z-A</string>
     <string name="msg_get_your_projects_in_a">Get your projects in a couple of clicks</string>
     <string name="msg_activating_stringfog_will_encrypt_th">Activating StringFog will encrypt the strings in compilation time, which will make your app more difficult to reverse-engineer.</string>
     <string name="msg_last_compile_log">Last Compile Log</string>
