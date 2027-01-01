@@ -80,6 +80,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         super.onCreate(savedInstanceState);
         binding = ActivityCodeShrinkingBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         scId = getIntent().getStringExtra("sc_id");
 

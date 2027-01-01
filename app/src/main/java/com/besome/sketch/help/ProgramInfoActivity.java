@@ -1,5 +1,7 @@
 package com.besome.sketch.help;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -136,6 +138,7 @@ public class ProgramInfoActivity extends BaseAppCompatActivity {
 
         binding = ProgramInfoBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         binding.toolbar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
         binding.appVersion.setText(DeviceUtils.e(getApplicationContext()));

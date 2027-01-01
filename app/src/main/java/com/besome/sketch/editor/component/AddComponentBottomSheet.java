@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.component;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -101,6 +103,7 @@ public class AddComponentBottomSheet extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = LogicAddComponentBinding.inflate(getLayoutInflater());
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 

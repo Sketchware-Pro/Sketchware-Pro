@@ -1,5 +1,7 @@
 package pro.sketchware.activities.resourceseditor.components.fragments;
 
+import pro.sketchware.utility.UI;
+
 import pro.sketchware.R;
 
 import android.os.Bundle;
@@ -69,6 +71,7 @@ public class ArraysEditor extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = ResourcesEditorFragmentBinding.inflate(inflater, container, false);
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 
@@ -241,6 +244,7 @@ public class ArraysEditor extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         var binding = PropertyPopupParentAttrBinding.inflate(getLayoutInflater());
         dialog.setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         dialog.show();
 
         binding.title.setText(Helper.getResString(R.string.common_attributes_title, array.getArrayName()));

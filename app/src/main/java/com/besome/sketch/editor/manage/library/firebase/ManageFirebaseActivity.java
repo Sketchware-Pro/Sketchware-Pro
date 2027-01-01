@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.library.firebase;
 
+import pro.sketchware.utility.UI;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -160,6 +162,7 @@ public class ManageFirebaseActivity extends BaseAppCompatActivity implements Vie
         super.onCreate(savedInstanceState);
         binding = ManageLibraryManageFirebaseBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         Toolbar toolbar = binding.toolbar.toolbar;
         setSupportActionBar(toolbar);

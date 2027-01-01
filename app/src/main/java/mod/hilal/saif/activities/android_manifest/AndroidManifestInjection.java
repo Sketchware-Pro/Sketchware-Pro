@@ -1,5 +1,7 @@
 package mod.hilal.saif.activities.android_manifest;
 
+import pro.sketchware.utility.UI;
+
 import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.annotation.SuppressLint;
@@ -51,6 +53,7 @@ public class AndroidManifestInjection extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = AndroidManifestInjectionBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         if (getIntent().hasExtra("sc_id") && getIntent().hasExtra("file_name")) {
             sc_id = getIntent().getStringExtra("sc_id");

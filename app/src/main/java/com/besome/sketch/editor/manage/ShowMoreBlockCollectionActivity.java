@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -138,6 +140,7 @@ public class ShowMoreBlockCollectionActivity extends BaseAppCompatActivity imple
         super.onCreate(savedInstanceState);
         binding = ManageCollectionShowBlockBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         setSupportActionBar(binding.toolbar);
         getSupportActionBar().setTitle(R.string.design_manager_block_detail_actionbar_title);

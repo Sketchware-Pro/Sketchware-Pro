@@ -1,5 +1,7 @@
 package pro.sketchware.activities.main.fragments.projects_store;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +23,7 @@ public class CommentsBottomSheet extends BottomSheetDialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentStoreProjectPreviewCommentsBinding.inflate(inflater, container, false);
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 

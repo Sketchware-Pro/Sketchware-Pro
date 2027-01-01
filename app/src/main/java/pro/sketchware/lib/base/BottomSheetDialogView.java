@@ -18,6 +18,7 @@ public class BottomSheetDialogView extends BottomSheetDialog {
         super(context);
         binding = ViewBottomSheetDialogBinding.inflate(LayoutInflater.from(getContext()));
         setContentView(binding.getRoot());
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.sound;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.ViewGroup;
@@ -47,6 +49,7 @@ public class ManageSoundActivity extends BaseAppCompatActivity implements ViewPa
 
         binding = ManageSoundBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         binding.toolbar.setNavigationOnClickListener(v -> {
             if (!UiUtils.a()) {

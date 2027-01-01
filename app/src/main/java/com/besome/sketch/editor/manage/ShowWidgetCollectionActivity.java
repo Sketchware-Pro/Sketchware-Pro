@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage;
 
+import pro.sketchware.utility.UI;
+
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
@@ -77,6 +79,7 @@ public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implemen
         super.onCreate(savedInstanceState);
         binding = ManageCollectionShowWidgetBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         setSupportActionBar(binding.toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);

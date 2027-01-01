@@ -1,6 +1,8 @@
 // ImportIconActivity.java
 package pro.sketchware.activities.importicon;
 
+import pro.sketchware.utility.UI;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -126,6 +128,7 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         super.onCreate(savedInstanceState);
         binding = ImportIconBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         ColorPickerDialog colorpicker = new ColorPickerDialog(this, 0xFF9E9E9E, false, false);
         svgUtils = new SvgUtils(this);

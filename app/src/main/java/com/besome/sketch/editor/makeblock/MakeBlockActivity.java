@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.makeblock;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Pair;
@@ -53,6 +55,7 @@ public class MakeBlockActivity extends BaseAppCompatActivity {
 
         MakeBlockBinding binding = MakeBlockBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         if (savedInstanceState == null) {
             sc_id = getIntent().getStringExtra("sc_id");
             project = getIntent().getParcelableExtra("project_file");

@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.library.googlemap;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -97,6 +99,7 @@ public class ManageGoogleMapActivity extends BaseAppCompatActivity implements Vi
         super.onCreate(savedInstanceState);
         binding = ManageLibraryManageGooglemapBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         Toolbar toolbar = binding.toolbar.toolbar;
         setSupportActionBar(toolbar);
         binding.toolbar.layoutMainLogo.setVisibility(View.GONE);

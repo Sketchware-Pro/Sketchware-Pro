@@ -102,6 +102,7 @@ public class ResourcesEditorActivity extends BaseAppCompatActivity {
     private void setupUI() {
         binding = ResourcesEditorsActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         setSupportActionBar(binding.topAppBar);
         binding.viewPager.setOffscreenPageLimit(4);
     }

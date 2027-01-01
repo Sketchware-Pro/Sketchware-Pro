@@ -1,5 +1,7 @@
 package com.besome.sketch.projects;
 
+import pro.sketchware.utility.UI;
+
 import static mod.hey.studios.util.ProjectFile.getDefaultColor;
 
 import android.content.Context;
@@ -108,6 +110,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
         super.onCreate(savedInstanceState);
         binding = MyprojectSettingBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         binding.toolbar.setNavigationOnClickListener(arg0 -> onBackPressed());
 

@@ -1,5 +1,7 @@
 package mod.hilal.saif.asd;
 
+import pro.sketchware.utility.UI;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -39,6 +41,7 @@ public class AsdDialog extends Dialog implements DialogInterface.OnDismissListen
 
         binding = CodeEditorHsAsdBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         Window window = getWindow();
         if (window != null) {

@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.image;
 
+import pro.sketchware.utility.UI;
+
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
@@ -60,6 +62,7 @@ public class ManageImageActivity extends BaseAppCompatActivity implements ViewPa
         super.onCreate(savedInstanceState);
         binding = ManageImageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         if (!super.isStoragePermissionGranted()) {
             finish();

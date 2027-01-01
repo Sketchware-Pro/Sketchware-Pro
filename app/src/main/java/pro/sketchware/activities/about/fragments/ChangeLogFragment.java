@@ -1,5 +1,7 @@
 package pro.sketchware.activities.about.fragments;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,6 +22,7 @@ public class ChangeLogFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentAboutAppBinding.inflate(inflater, container, false);
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 

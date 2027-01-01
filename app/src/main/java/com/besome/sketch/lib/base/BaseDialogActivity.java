@@ -31,6 +31,7 @@ public class BaseDialogActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         CommonDialogLayoutBinding binding = CommonDialogLayoutBinding.inflate(getLayoutInflater());
         super.setContentView(binding.getRoot());
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);

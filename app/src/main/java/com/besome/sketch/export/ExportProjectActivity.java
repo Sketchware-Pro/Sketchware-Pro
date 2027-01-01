@@ -1,5 +1,7 @@
 package com.besome.sketch.export;
 
+import pro.sketchware.utility.UI;
+
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
@@ -115,6 +117,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ExportProjectBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         ImageView sign_apk_ic = binding.signApkIc;
         ImageView export_aab_ic = binding.exportAabIc;

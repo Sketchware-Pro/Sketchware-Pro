@@ -1,5 +1,7 @@
 package pro.sketchware.activities.resourceseditor.components.fragments;
 
+import pro.sketchware.utility.UI;
+
 import static pro.sketchware.utility.UI.animateLayoutChanges;
 
 import android.os.Bundle;
@@ -61,6 +63,7 @@ public class ColorsEditor extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = ResourcesEditorFragmentBinding.inflate(inflater, container, false);
         initialize();
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         return binding.getRoot();
     }
 

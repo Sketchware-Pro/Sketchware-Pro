@@ -58,6 +58,7 @@ public class ProjectSettingsDialog {
         binding.cbUseNewMaterialComponentsAppTheme.setTag(ProjectSettings.SETTING_ENABLE_BRIDGELESS_THEMES);
 
         dialog.setContentView(binding.getRoot());
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         View[] preferences = {
                 binding.etMinimumSdkVersion,
