@@ -43,6 +43,11 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
     private Context context;
     private String key = "";
     public boolean useStartEnd;
+    /**
+     * Set when the user explicitly saved the dialog, so unrelated property
+     * changes don't rewrite the imported spacing pair
+     */
+    public boolean valueSaved;
     private View propertyItem;
     private View propertyMenuItem;
     private ImageView imgLeftIcon;
@@ -232,6 +237,7 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
                     int right = Integer.parseInt(Helper.getText(popupBinding.etRight));
                     int bottom = Integer.parseInt(Helper.getText(popupBinding.etBottom));
                     useStartEnd = popupBinding.chkPtyStartEnd.isChecked();
+                    valueSaved = true;
                     a(left, top, right, bottom);
                     if (valueChangeListener != null) {
                         valueChangeListener.a(key, new int[]{left, top, right, bottom});
@@ -244,6 +250,7 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
                 int right = Integer.parseInt(Helper.getText(popupBinding.etRight));
                 int bottom = Integer.parseInt(Helper.getText(popupBinding.etBottom));
                 useStartEnd = popupBinding.chkPtyStartEnd.isChecked();
+                valueSaved = true;
                 a(left, top, right, bottom);
                 if (valueChangeListener != null) {
                     valueChangeListener.a(key, new int[]{left, top, right, bottom});

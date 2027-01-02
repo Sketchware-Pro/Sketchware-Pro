@@ -429,9 +429,9 @@ public class ViewPane extends RelativeLayout {
                 LayoutParams layoutParams = new LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT);
-                layoutParams.leftMargin = (int) wB.a(getContext(), (float) (viewBean.layout.hasMarginStart ? viewBean.layout.marginStart : viewBean.layout.marginLeft));
+                layoutParams.leftMargin = (int) wB.a(getContext(), (float) (viewBean.layout.marginLeft > 0 ? viewBean.layout.marginLeft : viewBean.layout.marginStart));
                 layoutParams.topMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginTop);
-                layoutParams.rightMargin = (int) wB.a(getContext(), (float) (viewBean.layout.hasMarginEnd ? viewBean.layout.marginEnd : viewBean.layout.marginRight));
+                layoutParams.rightMargin = (int) wB.a(getContext(), (float) (viewBean.layout.marginRight > 0 ? viewBean.layout.marginRight : viewBean.layout.marginEnd));
                 layoutParams.bottomMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginBottom);
                 int layoutGravity = viewBean.layout.layoutGravity;
                 if ((layoutGravity & Gravity.LEFT) == Gravity.LEFT) {
@@ -1173,18 +1173,14 @@ public class ViewPane extends RelativeLayout {
             height = (int) wB.a(getContext(), (float) viewBean.layout.height);
         }
 
-        int leftMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginLeft);
+        // The generated app has no supportsRtl, so in LTR the physical value wins when
+        // present; start/end only apply where the physical side is unset
+        int leftMargin = (int) wB.a(getContext(), (float) (layoutBean.marginLeft > 0 ? layoutBean.marginLeft : layoutBean.marginStart));
         int topMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginTop);
-        int rightMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginRight);
+        int rightMargin = (int) wB.a(getContext(), (float) (layoutBean.marginRight > 0 ? layoutBean.marginRight : layoutBean.marginEnd));
         int bottomMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginBottom);
-        if (layoutBean.hasMarginStart) {
-            leftMargin = (int) wB.a(getContext(), (float) layoutBean.marginStart);
-        }
-        if (layoutBean.hasMarginEnd) {
-            rightMargin = (int) wB.a(getContext(), (float) layoutBean.marginEnd);
-        }
-        int padLeft = layoutBean.hasPaddingStart ? layoutBean.paddingStart : layoutBean.paddingLeft;
-        int padRight = layoutBean.hasPaddingEnd ? layoutBean.paddingEnd : layoutBean.paddingRight;
+        int padLeft = layoutBean.paddingLeft > 0 ? layoutBean.paddingLeft : layoutBean.paddingStart;
+        int padRight = layoutBean.paddingRight > 0 ? layoutBean.paddingRight : layoutBean.paddingEnd;
 
         if (viewBean.layout.backgroundResColor == null) {
             view.setBackgroundColor(viewBean.layout.backgroundColor);

@@ -125,10 +125,10 @@ public class LayoutBean extends nA implements Parcelable {
         marginEnd = parcel.readInt();
         paddingStart = parcel.readInt();
         paddingEnd = parcel.readInt();
-        hasMarginStart = parcel.readBoolean();
-        hasMarginEnd = parcel.readBoolean();
-        hasPaddingStart = parcel.readBoolean();
-        hasPaddingEnd = parcel.readBoolean();
+        hasMarginStart = parcel.readInt() != 0;
+        hasMarginEnd = parcel.readInt() != 0;
+        hasPaddingStart = parcel.readInt() != 0;
+        hasPaddingEnd = parcel.readInt() != 0;
     }
 
     public static Parcelable.Creator<LayoutBean> getCreator() {
@@ -209,9 +209,10 @@ public class LayoutBean extends nA implements Parcelable {
         parcel.writeInt(marginEnd);
         parcel.writeInt(paddingStart);
         parcel.writeInt(paddingEnd);
-        parcel.writeBoolean(hasMarginStart);
-        parcel.writeBoolean(hasMarginEnd);
-        parcel.writeBoolean(hasPaddingStart);
-        parcel.writeBoolean(hasPaddingEnd);
+        // writeBoolean/readBoolean are non-SDK on Android 9 for this target SDK
+        parcel.writeInt(hasMarginStart ? 1 : 0);
+        parcel.writeInt(hasMarginEnd ? 1 : 0);
+        parcel.writeInt(hasPaddingStart ? 1 : 0);
+        parcel.writeInt(hasPaddingEnd ? 1 : 0);
     }
 }
