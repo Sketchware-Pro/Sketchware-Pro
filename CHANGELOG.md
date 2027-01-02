@@ -1,5 +1,22 @@
 # Changelog
 
+## [7.3.0](https://github.com/Sketchware-Pro/Sketchware-Pro/compare/v7.2.1...v7.3.0) (2027-01-02)
+
+
+### 🧩 Features
+
+* **libs:** add Maven cache manager and resolution warnings dialog ([393b075](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/393b0759c25983a3e8ff8bbfe7a4845340152ac1))
+* **main:** add application name sort option ([4bb3868](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/4bb3868925c6971470f26b09f0d170d9458c8541))
+
+
+### 🛠️ Fixes
+
+* **AppSettings:** remove divider from last item ([dfd0b22](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/dfd0b2256546cabdff2d4d2359b2b4febc530721))
+* **deps:** replace Cosmic-Ide DependencyResolver with android-dependency-resolver ([6b35818](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/6b3581863f894f2576db70502882def6d0a11ca3)), closes [#2248](https://github.com/Sketchware-Pro/Sketchware-Pro/issues/2248)
+* **libs:** clarify invalid packaging message for BOM/POM artifacts ([0112017](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/01120175ecb5acd53b5173d7ca577e8ac4c65d44))
+* **libs:** exclude stale local_libs JARs from D8 classpath during dexing ([b95cba5](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/b95cba5fa330d1f1c30a57d30b2c877a3c24689a))
+* **managers:** actually delete files in Java Manager ([cbeca88](https://github.com/Sketchware-Pro/Sketchware-Pro/commit/cbeca88cd4ff0a5ea4bcce551c4ac81b81784134))
+
 ## [7.2.1](https://github.com/Sketchware-Pro/Sketchware-Pro/compare/v7.2.0...v7.2.1) (2026-12-31)
 
 
