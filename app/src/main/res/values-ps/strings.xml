@@ -840,6 +840,7 @@ ACTION_VIEW
     <string name="msg_create_new_view">نوی لید جوړ کړئ</string>
     <string name="msg_enter_padding_value">د پیډینګ ارزښت دننه کړئ</string>
     <string name="msg_padding_on_all_sides">په ټولو خواوو کې پیډینګ</string>
+    <string name="msg_use_start_end">د کیڼ/ښي پر ځای پیل/پای وکاروئ</string>
     <string name="msg_enter_item_name">د توکي نوم دننه کړئ</string>
     <string name="msg_enter_item_value">د توکي ارزښت دننه کړئ</string>
     <string name="msg_material3_theme_preference">د مېټریل ۳ موضوع خوښونه :</string>

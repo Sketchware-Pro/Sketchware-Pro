@@ -98,11 +98,21 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
             case "property_parent_attr" -> setupAttributes(property, bean.parentAttributes);
             case "property_margin" -> {
                 LayoutBean layoutBean = bean.layout;
-                setupPaddingProperty(property, layoutBean.marginLeft, layoutBean.marginTop, layoutBean.marginRight, layoutBean.marginBottom);
+                setupPaddingProperty(property,
+                        layoutBean.hasMarginStart ? layoutBean.marginStart : layoutBean.marginLeft,
+                        layoutBean.marginTop,
+                        layoutBean.hasMarginEnd ? layoutBean.marginEnd : layoutBean.marginRight,
+                        layoutBean.marginBottom,
+                        layoutBean.hasMarginStart || layoutBean.hasMarginEnd);
             }
             case "property_padding" -> {
                 LayoutBean layoutBean = bean.layout;
-                setupPaddingProperty("property_padding", layoutBean.paddingLeft, layoutBean.paddingTop, layoutBean.paddingRight, layoutBean.paddingBottom);
+                setupPaddingProperty("property_padding",
+                        layoutBean.hasPaddingStart ? layoutBean.paddingStart : layoutBean.paddingLeft,
+                        layoutBean.paddingTop,
+                        layoutBean.hasPaddingEnd ? layoutBean.paddingEnd : layoutBean.paddingRight,
+                        layoutBean.paddingBottom,
+                        layoutBean.hasPaddingStart || layoutBean.hasPaddingEnd);
             }
             case "property_orientation" -> setupSelectorProperty(property, bean.layout.orientation);
             case "property_weight_sum" -> setupInputProperty(property, String.valueOf(bean.layout.weightSum));
@@ -179,7 +189,7 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
         }
     }
 
-    private void setupPaddingProperty(String key, int left, int top, int right, int bottom) {
+    private void setupPaddingProperty(String key, int left, int top, int right, int bottom, boolean startEnd) {
         View cachedItem = f.get(key);
         PropertyIndentItem indentItem = cachedItem instanceof PropertyIndentItem ? (PropertyIndentItem) cachedItem : null;
         if (indentItem == null) {
@@ -189,11 +199,13 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
             indentItem = new PropertyIndentItem(getContext(), !b);
             indentItem.setOrientationItem(getOrientation());
             indentItem.setKey(key);
+            indentItem.useStartEnd = startEnd;
             indentItem.a(left, top, right, bottom);
             indentItem.setTag(key);
             indentItem.setOnPropertyValueChangeListener(this);
             f.put(key, indentItem);
         } else {
+            indentItem.useStartEnd = startEnd;
             indentItem.a(left, top, right, bottom);
         }
 
@@ -924,18 +936,49 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                     }
                 }
             } else if (view instanceof PropertyIndentItem indentItem) {
-                if (indentItem.getKey().equals("property_margin")) {
-                    LayoutBean layout = bean.layout;
-                    layout.marginLeft = indentItem.j;
-                    layout.marginTop = indentItem.k;
-                    layout.marginRight = indentItem.l;
-                    layout.marginBottom = indentItem.m;
-                } else if (indentItem.getKey().equals("property_padding")) {
-                    LayoutBean layout = bean.layout;
-                    layout.paddingLeft = indentItem.j;
-                    layout.paddingTop = indentItem.k;
-                    layout.paddingRight = indentItem.l;
-                    layout.paddingBottom = indentItem.m;
+                // Rewrite the pair (and presence flags) only after an explicit spacing
+                // save, so unrelated edits keep the imported attributes intact
+                if (indentItem.valueSaved) {
+                    indentItem.valueSaved = false;
+                    if (indentItem.getKey().equals("property_margin")) {
+                        LayoutBean layout = bean.layout;
+                        layout.marginTop = indentItem.k;
+                        layout.marginBottom = indentItem.m;
+                        if (indentItem.useStartEnd) {
+                            layout.marginStart = indentItem.j;
+                            layout.marginEnd = indentItem.l;
+                            layout.hasMarginStart = true;
+                            layout.hasMarginEnd = true;
+                            layout.marginLeft = 0;
+                            layout.marginRight = 0;
+                        } else {
+                            layout.marginLeft = indentItem.j;
+                            layout.marginRight = indentItem.l;
+                            layout.marginStart = 0;
+                            layout.marginEnd = 0;
+                            layout.hasMarginStart = false;
+                            layout.hasMarginEnd = false;
+                        }
+                    } else if (indentItem.getKey().equals("property_padding")) {
+                        LayoutBean layout = bean.layout;
+                        layout.paddingTop = indentItem.k;
+                        layout.paddingBottom = indentItem.m;
+                        if (indentItem.useStartEnd) {
+                            layout.paddingStart = indentItem.j;
+                            layout.paddingEnd = indentItem.l;
+                            layout.hasPaddingStart = true;
+                            layout.hasPaddingEnd = true;
+                            layout.paddingLeft = 0;
+                            layout.paddingRight = 0;
+                        } else {
+                            layout.paddingLeft = indentItem.j;
+                            layout.paddingRight = indentItem.l;
+                            layout.paddingStart = 0;
+                            layout.paddingEnd = 0;
+                            layout.hasPaddingStart = false;
+                            layout.hasPaddingEnd = false;
+                        }
+                    }
                 }
             } else if (view instanceof PropertyGravityItem gravityItem) {
                 if (gravityItem.getKey().equals("property_gravity")) {

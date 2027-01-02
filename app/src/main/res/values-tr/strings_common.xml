@@ -158,6 +158,8 @@
     <string name="common_word_attr">attr</string>
     <string name="common_word_left">left</string>
     <string name="common_word_right">right</string>
+    <string name="common_word_start">start</string>
+    <string name="common_word_end">end</string>
     <string name="common_word_top">top</string>
     <string name="common_word_bottom">bottom</string>
     <string name="common_word_enable_material3">Material3\'ü etkinleştir</string>

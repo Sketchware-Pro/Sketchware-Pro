@@ -194,4 +194,12 @@
         android:minHeight="0dp"
         android:text="@string/msg_padding_on_all_sides" />
 
+    <CheckBox
+        android:id="@+id/chk_pty_start_end"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:minHeight="0dp"
+        android:text="@string/msg_use_start_end" />
+
 </LinearLayout>

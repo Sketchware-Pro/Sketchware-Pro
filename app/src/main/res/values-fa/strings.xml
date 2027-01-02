@@ -876,6 +876,7 @@ ACTION_VIEW
     <string name="msg_create_new_view">ایجاد نما جدید</string>
     <string name="msg_enter_padding_value">مقدار پدینگ را وارد کنید</string>
     <string name="msg_padding_on_all_sides">پدینگ در همه طرف‌ها</string>
+    <string name="msg_use_start_end">به جای چپ/راست از آغاز/پایان استفاده کنید</string>
     <string name="msg_enter_item_name">نام آیتم را وارد کنید</string>
     <string name="msg_enter_item_value">مقدار آیتم را وارد کنید</string>
     <string name="msg_material3_theme_preference">ترجیح تم Material3 :</string>

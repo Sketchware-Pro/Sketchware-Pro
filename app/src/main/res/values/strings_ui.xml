@@ -629,6 +629,7 @@
     <string name="myprojects_button_config">Config</string>
     <string name="property_indent_all_sides">%1$s on all sides</string>
     <string name="property_indent_summary">left: %1$d, top: %2$d, right: %3$d, bottom: %4$d</string>
+    <string name="property_indent_summary_start_end">start: %1$d, top: %2$d, end: %3$d, bottom: %4$d</string>
     <string name="property_widget_id">widget ID</string>
 
     <string name="logcat_filter_package_name_hint">Package name</string>

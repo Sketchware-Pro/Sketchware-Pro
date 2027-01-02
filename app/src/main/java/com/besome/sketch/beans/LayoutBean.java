@@ -53,9 +53,13 @@ public class LayoutBean extends nA implements Parcelable {
     @Expose
     public int marginBottom;
     @Expose
+    public int marginEnd;
+    @Expose
     public int marginLeft;
     @Expose
     public int marginRight;
+    @Expose
+    public int marginStart;
     @Expose
     public int marginTop;
     @Expose
@@ -63,9 +67,13 @@ public class LayoutBean extends nA implements Parcelable {
     @Expose
     public int paddingBottom;
     @Expose
+    public int paddingEnd;
+    @Expose
     public int paddingLeft;
     @Expose
     public int paddingRight;
+    @Expose
+    public int paddingStart;
     @Expose
     public int paddingTop;
     @Expose
@@ -74,6 +82,14 @@ public class LayoutBean extends nA implements Parcelable {
     public int weightSum;
     @Expose
     public int width;
+    @Expose
+    public boolean hasMarginStart;
+    @Expose
+    public boolean hasMarginEnd;
+    @Expose
+    public boolean hasPaddingStart;
+    @Expose
+    public boolean hasPaddingEnd;
 
     public LayoutBean() {
         width = LAYOUT_WRAP_CONTENT;
@@ -105,6 +121,14 @@ public class LayoutBean extends nA implements Parcelable {
         borderColor = parcel.readInt();
         backgroundResource = parcel.readString();
         backgroundResColor = parcel.readString();
+        marginStart = parcel.readInt();
+        marginEnd = parcel.readInt();
+        paddingStart = parcel.readInt();
+        paddingEnd = parcel.readInt();
+        hasMarginStart = parcel.readInt() != 0;
+        hasMarginEnd = parcel.readInt() != 0;
+        hasPaddingStart = parcel.readInt() != 0;
+        hasPaddingEnd = parcel.readInt() != 0;
     }
 
     public static Parcelable.Creator<LayoutBean> getCreator() {
@@ -120,9 +144,13 @@ public class LayoutBean extends nA implements Parcelable {
         paddingTop = layoutBean.paddingTop;
         paddingRight = layoutBean.paddingRight;
         paddingBottom = layoutBean.paddingBottom;
+        paddingStart = layoutBean.paddingStart;
+        paddingEnd = layoutBean.paddingEnd;
         marginLeft = layoutBean.marginLeft;
+        marginStart = layoutBean.marginStart;
         marginTop = layoutBean.marginTop;
         marginRight = layoutBean.marginRight;
+        marginEnd = layoutBean.marginEnd;
         marginBottom = layoutBean.marginBottom;
         weight = layoutBean.weight;
         weightSum = layoutBean.weightSum;
@@ -131,6 +159,10 @@ public class LayoutBean extends nA implements Parcelable {
         borderColor = layoutBean.borderColor;
         backgroundResource = layoutBean.backgroundResource;
         backgroundResColor = layoutBean.backgroundResColor;
+        hasMarginStart = layoutBean.hasMarginStart;
+        hasMarginEnd = layoutBean.hasMarginEnd;
+        hasPaddingStart = layoutBean.hasPaddingStart;
+        hasPaddingEnd = layoutBean.hasPaddingEnd;
     }
 
     @Override
@@ -139,7 +171,7 @@ public class LayoutBean extends nA implements Parcelable {
     }
 
     public boolean isEqual(LayoutBean layoutBean) {
-        if (width != layoutBean.width || height != layoutBean.height || orientation != layoutBean.orientation || gravity != layoutBean.gravity || paddingLeft != layoutBean.paddingLeft || paddingTop != layoutBean.paddingTop || paddingRight != layoutBean.paddingRight || paddingBottom != layoutBean.paddingBottom || marginLeft != layoutBean.marginLeft || marginTop != layoutBean.marginTop || marginRight != layoutBean.marginRight || marginBottom != layoutBean.marginBottom || weight != layoutBean.weight || weightSum != layoutBean.weightSum || layoutGravity != layoutBean.layoutGravity || backgroundColor != layoutBean.backgroundColor || borderColor != layoutBean.borderColor) {
+        if (width != layoutBean.width || height != layoutBean.height || orientation != layoutBean.orientation || gravity != layoutBean.gravity || paddingLeft != layoutBean.paddingLeft || paddingTop != layoutBean.paddingTop || paddingRight != layoutBean.paddingRight || paddingBottom != layoutBean.paddingBottom || marginStart != layoutBean.marginStart || marginEnd != layoutBean.marginEnd || paddingStart != layoutBean.paddingStart || paddingEnd != layoutBean.paddingEnd || hasMarginStart != layoutBean.hasMarginStart || hasMarginEnd != layoutBean.hasMarginEnd || hasPaddingStart != layoutBean.hasPaddingStart || hasPaddingEnd != layoutBean.hasPaddingEnd || marginLeft != layoutBean.marginLeft || marginTop != layoutBean.marginTop || marginRight != layoutBean.marginRight || marginBottom != layoutBean.marginBottom || weight != layoutBean.weight || weightSum != layoutBean.weightSum || layoutGravity != layoutBean.layoutGravity || backgroundColor != layoutBean.backgroundColor || borderColor != layoutBean.borderColor) {
             return false;
         }
         if (backgroundResource != null) {
@@ -173,5 +205,14 @@ public class LayoutBean extends nA implements Parcelable {
         parcel.writeInt(borderColor);
         parcel.writeString(backgroundResource);
         parcel.writeString(backgroundResColor);
+        parcel.writeInt(marginStart);
+        parcel.writeInt(marginEnd);
+        parcel.writeInt(paddingStart);
+        parcel.writeInt(paddingEnd);
+        // writeBoolean/readBoolean are non-SDK on Android 9 for this target SDK
+        parcel.writeInt(hasMarginStart ? 1 : 0);
+        parcel.writeInt(hasMarginEnd ? 1 : 0);
+        parcel.writeInt(hasPaddingStart ? 1 : 0);
+        parcel.writeInt(hasPaddingEnd ? 1 : 0);
     }
 }

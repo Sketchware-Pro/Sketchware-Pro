@@ -881,6 +881,7 @@ ACTION_VIEW
     <string name="msg_create_new_view">Create new view</string>
     <string name="msg_enter_padding_value">Enter padding value</string>
     <string name="msg_padding_on_all_sides">Padding on all sides</string>
+    <string name="msg_use_start_end">Use start/end instead of left/right</string>
     <string name="msg_enter_item_name">Enter Item Name</string>
     <string name="msg_enter_item_value">Enter Item Value</string>
     <string name="msg_material3_theme_preference">Material3 Theme Preference :</string>

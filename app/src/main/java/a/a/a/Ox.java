@@ -647,30 +647,37 @@ public class Ox {
         var injectHandler = new InjectAttributeHandler(viewBean);
         Set<String> toNotAdd = readAttributesToReplace(viewBean);
         LayoutBean layoutBean = viewBean.layout;
-        int marginLeft = layoutBean.marginLeft;
-        int marginTop = layoutBean.marginTop;
-        int marginRight = layoutBean.marginRight;
-        int marginBottom = layoutBean.marginBottom;
 
-        if (marginLeft == marginRight && marginTop == marginBottom
-                && marginLeft == marginTop && marginLeft > 0) {
+        // Directional attributes are written per side so explicit values (including
+        // zero) round-trip; the all-sides shortcut is only used when they are absent
+        if (!layoutBean.hasMarginStart && !layoutBean.hasMarginEnd
+                && layoutBean.marginLeft == layoutBean.marginRight
+                && layoutBean.marginTop == layoutBean.marginBottom
+                && layoutBean.marginLeft == layoutBean.marginTop
+                && layoutBean.marginLeft > 0) {
             if (!toNotAdd.contains("android:layout_margin") && !injectHandler.contains("layout_margin")) {
-                nx.addAttribute("android", "layout_margin", marginLeft + "dp");
+                nx.addAttribute("android", "layout_margin", layoutBean.marginLeft + "dp");
             }
             return;
         }
 
-        if (marginLeft > 0 && !toNotAdd.contains("android:layout_marginLeft") && !injectHandler.contains("layout_marginLeft")) {
-            nx.addAttribute("android", "layout_marginLeft", marginLeft + "dp");
+        if (layoutBean.hasMarginStart && !toNotAdd.contains("android:layout_marginStart") && !injectHandler.contains("layout_marginStart")) {
+            nx.addAttribute("android", "layout_marginStart", layoutBean.marginStart + "dp");
         }
-        if (viewBean.layout.marginTop > 0 && !toNotAdd.contains("android:layout_marginTop") && !injectHandler.contains("layout_marginTop")) {
-            nx.addAttribute("android", "layout_marginTop", viewBean.layout.marginTop + "dp");
+        if (layoutBean.marginLeft > 0 && !toNotAdd.contains("android:layout_marginLeft") && !injectHandler.contains("layout_marginLeft")) {
+            nx.addAttribute("android", "layout_marginLeft", layoutBean.marginLeft + "dp");
         }
-        if (marginRight > 0 && !toNotAdd.contains("android:layout_marginRight") && !injectHandler.contains("layout_marginRight")) {
-            nx.addAttribute("android", "layout_marginRight", marginRight + "dp");
+        if (layoutBean.marginTop > 0 && !toNotAdd.contains("android:layout_marginTop") && !injectHandler.contains("layout_marginTop")) {
+            nx.addAttribute("android", "layout_marginTop", layoutBean.marginTop + "dp");
         }
-        if (marginBottom > 0 && !toNotAdd.contains("android:layout_marginBottom") && !injectHandler.contains("layout_marginBottom")) {
-            nx.addAttribute("android", "layout_marginBottom", marginBottom + "dp");
+        if (layoutBean.hasMarginEnd && !toNotAdd.contains("android:layout_marginEnd") && !injectHandler.contains("layout_marginEnd")) {
+            nx.addAttribute("android", "layout_marginEnd", layoutBean.marginEnd + "dp");
+        }
+        if (layoutBean.marginRight > 0 && !toNotAdd.contains("android:layout_marginRight") && !injectHandler.contains("layout_marginRight")) {
+            nx.addAttribute("android", "layout_marginRight", layoutBean.marginRight + "dp");
+        }
+        if (layoutBean.marginBottom > 0 && !toNotAdd.contains("android:layout_marginBottom") && !injectHandler.contains("layout_marginBottom")) {
+            nx.addAttribute("android", "layout_marginBottom", layoutBean.marginBottom + "dp");
         }
     }
 
@@ -684,9 +691,10 @@ public class Ox {
         var injectHandler = new InjectAttributeHandler(viewBean);
         Set<String> toNotAdd = readAttributesToReplace(viewBean);
         LayoutBean layoutBean = viewBean.layout;
-        int paddingLeft = layoutBean.paddingLeft;
+        // contentPadding attributes are physical, so start/end values map to them (LTR)
+        int paddingLeft = layoutBean.hasPaddingStart ? layoutBean.paddingStart : layoutBean.paddingLeft;
         int paddingTop = layoutBean.paddingTop;
-        int paddingRight = layoutBean.paddingRight;
+        int paddingRight = layoutBean.hasPaddingEnd ? layoutBean.paddingEnd : layoutBean.paddingRight;
         int paddingBottom = layoutBean.paddingBottom;
 
         if (paddingLeft == paddingRight && paddingTop == paddingBottom
@@ -721,30 +729,37 @@ public class Ox {
         var injectHandler = new InjectAttributeHandler(viewBean);
         Set<String> toNotAdd = readAttributesToReplace(viewBean);
         LayoutBean layoutBean = viewBean.layout;
-        int paddingLeft = layoutBean.paddingLeft;
-        int paddingTop = layoutBean.paddingTop;
-        int paddingRight = layoutBean.paddingRight;
-        int paddingBottom = layoutBean.paddingBottom;
 
-        if (paddingLeft == paddingRight && paddingTop == paddingBottom
-                && paddingLeft == paddingTop && paddingLeft > 0) {
+        // Directional attributes are written per side so explicit values (including
+        // zero) round-trip; the all-sides shortcut is only used when they are absent
+        if (!layoutBean.hasPaddingStart && !layoutBean.hasPaddingEnd
+                && layoutBean.paddingLeft == layoutBean.paddingRight
+                && layoutBean.paddingTop == layoutBean.paddingBottom
+                && layoutBean.paddingLeft == layoutBean.paddingTop
+                && layoutBean.paddingLeft > 0) {
             if (!toNotAdd.contains("android:padding") && !injectHandler.contains("padding")) {
-                nx.addAttribute("android", "padding", paddingLeft + "dp");
+                nx.addAttribute("android", "padding", layoutBean.paddingLeft + "dp");
             }
             return;
         }
 
-        if (paddingLeft > 0 && !toNotAdd.contains("android:paddingLeft") && !injectHandler.contains("paddingLeft")) {
-            nx.addAttribute("android", "paddingLeft", paddingLeft + "dp");
+        if (layoutBean.hasPaddingStart && !toNotAdd.contains("android:paddingStart") && !injectHandler.contains("paddingStart")) {
+            nx.addAttribute("android", "paddingStart", layoutBean.paddingStart + "dp");
         }
-        if (paddingTop > 0 && !toNotAdd.contains("android:paddingTop") && !injectHandler.contains("paddingTop")) {
-            nx.addAttribute("android", "paddingTop", paddingTop + "dp");
+        if (layoutBean.paddingLeft > 0 && !toNotAdd.contains("android:paddingLeft") && !injectHandler.contains("paddingLeft")) {
+            nx.addAttribute("android", "paddingLeft", layoutBean.paddingLeft + "dp");
         }
-        if (paddingRight > 0 && !toNotAdd.contains("android:paddingRight") && !injectHandler.contains("paddingRight")) {
-            nx.addAttribute("android", "paddingRight", paddingRight + "dp");
+        if (layoutBean.paddingTop > 0 && !toNotAdd.contains("android:paddingTop") && !injectHandler.contains("paddingTop")) {
+            nx.addAttribute("android", "paddingTop", layoutBean.paddingTop + "dp");
         }
-        if (paddingBottom > 0 && !toNotAdd.contains("android:paddingBottom") && !injectHandler.contains("paddingBottom")) {
-            nx.addAttribute("android", "paddingBottom", paddingBottom + "dp");
+        if (layoutBean.hasPaddingEnd && !toNotAdd.contains("android:paddingEnd") && !injectHandler.contains("paddingEnd")) {
+            nx.addAttribute("android", "paddingEnd", layoutBean.paddingEnd + "dp");
+        }
+        if (layoutBean.paddingRight > 0 && !toNotAdd.contains("android:paddingRight") && !injectHandler.contains("paddingRight")) {
+            nx.addAttribute("android", "paddingRight", layoutBean.paddingRight + "dp");
+        }
+        if (layoutBean.paddingBottom > 0 && !toNotAdd.contains("android:paddingBottom") && !injectHandler.contains("paddingBottom")) {
+            nx.addAttribute("android", "paddingBottom", layoutBean.paddingBottom + "dp");
         }
     }
 

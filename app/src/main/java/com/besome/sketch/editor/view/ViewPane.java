@@ -429,9 +429,9 @@ public class ViewPane extends RelativeLayout {
                 LayoutParams layoutParams = new LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT);
-                layoutParams.leftMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginLeft);
+                layoutParams.leftMargin = (int) wB.a(getContext(), (float) (viewBean.layout.marginLeft > 0 ? viewBean.layout.marginLeft : viewBean.layout.marginStart));
                 layoutParams.topMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginTop);
-                layoutParams.rightMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginRight);
+                layoutParams.rightMargin = (int) wB.a(getContext(), (float) (viewBean.layout.marginRight > 0 ? viewBean.layout.marginRight : viewBean.layout.marginEnd));
                 layoutParams.bottomMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginBottom);
                 int layoutGravity = viewBean.layout.layoutGravity;
                 if ((layoutGravity & Gravity.LEFT) == Gravity.LEFT) {
@@ -680,9 +680,9 @@ public class ViewPane extends RelativeLayout {
             if (classInfo.b("CardView")) {
                 var cardView = (ItemCardView) view;
                 cardView.setContentPadding(
-                        viewBean.layout.paddingLeft,
+                        viewBean.layout.hasPaddingStart ? viewBean.layout.paddingStart : viewBean.layout.paddingLeft,
                         viewBean.layout.paddingTop,
-                        viewBean.layout.paddingRight,
+                        viewBean.layout.hasPaddingEnd ? viewBean.layout.paddingEnd : viewBean.layout.paddingRight,
                         viewBean.layout.paddingBottom);
                 updateCardView(cardView, injectHandler);
             }
@@ -1173,10 +1173,14 @@ public class ViewPane extends RelativeLayout {
             height = (int) wB.a(getContext(), (float) viewBean.layout.height);
         }
 
-        int leftMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginLeft);
+        // The generated app has no supportsRtl, so in LTR the physical value wins when
+        // present; start/end only apply where the physical side is unset
+        int leftMargin = (int) wB.a(getContext(), (float) (layoutBean.marginLeft > 0 ? layoutBean.marginLeft : layoutBean.marginStart));
         int topMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginTop);
-        int rightMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginRight);
+        int rightMargin = (int) wB.a(getContext(), (float) (layoutBean.marginRight > 0 ? layoutBean.marginRight : layoutBean.marginEnd));
         int bottomMargin = (int) wB.a(getContext(), (float) viewBean.layout.marginBottom);
+        int padLeft = layoutBean.paddingLeft > 0 ? layoutBean.paddingLeft : layoutBean.paddingStart;
+        int padRight = layoutBean.paddingRight > 0 ? layoutBean.paddingRight : layoutBean.paddingEnd;
 
         if (viewBean.layout.backgroundResColor == null) {
             view.setBackgroundColor(viewBean.layout.backgroundColor);
@@ -1199,7 +1203,7 @@ public class ViewPane extends RelativeLayout {
             LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(width, height);
             layoutParams2.setMargins(leftMargin, topMargin, rightMargin, bottomMargin);
             LayoutBean layoutBean3 = viewBean.layout;
-            view.setPadding(layoutBean3.paddingLeft, layoutBean3.paddingTop, layoutBean3.paddingRight, layoutBean3.paddingBottom);
+            view.setPadding(padLeft, layoutBean3.paddingTop, padRight, layoutBean3.paddingBottom);
             int layoutGravity = viewBean.layout.layoutGravity;
             if (layoutGravity != LayoutBean.GRAVITY_NONE) {
                 layoutParams2.gravity = layoutGravity;
@@ -1210,13 +1214,13 @@ public class ViewPane extends RelativeLayout {
             RelativeLayout.LayoutParams layoutParams2 = new RelativeLayout.LayoutParams(width, height);
             layoutParams2.setMargins(leftMargin, topMargin, rightMargin, bottomMargin);
             LayoutBean layoutBean3 = viewBean.layout;
-            view.setPadding(layoutBean3.paddingLeft, layoutBean3.paddingTop, layoutBean3.paddingRight, layoutBean3.paddingBottom);
+            view.setPadding(padLeft, layoutBean3.paddingTop, padRight, layoutBean3.paddingBottom);
             view.setLayoutParams(layoutParams2);
         } else {
             FrameLayout.LayoutParams layoutParams3 = new FrameLayout.LayoutParams(width, height);
             layoutParams3.setMargins(leftMargin, topMargin, rightMargin, bottomMargin);
             LayoutBean layoutBean4 = viewBean.layout;
-            view.setPadding(layoutBean4.paddingLeft, layoutBean4.paddingTop, layoutBean4.paddingRight, layoutBean4.paddingBottom);
+            view.setPadding(padLeft, layoutBean4.paddingTop, padRight, layoutBean4.paddingBottom);
             int layoutGravity = viewBean.layout.layoutGravity;
             if (layoutGravity != LayoutBean.GRAVITY_NONE) {
                 layoutParams3.gravity = layoutGravity;
