@@ -98,21 +98,21 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
             case "property_parent_attr" -> setupAttributes(property, bean.parentAttributes);
             case "property_margin" -> {
                 LayoutBean layoutBean = bean.layout;
-                boolean startEnd = layoutBean.marginStart > 0 || layoutBean.marginEnd > 0;
                 setupPaddingProperty(property,
-                        startEnd ? layoutBean.marginStart : layoutBean.marginLeft,
+                        layoutBean.hasMarginStart ? layoutBean.marginStart : layoutBean.marginLeft,
                         layoutBean.marginTop,
-                        startEnd ? layoutBean.marginEnd : layoutBean.marginRight,
-                        layoutBean.marginBottom, startEnd);
+                        layoutBean.hasMarginEnd ? layoutBean.marginEnd : layoutBean.marginRight,
+                        layoutBean.marginBottom,
+                        layoutBean.hasMarginStart || layoutBean.hasMarginEnd);
             }
             case "property_padding" -> {
                 LayoutBean layoutBean = bean.layout;
-                boolean startEnd = layoutBean.paddingStart > 0 || layoutBean.paddingEnd > 0;
                 setupPaddingProperty("property_padding",
-                        startEnd ? layoutBean.paddingStart : layoutBean.paddingLeft,
+                        layoutBean.hasPaddingStart ? layoutBean.paddingStart : layoutBean.paddingLeft,
                         layoutBean.paddingTop,
-                        startEnd ? layoutBean.paddingEnd : layoutBean.paddingRight,
-                        layoutBean.paddingBottom, startEnd);
+                        layoutBean.hasPaddingEnd ? layoutBean.paddingEnd : layoutBean.paddingRight,
+                        layoutBean.paddingBottom,
+                        layoutBean.hasPaddingStart || layoutBean.hasPaddingEnd);
             }
             case "property_orientation" -> setupSelectorProperty(property, bean.layout.orientation);
             case "property_weight_sum" -> setupInputProperty(property, String.valueOf(bean.layout.weightSum));
@@ -943,6 +943,8 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                     if (indentItem.useStartEnd) {
                         layout.marginStart = indentItem.j;
                         layout.marginEnd = indentItem.l;
+                        layout.hasMarginStart = true;
+                        layout.hasMarginEnd = true;
                         layout.marginLeft = 0;
                         layout.marginRight = 0;
                     } else {
@@ -950,6 +952,8 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                         layout.marginRight = indentItem.l;
                         layout.marginStart = 0;
                         layout.marginEnd = 0;
+                        layout.hasMarginStart = false;
+                        layout.hasMarginEnd = false;
                     }
                 } else if (indentItem.getKey().equals("property_padding")) {
                     LayoutBean layout = bean.layout;
@@ -958,6 +962,8 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                     if (indentItem.useStartEnd) {
                         layout.paddingStart = indentItem.j;
                         layout.paddingEnd = indentItem.l;
+                        layout.hasPaddingStart = true;
+                        layout.hasPaddingEnd = true;
                         layout.paddingLeft = 0;
                         layout.paddingRight = 0;
                     } else {
@@ -965,6 +971,8 @@ public class ViewPropertyItems extends LinearLayout implements Kw, View.OnClickL
                         layout.paddingRight = indentItem.l;
                         layout.paddingStart = 0;
                         layout.paddingEnd = 0;
+                        layout.hasPaddingStart = false;
+                        layout.hasPaddingEnd = false;
                     }
                 }
             } else if (view instanceof PropertyGravityItem gravityItem) {

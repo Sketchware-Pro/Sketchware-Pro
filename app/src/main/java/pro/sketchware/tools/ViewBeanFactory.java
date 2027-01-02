@@ -9,6 +9,7 @@ import com.besome.sketch.beans.ViewBean;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.IntConsumer;
 
 import mod.agus.jcoderz.beans.ViewBeans;
 import pro.sketchware.utility.AttributeConstants;
@@ -413,15 +414,16 @@ public class ViewBeanFactory {
                 bean.paddingBottom = paddingBottom;
             }
 
-            int paddingStart = getDimen("android:paddingStart", attributes, injectAttributes);
-            int paddingEnd = getDimen("android:paddingEnd", attributes, injectAttributes);
-
-            if (paddingStart > -1) {
-                bean.paddingStart = paddingStart;
-            }
-            if (paddingEnd > -1) {
-                bean.paddingEnd = paddingEnd;
-            }
+            applyDpOnlyDimension("android:paddingStart", attributes, injectAttributes,
+                    v -> {
+                        bean.paddingStart = v;
+                        bean.hasPaddingStart = true;
+                    });
+            applyDpOnlyDimension("android:paddingEnd", attributes, injectAttributes,
+                    v -> {
+                        bean.paddingEnd = v;
+                        bean.hasPaddingEnd = true;
+                    });
         }
 
         String contentPadding = attributes.getOrDefault("app:contentPadding", null);
@@ -490,15 +492,16 @@ public class ViewBeanFactory {
                 bean.marginBottom = marginBottom;
             }
 
-            int marginStart = getDimen("android:layout_marginStart", attributes, injectAttributes);
-            int marginEnd = getDimen("android:layout_marginEnd", attributes, injectAttributes);
-
-            if (marginStart > -1) {
-                bean.marginStart = marginStart;
-            }
-            if (marginEnd > -1) {
-                bean.marginEnd = marginEnd;
-            }
+            applyDpOnlyDimension("android:layout_marginStart", attributes, injectAttributes,
+                    v -> {
+                        bean.marginStart = v;
+                        bean.hasMarginStart = true;
+                    });
+            applyDpOnlyDimension("android:layout_marginEnd", attributes, injectAttributes,
+                    v -> {
+                        bean.marginEnd = v;
+                        bean.hasMarginEnd = true;
+                    });
         }
     }
 
@@ -701,6 +704,25 @@ public class ViewBeanFactory {
             injectAttributes.put(attributeName, value);
         }
         return -1;
+    }
+
+    private void applyDpOnlyDimension(
+            String attribute,
+            Map<String, String> attributes,
+            Map<String, String> injectAttributes,
+            IntConsumer target) {
+        String value = attributes.getOrDefault(attribute, null);
+        if (value == null || !value.matches("\\d+dp")) {
+            // Unsupported units (px, sp, decimals, resource refs) stay in inject verbatim
+            if (value != null) {
+                injectAttributes.put(attribute, value);
+            }
+            return;
+        }
+        int dp = getDimen(attribute, attributes, injectAttributes);
+        if (dp > -1) {
+            target.accept(dp);
+        }
     }
 
     private void applyBackground(

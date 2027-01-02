@@ -225,13 +225,13 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
 
         dialog.setView(view);
         dialog.setPositiveButton(R.string.common_word_save, (v, which) -> {
-            useStartEnd = popupBinding.chkPtyStartEnd.isChecked();
             if (popupBinding.chkPtyAll.isChecked()) {
                 if (ti_all.b() && ti_left.b() && ti_right.b() && ti_top.b() && ti_bottom.b()) {
                     int left = Integer.parseInt(Helper.getText(popupBinding.etLeft));
                     int top = Integer.parseInt(Helper.getText(popupBinding.etTop));
                     int right = Integer.parseInt(Helper.getText(popupBinding.etRight));
                     int bottom = Integer.parseInt(Helper.getText(popupBinding.etBottom));
+                    useStartEnd = popupBinding.chkPtyStartEnd.isChecked();
                     a(left, top, right, bottom);
                     if (valueChangeListener != null) {
                         valueChangeListener.a(key, new int[]{left, top, right, bottom});
@@ -243,6 +243,7 @@ public class PropertyIndentItem extends RelativeLayout implements View.OnClickLi
                 int top = Integer.parseInt(Helper.getText(popupBinding.etTop));
                 int right = Integer.parseInt(Helper.getText(popupBinding.etRight));
                 int bottom = Integer.parseInt(Helper.getText(popupBinding.etBottom));
+                useStartEnd = popupBinding.chkPtyStartEnd.isChecked();
                 a(left, top, right, bottom);
                 if (valueChangeListener != null) {
                     valueChangeListener.a(key, new int[]{left, top, right, bottom});
