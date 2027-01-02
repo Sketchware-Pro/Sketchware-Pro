@@ -1046,6 +1046,9 @@ public class ProjectBuilder {
         rules.append("-keepattributes SourceFile,LineNumberTable\n");
         rules.append("-renamesourcefileattribute SourceFile\n");
         rules.append("-keepclassmembers class * {\n    @com.google.gson.annotations.SerializedName <fields>;\n}\n");
+        /* WebView resolves JavaScript bridge methods by their annotated names at runtime.
+         * Keep those members stable when R8 obfuscation is enabled. */
+        rules.append("-keepclassmembers class * {\n    @android.webkit.JavascriptInterface <methods>;\n}\n");
         /* Android instantiates nested SavedState classes reflectively when saving view state,
          * so the shrinker cannot see those references from XML or generated code. */
         rules.append("-keep class **$SavedState { *; }\n");
