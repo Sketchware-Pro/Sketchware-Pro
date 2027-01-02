@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
 reviews:
   profile: chill
@@ -20,28 +20,35 @@ reviews:
     - "!app/src/main/assets/**"
     - "!app/libs/**"
     - "!testkey.keystore"
+    - "!CHANGELOG.md"
+    - "!.release-please-manifest.json"
   path_instructions:
     - path: "app/src/main/java/**"
       instructions: |
-        This is an Android Java/Kotlin codebase targeting minSdk 26 and targetSdk 28 with compileSdk 37 and Java 17.
-        Flag potential memory leaks (static Activity/View/Context references), main-thread blocking I/O, unclosed streams/cursors (prefer try-with-resources), and null-pointer hazards.
+        This is an Android Java/Kotlin codebase using Java 17 and the SDK versions configured in `app/build.gradle`.
+        Flag potential memory leaks (static Activity/View/Context references), main-thread blocking I/O, unclosed streams/cursors (prefer try-with-resources), null-pointer hazards, and inline FQCNs (prefer top-level imports).
         Respect existing legacy decompiled/mod package boundaries under `com.besome`, `a.a`, and `mod.*` without suggesting sweeping rewrites unrelated to the PR.
     - path: "app/src/main/res/**"
       instructions: |
         Check Android XML resources for hardcoded user-facing strings, missing contentDescription on ImageView/ImageButton, and night-mode (`values-night`) theme consistency.
+        Flag `android:id` on `<TabItem>` inside `<TabLayout>` (causes ViewBinding NPE at runtime; use `tab.getPosition()` instead).
     - path: "{build.gradle,app/build.gradle,settings.gradle,gradle/libs.versions.toml,app/proguard-rules.pro}"
       instructions: |
-        Verify Gradle/AGP 9.x and Java 17 compatibility, dependency catalog alignment in `libs.versions.toml`, and R8/ProGuard keep rules when release minification is enabled.
+        Verify Gradle/AGP 9.x (built-in Kotlin; do not apply `kotlin-android`), Java 17 compatibility, and dependency catalog alignment in `libs.versions.toml`.
+        Preserve the `// x-release-please-version` marker on `versionName`, keep `testkey.keystore` release signing unless explicitly requested, and retain R8 keep rules for embedded JARs (`kotlin.**`, `org.jetbrains.kotlin.**`, `com.intellij.**`).
     - path: ".github/workflows/**"
       instructions: |
-        Check GitHub Actions workflows for least-privilege permissions, safe handling of secrets/env vars, and reliable build/artifact steps.
+        Check GitHub Actions workflows for least-privilege permissions (`contents: read` when `actions/checkout` is used with explicit `permissions:`), quoted YAML `if:` expressions containing `: `, safe secrets/env handling, and reliable build/artifact steps.
   auto_review:
     enabled: false
     drafts: false
     ignore_title_keywords:
       - "chore(main): release"
-    ignore_labels:
-      - "autorelease: pending"
+    labels:
+      - "!autorelease: pending"
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "github-actions[bot]"
   finishing_touches:
     docstrings:
       enabled: false
