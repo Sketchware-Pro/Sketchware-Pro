@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.library.admob;
 
+import pro.sketchware.utility.UI;
+
 import static android.text.TextUtils.isEmpty;
 
 import android.annotation.SuppressLint;
@@ -166,6 +168,7 @@ public class ManageAdmobActivity extends BaseAppCompatActivity implements View.O
         super.onCreate(savedInstanceState);
         binding = ManageLibraryManageAdmobBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         if (savedInstanceState == null) {
             sc_id = getIntent().getStringExtra("sc_id");

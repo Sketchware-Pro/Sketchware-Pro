@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.common;
 
+import pro.sketchware.utility.UI;
+
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.graphics.Color;
@@ -108,6 +110,7 @@ public class CollectionImportActivity extends BaseAppCompatActivity {
 
         binding = ManageCollectionImportBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

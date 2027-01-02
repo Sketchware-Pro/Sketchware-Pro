@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.library.firebase;
 
+import pro.sketchware.utility.UI;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -170,6 +172,7 @@ public class FirebaseActivity extends BaseAppCompatActivity implements View.OnCl
         super.onCreate(savedInstanceState);
         binding = ManageLibraryFirebaseBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         ImageView icon = binding.icon;
         cv_console = binding.cvConsole;

@@ -210,6 +210,7 @@ public class IconCreatorActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityIconCreatorBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true, true);
         initialize();
     }
 

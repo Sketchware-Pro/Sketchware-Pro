@@ -1,5 +1,6 @@
 package mod.hilal.saif.asd;
 
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -21,6 +22,7 @@ import pro.sketchware.R;
 import pro.sketchware.databinding.CodeEditorHsAsdBinding;
 import pro.sketchware.utility.EditorUtils;
 import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.UI;
 
 public class AsdDialog extends Dialog implements DialogInterface.OnDismissListener {
     private SharedPreferences pref;
@@ -39,6 +41,7 @@ public class AsdDialog extends Dialog implements DialogInterface.OnDismissListen
 
         binding = CodeEditorHsAsdBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         Window window = getWindow();
         if (window != null) {

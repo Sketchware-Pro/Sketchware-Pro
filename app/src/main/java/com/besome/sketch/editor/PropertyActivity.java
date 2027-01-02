@@ -1,5 +1,7 @@
 package com.besome.sketch.editor;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
@@ -155,6 +157,7 @@ public class PropertyActivity extends BaseAppCompatActivity implements Kw {
         super.onCreate(savedInstanceState);
         binding = PropertyBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         content = binding.content;
         CustomScrollView scrollView = binding.scrollView;

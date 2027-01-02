@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.view;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.transition.AutoTransition;
@@ -196,6 +198,7 @@ public class AddViewActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ManageScreenActivityAddTempBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true, true);
 
         binding.toolbar.setTitle(R.string.assets_manager_add_new);
         binding.toolbar.setNavigationOnClickListener(v -> finish());

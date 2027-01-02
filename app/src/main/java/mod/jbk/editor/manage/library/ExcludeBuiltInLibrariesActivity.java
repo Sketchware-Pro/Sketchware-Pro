@@ -1,5 +1,7 @@
 package mod.jbk.editor.manage.library;
 
+import pro.sketchware.utility.UI;
+
 import android.content.res.TypedArray;
 import android.os.Bundle;
 import android.os.Environment;
@@ -159,6 +161,7 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
 
         binding = ManageLibraryExcludeBuiltinLibrariesBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         if (savedInstanceState == null) {
             sc_id = getIntent().getStringExtra("sc_id");

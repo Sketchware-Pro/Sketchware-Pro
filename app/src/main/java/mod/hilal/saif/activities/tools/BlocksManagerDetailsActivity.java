@@ -1,5 +1,7 @@
 package mod.hilal.saif.activities.tools;
 
+import pro.sketchware.utility.UI;
+
 import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.animation.ObjectAnimator;
@@ -71,6 +73,7 @@ public class BlocksManagerDetailsActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         ActivityBlocksManagerDetailsBinding binding = ActivityBlocksManagerDetailsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         background = binding.background;
         block_list = binding.blockList;

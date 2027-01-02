@@ -1,5 +1,7 @@
 package com.besome.sketch.tools;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -199,6 +201,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
         binding = KeystoreNewBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true, true);
 
         Toolbar toolbar = binding.toolbar.toolbar;
         setSupportActionBar(toolbar);

@@ -1,13 +1,12 @@
 package com.besome.sketch.editor.manage;
 
-import android.content.Context;
+import pro.sketchware.utility.UI;
+
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 
@@ -19,7 +18,6 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import a.a.a.DeviceUtils;
 import a.a.a.NB;
 import a.a.a.Pp;
 import a.a.a.Rs;
@@ -109,15 +107,6 @@ public class ShowMoreBlockCollectionActivity extends BaseAppCompatActivity imple
         header.k();
     }
 
-    private void resizeBottomViews() {
-        int height = getResources().getDisplayMetrics().heightPixels;
-        binding.layoutButton.measure(0, 0);
-        binding.editor.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ((height - DeviceUtils.a((Context) this)) - DeviceUtils.f(this)) - binding.layoutButton.getMeasuredHeight()));
-        binding.editor.requestLayout();
-    }
-
     @Override
     public void onClick(View v) {
         if (v.getId() == R.id.save_button && moreBlockNameValidator.b()) {
@@ -130,7 +119,6 @@ public class ShowMoreBlockCollectionActivity extends BaseAppCompatActivity imple
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        resizeBottomViews();
     }
 
     @Override
@@ -138,6 +126,7 @@ public class ShowMoreBlockCollectionActivity extends BaseAppCompatActivity imple
         super.onCreate(savedInstanceState);
         binding = ManageCollectionShowBlockBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         setSupportActionBar(binding.toolbar);
         getSupportActionBar().setTitle(R.string.design_manager_block_detail_actionbar_title);
@@ -170,7 +159,6 @@ public class ShowMoreBlockCollectionActivity extends BaseAppCompatActivity imple
         if (moreBlock != null) {
             addHeaderBlock(moreBlock.spec);
             addBlocks(moreBlock.blocks);
-            resizeBottomViews();
         } else {
             SketchwareUtil.toastError(Helper.getResString(R.string.show_more_block_collection_cant_open_corrupt_more_block));
             finish();

@@ -1,5 +1,7 @@
 package com.besome.sketch.adapters;
 
+import pro.sketchware.utility.UI;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.view.LayoutInflater;
@@ -291,6 +293,7 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
         BottomSheetDialog projectOptionsBSD = new BottomSheetDialog(activity);
         BottomSheetProjectOptionsBinding binding = BottomSheetProjectOptionsBinding.inflate(LayoutInflater.from(activity));
         projectOptionsBSD.setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, false);
 
         binding.title.setText(MapUtils.c(projectMap, "my_ws_name"));
         binding.tvProjectId.setText(MapUtils.c(projectMap, "sc_id"));

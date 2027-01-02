@@ -1,5 +1,7 @@
 package pro.sketchware.activities.resourceseditor.components.fragments;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -61,6 +63,7 @@ public class StylesEditor extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = ResourcesEditorFragmentBinding.inflate(inflater, container, false);
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, false, true, true);
         return binding.getRoot();
     }
 
@@ -216,6 +219,7 @@ public class StylesEditor extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         var binding = PropertyPopupParentAttrBinding.inflate(getLayoutInflater());
         dialog.setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, false);
         dialog.show();
 
         binding.title.setText(Helper.getResString(R.string.common_attributes_title, style.getStyleName()));

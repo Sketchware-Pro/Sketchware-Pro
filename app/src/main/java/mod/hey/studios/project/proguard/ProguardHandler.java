@@ -151,6 +151,7 @@ public class ProguardHandler {
         defaultConfig.put("enabled", "false");
         defaultConfig.put("r8", "false");
         defaultConfig.put("shrink", "true");
+        defaultConfig.put("shrinkResources", "false");
         defaultConfig.put("obfuscate", "true");
         defaultConfig.put("optimize", "false");
         defaultConfig.put("debug", "false");
@@ -214,6 +215,15 @@ public class ProguardHandler {
 
     public void setShrinkEnabled(boolean enabled) {
         writeConfigBoolean("shrink", enabled);
+    }
+
+    /** Removes unused resources from the generated APK. Opt-in, defaults to disabled. */
+    public boolean isShrinkResourcesEnabled() {
+        return readConfigBoolean("shrinkResources", false);
+    }
+
+    public void setShrinkResourcesEnabled(boolean enabled) {
+        writeConfigBoolean("shrinkResources", enabled);
     }
 
     /** Renames classes and members. Missing key means enabled. */

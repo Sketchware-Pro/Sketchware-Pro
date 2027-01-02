@@ -1,5 +1,7 @@
 package com.besome.sketch.export;
 
+import pro.sketchware.utility.UI;
+
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
@@ -115,6 +117,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ExportProjectBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         ImageView sign_apk_ic = binding.signApkIc;
         ImageView export_aab_ic = binding.exportAabIc;
@@ -665,14 +668,6 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                 project_metadata.a(iCVar, hCVar, eCVar, exportType);
                 builder.buildBuiltInLibraryInformation();
                 project_metadata.b(hCVar, eCVar, iCVar, builder.getBuiltInLibraryManager());
-                if (canceled) {
-                    cancel(true);
-                    return;
-                }
-
-                /* Check AAPT/AAPT2 */
-                publishProgress(Helper.getResString(R.string.export_project_progress_extracting_aapt));
-                builder.maybeExtractAapt2();
                 if (canceled) {
                     cancel(true);
                     return;

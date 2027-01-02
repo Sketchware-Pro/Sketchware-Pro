@@ -1,5 +1,7 @@
 package com.besome.sketch.help;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
@@ -34,6 +36,7 @@ public class StorageUsageActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityStorageUsageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {

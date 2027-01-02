@@ -1,5 +1,7 @@
 package com.besome.sketch.editor;
 
+import pro.sketchware.utility.UI;
+
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -1937,6 +1939,7 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
         super.onCreate(savedInstanceState);
         binding = LogicEditorBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             binding.editor.setForceDarkAllowed(false);
             binding.editor.getBlockPane().setForceDarkAllowed(false);

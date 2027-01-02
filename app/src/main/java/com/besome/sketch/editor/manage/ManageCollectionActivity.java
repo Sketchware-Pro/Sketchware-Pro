@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
@@ -468,6 +470,7 @@ public class ManageCollectionActivity extends BaseAppCompatActivity implements V
 
         binding = ManageCollectionBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         initialize();
     }
 

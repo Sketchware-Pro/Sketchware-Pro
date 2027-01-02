@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.library.compat;
 
+import pro.sketchware.utility.UI;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -78,6 +80,7 @@ public class ManageCompatActivity extends BaseAppCompatActivity implements View.
         super.onCreate(savedInstanceState);
         binding = ManageLibraryManageCompatBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         setSupportActionBar(binding.toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);

@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.property;
 
+import pro.sketchware.utility.UI;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -170,6 +172,7 @@ public class PropertyAttributesItem extends LinearLayout implements View.OnClick
         BottomSheetDialog dialog = new BottomSheetDialog(getContext());
         var binding = PropertyPopupParentAttrBinding.inflate(LayoutInflater.from(getContext()));
         dialog.setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, false);
         dialog.show();
 
         binding.viewId.setText(bean.id);

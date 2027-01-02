@@ -98,6 +98,8 @@ public class Lx {
                     """);
         }
         boolean shrinkEnabled = new ProguardHandler(metadata.sc_id).isShrinkingEnabled();
+        boolean shrinkResourcesEnabled = shrinkEnabled
+                && new ProguardHandler(metadata.sc_id).isShrinkResourcesEnabled();
         content.append("defaultConfig {\r\n" + "applicationId \"")
                 .append(metadata.packageName)
                 .append("\"\r\n")
@@ -121,6 +123,7 @@ public class Lx {
                 .append("buildTypes {\r\n")
                 .append("release {\r\n")
                 .append("minifyEnabled ").append(shrinkEnabled).append("\r\n")
+                .append("shrinkResources ").append(shrinkResourcesEnabled).append("\r\n")
                 .append("proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'\r\n")
                 .append("}\r\n")
                 .append("}\r\n")

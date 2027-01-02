@@ -1,13 +1,12 @@
 package com.besome.sketch.editor.manage;
 
-import android.content.Context;
+import pro.sketchware.utility.UI;
+
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 
@@ -19,7 +18,6 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import a.a.a.DeviceUtils;
 import a.a.a.Mp;
 import a.a.a.NB;
 import a.a.a.Rs;
@@ -103,15 +101,6 @@ public class ShowBlockCollectionActivity extends BaseAppCompatActivity implement
         pane.b();
     }
 
-    private void resizeBottomViews() {
-        int i = getResources().getDisplayMetrics().heightPixels;
-        binding.layoutButton.measure(0, 0);
-        binding.editor.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ((i - DeviceUtils.a((Context) this)) - DeviceUtils.f(this)) - binding.layoutButton.getMeasuredHeight()));
-        binding.editor.requestLayout();
-    }
-
     @Override
     public void onClick(View v) {
         if (v.getId() == R.id.save_button && blockNameValidator.b()) {
@@ -124,7 +113,6 @@ public class ShowBlockCollectionActivity extends BaseAppCompatActivity implement
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        resizeBottomViews();
     }
 
     @Override
@@ -132,6 +120,7 @@ public class ShowBlockCollectionActivity extends BaseAppCompatActivity implement
         super.onCreate(savedInstanceState);
         binding = ManageCollectionShowBlockBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         setSupportActionBar(binding.toolbar);
         getSupportActionBar().setTitle(R.string.design_manager_block_detail_actionbar_title);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -162,7 +151,6 @@ public class ShowBlockCollectionActivity extends BaseAppCompatActivity implement
         BlockCollectionBean block = Mp.h().a(blockName);
         if (block != null) {
             addBlocks(block.blocks);
-            resizeBottomViews();
         } else {
             SketchwareUtil.toastError(Helper.getResString(R.string.show_block_collection_cant_open_corrupt_block));
             finish();

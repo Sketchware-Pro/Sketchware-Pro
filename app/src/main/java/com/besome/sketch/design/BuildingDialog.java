@@ -26,6 +26,7 @@ public class BuildingDialog extends Dialog {
         setCanceledOnTouchOutside(false);
 
         setContentView(R.layout.build_progress_msg_box);
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(findViewById(android.R.id.content), true, true, true, true);
 
         LinearLayout quizLayout = findViewById(R.id.layout_quiz);
         quizBoard = new QuizBoard(context);

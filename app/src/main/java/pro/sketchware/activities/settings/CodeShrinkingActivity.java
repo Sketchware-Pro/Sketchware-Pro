@@ -64,6 +64,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         boolean shrinkingEnabled;
         boolean r8Enabled;
         boolean shrinkEnabled;
+        boolean shrinkResourcesEnabled;
         boolean obfuscateEnabled;
         boolean optimizeEnabled;
         boolean stringfogEnabled;
@@ -79,6 +80,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         super.onCreate(savedInstanceState);
         binding = ActivityCodeShrinkingBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         scId = getIntent().getStringExtra("sc_id");
 
@@ -91,6 +93,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
 
         binding.shrinkerGroup.addOnButtonCheckedListener(this::onShrinkerChecked);
         binding.shrinkSwitch.setOnCheckedChangeListener(this);
+        binding.shrinkResourcesSwitch.setOnCheckedChangeListener(this);
         binding.obfuscateSwitch.setOnCheckedChangeListener(this);
         binding.optimizeSwitch.setOnCheckedChangeListener(this);
         binding.stringfogSwitch.setOnCheckedChangeListener(this);
@@ -98,6 +101,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         binding.rulesRow.setOnClickListener(this);
         binding.fullModeRow.setOnClickListener(this);
         binding.shrinkRow.setOnClickListener(this);
+        binding.shrinkResourcesRow.setOnClickListener(this);
         binding.obfuscateRow.setOnClickListener(this);
         binding.optimizeRow.setOnClickListener(this);
         binding.stringfogRow.setOnClickListener(this);
@@ -177,6 +181,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
         loaded.shrinkingEnabled = pg.isShrinkingEnabled();
         loaded.r8Enabled = pg.isR8Enabled();
         loaded.shrinkEnabled = pg.isShrinkEnabled();
+        loaded.shrinkResourcesEnabled = pg.isShrinkResourcesEnabled();
         loaded.obfuscateEnabled = pg.isObfuscateEnabled();
         loaded.optimizeEnabled = pg.isOptimizeEnabled();
         loaded.stringfogEnabled = stringfog.isStringfogEnabled();
@@ -215,6 +220,7 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
 
         binding.optionsSection.setVisibility(enabled ? View.VISIBLE : View.GONE);
         setCheckedIfChanged(binding.shrinkSwitch, state.shrinkEnabled);
+        setCheckedIfChanged(binding.shrinkResourcesSwitch, state.shrinkResourcesEnabled);
         setCheckedIfChanged(binding.obfuscateSwitch, state.obfuscateEnabled);
         setCheckedIfChanged(binding.optimizeSwitch, state.optimizeEnabled);
 
@@ -299,6 +305,8 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
             showFullModeDialog();
         } else if (v == binding.shrinkRow) {
             binding.shrinkSwitch.toggle();
+        } else if (v == binding.shrinkResourcesRow) {
+            binding.shrinkResourcesSwitch.toggle();
         } else if (v == binding.obfuscateRow) {
             binding.obfuscateSwitch.toggle();
         } else if (v == binding.optimizeRow) {
@@ -498,6 +506,10 @@ public class CodeShrinkingActivity extends BaseAppCompatActivity
             snapshot.shrinkEnabled = isChecked;
             renderSnapshot(snapshot);
             writeAndRefreshConflicts(() -> pg.setShrinkEnabled(isChecked));
+        } else if (button == binding.shrinkResourcesSwitch) {
+            snapshot.shrinkResourcesEnabled = isChecked;
+            renderSnapshot(snapshot);
+            writeAndRefreshConflicts(() -> pg.setShrinkResourcesEnabled(isChecked));
         } else if (button == binding.obfuscateSwitch) {
             snapshot.obfuscateEnabled = isChecked;
             writeAndRefreshConflicts(() -> pg.setObfuscateEnabled(isChecked));

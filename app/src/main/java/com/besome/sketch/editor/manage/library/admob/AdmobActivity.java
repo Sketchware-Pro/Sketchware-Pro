@@ -1,5 +1,7 @@
 package com.besome.sketch.editor.manage.library.admob;
 
+import pro.sketchware.utility.UI;
+
 import static android.text.TextUtils.isEmpty;
 
 import android.app.Activity;
@@ -174,6 +176,7 @@ public class AdmobActivity extends BaseAppCompatActivity implements View.OnClick
         super.onCreate(savedInstanceState);
         binding = ManageLibraryAdmobBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
         if (savedInstanceState != null) {
             sc_id = savedInstanceState.getString("sc_id");
         } else {

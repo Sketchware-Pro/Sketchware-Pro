@@ -40,6 +40,7 @@ public class BaseBottomSheetDialogActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         CommonBottomSheetDialogLayoutBinding binding = CommonBottomSheetDialogLayoutBinding.inflate(getLayoutInflater());
         super.setContentView(binding.getRoot());
+        pro.sketchware.utility.UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
 
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);

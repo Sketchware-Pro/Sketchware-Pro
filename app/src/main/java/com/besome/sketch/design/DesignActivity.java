@@ -1255,7 +1255,6 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                 q.f();
                 q.e();
 
-                builder.maybeExtractAapt2();
                 if (canceled) {
                     return;
                 }

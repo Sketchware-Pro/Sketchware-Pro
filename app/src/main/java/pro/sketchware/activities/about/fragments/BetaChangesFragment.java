@@ -1,5 +1,7 @@
 package pro.sketchware.activities.about.fragments;
 
+import pro.sketchware.utility.UI;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -38,6 +40,7 @@ public class BetaChangesFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentBetaChangesBinding.inflate(inflater, container, false);
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, false, true, true);
         return binding.getRoot();
     }
 
