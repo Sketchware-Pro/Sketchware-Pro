@@ -237,15 +237,7 @@
 }
 
 # ----------------------------------------------------------------------------
-# 15. DependencyResolver (Jackson XML Deserialization)
-# Repository.checkExists() deserializes maven-metadata.xml and POM files into
-# org.cosmic.ide.dependency.resolver.api.* via Jackson; R8 shrinking breaks
-# those models and causes checkExists() to catch and return false for all repos.
-# ----------------------------------------------------------------------------
--keep class org.cosmic.ide.dependency.resolver.** { *; }
-
-# ----------------------------------------------------------------------------
-# 16. Embedded Kotlin Compiler (kotlinc) Reflection
+# 15. Embedded Kotlin Compiler (kotlinc) Reflection
 # kotlinc reflects on @Argument annotations, kotlin.Metadata, and PSI/stub
 # element constructors (e.g., KtClass.<init>(ASTNode)). Keeping all of
 # org.jetbrains.kotlin.** matches ECJ (org.eclipse.jdt.**) in section 7 and
