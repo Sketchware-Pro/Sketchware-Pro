@@ -1,11 +1,10 @@
 package pro.sketchware.build;
 
 import com.android.aapt.Resources;
-import java.io.ByteArrayOutputStream;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +26,8 @@ import pro.sketchware.utility.BinaryExecutor;
 /**
  * Removes unreachable resource entries from a proto-format resources APK, then converts it back
  * to the binary format Android loads. Operates on the protobuf resource table produced by AAPT2
- * and uses DEX strings plus compiled XML references as reachability roots.
+ * and uses DEX strings, compiled resource IDs from DEX code, and compiled XML references as
+ * reachability roots.
  */
 public final class ResourceShrinker {
 
@@ -38,10 +38,9 @@ public final class ResourceShrinker {
             File aapt2, File protoApk, java.util.List<File> dexFiles, boolean convertToBinary) {
         File shrunkProto = new File(protoApk.getParentFile(), "resources-shrunk.zip");
         try {
-            Set<String> dexStrings = collectDexStrings(dexFiles);
             Resources.ResourceTable table;
-            Set<String> rootNames = new HashSet<>(dexStrings);
-            Set<String> xmlRefs = new HashSet<>();
+            Set<Integer> xmlRefIds = new HashSet<>();
+            Set<String> xmlRefNames = new HashSet<>();
             try (ZipFile zf = new ZipFile(protoApk)) {
                 ZipEntry pb = zf.getEntry("resources.pb");
                 if (pb == null) return false;
@@ -49,62 +48,75 @@ public final class ResourceShrinker {
                 Enumeration<? extends ZipEntry> entries = zf.entries();
                 while (entries.hasMoreElements()) {
                     ZipEntry entry = entries.nextElement();
-                    String name = entry.getName();
-                    if (name.endsWith(".xml")) {
+                    if (entry.getName().endsWith(".xml")) {
                         try {
                             Resources.XmlNode xml =
                                     Resources.XmlNode.parseFrom(zf.getInputStream(entry));
-                            collectXmlReferences(xml, xmlRefs);
+                            collectXmlReferences(xml, xmlRefIds, xmlRefNames);
                         } catch (Exception ignored) {
                         }
                     }
                 }
             }
-            for (String ref : xmlRefs) {
-                int slash = ref.indexOf('/');
-                if (slash > 0) {
-                    rootNames.add(ref.substring(slash + 1));
-                } else {
-                    rootNames.add(ref);
-                }
-            }
 
+            Map<Integer, String> idToKey = new HashMap<>();
             Map<String, Set<String>> depsByResource = new HashMap<>();
             Map<String, Set<String>> filesByResource = new HashMap<>();
             Set<String> allResources = new HashSet<>();
+            Set<Integer> appPackageIds = new HashSet<>();
             for (Resources.Package pkg : table.getPackageList()) {
+                int pkgId = pkg.hasPackageId() ? pkg.getPackageId().getId() : 0;
+                if (pkgId != 0 && !"android".equals(pkg.getPackageName())) {
+                    appPackageIds.add(pkgId);
+                }
                 String pkgName = pkg.getPackageName() + ":";
                 for (Resources.Type type : pkg.getTypeList()) {
+                    int typeId = type.hasTypeId() ? type.getTypeId().getId() : 0;
                     String typeName = type.getName();
                     for (Resources.Entry entry : type.getEntryList()) {
+                        int entryId = entry.hasEntryId() ? entry.getEntryId().getId() : 0;
                         String key = pkgName + typeName + "/" + entry.getName();
                         allResources.add(key);
+                        if (pkgId != 0 && typeId != 0 && entry.hasEntryId()) {
+                            idToKey.put((pkgId << 24) | (typeId << 16) | entryId, key);
+                        }
                         Set<String> deps = new HashSet<>();
                         Set<String> files = new HashSet<>();
                         for (Resources.ConfigValue cv : entry.getConfigValueList()) {
                             if (!cv.hasValue()) continue;
-                            collectValueReferences(cv.getValue(), deps, files);
+                            collectValueReferences(cv.getValue(), pkgName, idToKey, deps, files);
                         }
                         depsByResource.put(key, deps);
                         filesByResource.put(key, files);
                     }
                 }
             }
+            if (appPackageIds.isEmpty()) appPackageIds.add(0x7f);
+
+            Set<String> dexStrings = collectDexStrings(dexFiles);
+            Set<Integer> dexRefIds = collectDexResourceIds(dexFiles, appPackageIds, idToKey);
 
             Set<String> reachable = new HashSet<>();
             Deque<String> queue = new ArrayDeque<>();
             for (Resources.Package pkg : table.getPackageList()) {
                 String pkgName = pkg.getPackageName() + ":";
                 for (Resources.Type type : pkg.getTypeList()) {
+                    int typeId = type.hasTypeId() ? type.getTypeId().getId() : 0;
                     String typeName = type.getName();
                     for (Resources.Entry entry : type.getEntryList()) {
+                        int entryId = entry.hasEntryId() ? entry.getEntryId().getId() : 0;
+                        int pkgId = pkg.hasPackageId() ? pkg.getPackageId().getId() : 0;
+                        int id = (pkgId << 24) | (typeId << 16) | entryId;
                         String key = pkgName + typeName + "/" + entry.getName();
                         if (typeName.equals("attr")
                                 || typeName.equals("id")
-                                || rootNames.contains(entry.getName())
-                                || rootNames.contains(typeName + "/" + entry.getName())
-                                || rootNames.contains(key)
-                                || xmlRefs.contains(key)) {
+                                || dexStrings.contains(entry.getName())
+                                || dexStrings.contains(typeName + "/" + entry.getName())
+                                || dexStrings.contains(key)
+                                || dexRefIds.contains(id)
+                                || xmlRefIds.contains(id)
+                                || xmlRefNames.contains(key)
+                                || xmlRefNames.contains(typeName + "/" + entry.getName())) {
                             if (reachable.add(key)) queue.add(key);
                         }
                     }
@@ -130,7 +142,6 @@ public final class ResourceShrinker {
             }
 
             Resources.ResourceTable.Builder pruned = table.toBuilder();
-            int removed = 0;
             for (int pi = 0; pi < pruned.getPackageCount(); pi++) {
                 Resources.Package.Builder pkg = pruned.getPackageBuilder(pi);
                 String pkgName = pkg.getPackageName() + ":";
@@ -140,7 +151,6 @@ public final class ResourceShrinker {
                     for (Resources.Entry e : type.getEntryList()) {
                         String key = pkgName + type.getName() + "/" + e.getName();
                         if (reachable.contains(key)) keep.add(e);
-                        else removed++;
                     }
                     type.clearEntry().addAllEntry(keep);
                 }
@@ -238,36 +248,97 @@ public final class ResourceShrinker {
         return out;
     }
 
-    private static void collectXmlReferences(Resources.XmlNode xml, Set<String> out) {
+    /**
+     * Collects compiled resource IDs from DEX bytecode. R8 inlines R class fields into {@code const}
+     * and {@code const/high16} instructions, and resource ID arrays are stored in packed
+     * {@code fill-array-data} blocks, so IDs are read directly from the DEX bytes. Only IDs that
+     * exist in this APK's resource table are kept.
+     */
+    private static Set<Integer> collectDexResourceIds(
+            List<File> dexFiles, Set<Integer> appPackageIds, Map<Integer, String> idToKey) {
+        Set<Integer> ids = new HashSet<>();
+        if (dexFiles == null) return ids;
+        for (File dex : dexFiles) {
+            if (dex == null || !dex.isFile()) continue;
+            try {
+                byte[] b = Files.readAllBytes(dex.toPath());
+                if (b.length < 0x40) continue;
+                ByteBuffer buf = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
+                if (buf.getInt(0) != 0x0a786564) continue;
+                for (int p = 0; p + 4 <= b.length; p += 2) {
+                    int word = (b[p] & 0xff)
+                            | ((b[p + 1] & 0xff) << 8)
+                            | ((b[p + 2] & 0xff) << 16)
+                            | ((b[p + 3] & 0xff) << 24);
+                    if (!appPackageIds.contains((word >>> 24) & 0xff)) continue;
+                    if (idToKey.containsKey(word)) ids.add(word);
+                    int high16 = word & 0xffff0000;
+                    if (idToKey.containsKey(high16)) ids.add(high16);
+                }
+            } catch (IOException ignored) {
+            }
+        }
+        return ids;
+    }
+
+    private static void collectXmlReferences(
+            Resources.XmlNode xml, Set<Integer> ids, Set<String> names) {
         if (!xml.hasElement()) return;
         Resources.XmlElement element = xml.getElement();
         for (Resources.XmlAttribute attr : element.getAttributeList()) {
             if (attr.hasCompiledItem() && attr.getCompiledItem().hasRef()) {
-                String name = attr.getCompiledItem().getRef().getName();
-                if (!name.isEmpty()) out.add(name);
+                Resources.Reference ref = attr.getCompiledItem().getRef();
+                if (ref.getId() != 0) ids.add(ref.getId());
+                if (!ref.getName().isEmpty()) names.add(ref.getName());
             }
         }
-        for (Resources.XmlNode child : element.getChildList()) collectXmlReferences(child, out);
+        for (Resources.XmlNode child : element.getChildList()) {
+            collectXmlReferences(child, ids, names);
+        }
+    }
+
+    private static String resolveReference(
+            Resources.Reference ref, String owningPkgName, Map<Integer, String> idToKey) {
+        if (ref.getId() != 0) {
+            String byId = idToKey.get(ref.getId());
+            if (byId != null) return byId;
+        }
+        String name = ref.getName();
+        if (name.isEmpty()) return null;
+        if (name.startsWith("@") || name.startsWith("?")) name = name.substring(1);
+        if (name.indexOf(':') < 0) return owningPkgName + name;
+        return name;
+    }
+
+    private static void addReference(
+            Resources.Reference ref,
+            String owningPkgName,
+            Map<Integer, String> idToKey,
+            Set<String> deps) {
+        String key = resolveReference(ref, owningPkgName, idToKey);
+        if (key != null) deps.add(key);
     }
 
     private static void collectValueReferences(
-            Resources.Value value, Set<String> deps, Set<String> files) {
+            Resources.Value value,
+            String owningPkgName,
+            Map<Integer, String> idToKey,
+            Set<String> deps,
+            Set<String> files) {
         if (value.hasItem()) {
             Resources.Item item = value.getItem();
-            if (item.hasRef()) {
-                String name = item.getRef().getName();
-                if (!name.isEmpty()) deps.add(name);
-            }
+            if (item.hasRef()) addReference(item.getRef(), owningPkgName, idToKey, deps);
             if (item.hasFile()) files.add(item.getFile().getPath());
         }
         if (!value.hasCompoundValue()) return;
         Resources.CompoundValue cv = value.getCompoundValue();
         if (cv.hasStyle()) {
-            String parent = cv.getStyle().getParent().getName();
-            if (!parent.isEmpty()) deps.add(parent);
+            addReference(cv.getStyle().getParent(), owningPkgName, idToKey, deps);
             for (Resources.Style.Entry e : cv.getStyle().getEntryList()) {
                 if (e.hasItem()) {
-                    if (e.getItem().hasRef()) deps.add(e.getItem().getRef().getName());
+                    if (e.getItem().hasRef()) {
+                        addReference(e.getItem().getRef(), owningPkgName, idToKey, deps);
+                    }
                     if (e.getItem().hasFile()) files.add(e.getItem().getFile().getPath());
                 }
             }
@@ -275,7 +346,9 @@ public final class ResourceShrinker {
         if (cv.hasArray()) {
             for (Resources.Array.Element e : cv.getArray().getElementList()) {
                 if (e.hasItem()) {
-                    if (e.getItem().hasRef()) deps.add(e.getItem().getRef().getName());
+                    if (e.getItem().hasRef()) {
+                        addReference(e.getItem().getRef(), owningPkgName, idToKey, deps);
+                    }
                     if (e.getItem().hasFile()) files.add(e.getItem().getFile().getPath());
                 }
             }
@@ -283,7 +356,9 @@ public final class ResourceShrinker {
         if (cv.hasPlural()) {
             for (Resources.Plural.Entry e : cv.getPlural().getEntryList()) {
                 if (e.hasItem()) {
-                    if (e.getItem().hasRef()) deps.add(e.getItem().getRef().getName());
+                    if (e.getItem().hasRef()) {
+                        addReference(e.getItem().getRef(), owningPkgName, idToKey, deps);
+                    }
                     if (e.getItem().hasFile()) files.add(e.getItem().getFile().getPath());
                 }
             }
