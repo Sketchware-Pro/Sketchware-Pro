@@ -198,7 +198,7 @@ public class AddViewActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ManageScreenActivityAddTempBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true, true);
 
         binding.toolbar.setTitle(R.string.assets_manager_add_new);
         binding.toolbar.setNavigationOnClickListener(v -> finish());

@@ -63,7 +63,7 @@ public class ColorsEditor extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = ResourcesEditorFragmentBinding.inflate(inflater, container, false);
         initialize();
-                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
+                UI.addSystemWindowInsetToPadding(binding.getRoot(), true, false, true, true);
         return binding.getRoot();
     }
 

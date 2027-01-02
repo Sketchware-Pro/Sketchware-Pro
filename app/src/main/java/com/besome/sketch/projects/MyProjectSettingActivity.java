@@ -110,7 +110,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
         super.onCreate(savedInstanceState);
         binding = MyprojectSettingBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true, true);
 
         binding.toolbar.setNavigationOnClickListener(arg0 -> onBackPressed());
 

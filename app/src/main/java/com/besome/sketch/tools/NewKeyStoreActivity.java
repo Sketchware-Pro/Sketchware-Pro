@@ -201,7 +201,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
         binding = KeystoreNewBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true, true);
 
         Toolbar toolbar = binding.toolbar.toolbar;
         setSupportActionBar(toolbar);

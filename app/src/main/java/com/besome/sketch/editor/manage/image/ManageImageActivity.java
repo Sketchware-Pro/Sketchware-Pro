@@ -62,7 +62,7 @@ public class ManageImageActivity extends BaseAppCompatActivity implements ViewPa
         super.onCreate(savedInstanceState);
         binding = ManageImageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, true, true, true);
+        UI.addSystemWindowInsetToPadding(binding.getRoot(), true, false, true, true);
 
         if (!super.isStoragePermissionGranted()) {
             finish();
