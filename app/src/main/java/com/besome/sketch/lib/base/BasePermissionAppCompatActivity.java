@@ -1,20 +1,22 @@
 package com.besome.sketch.lib.base;
 
 import android.Manifest;
+import android.os.Build;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.Sp;
 import a.a.a.UiUtils;
 import pro.sketchware.R;
+import pro.sketchware.utility.FileUtil;
 
 public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActivity {
 
     private int pendingRequestCode;
+    private boolean waitingForAllFilesAccess;
 
     private final ActivityResultLauncher<String[]> storagePermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permissions -> {
@@ -34,10 +36,28 @@ public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActiv
 
     public void requestStoragePermission(int requestCode) {
         pendingRequestCode = requestCode;
-        storagePermissionLauncher.launch(new String[]{
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-        });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            waitingForAllFilesAccess = true;
+            FileUtil.requestAllFilesAccessPermission(this);
+        } else {
+            storagePermissionLauncher.launch(new String[]{
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+            });
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (waitingForAllFilesAccess) {
+            waitingForAllFilesAccess = false;
+            if (isStoragePermissionGranted()) {
+                g(pendingRequestCode);
+            } else {
+                j(pendingRequestCode);
+            }
+        }
     }
 
     public boolean f(int i) {
@@ -54,11 +74,12 @@ public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActiv
 
     public void i(int i) {
         if (!Sp.a) {
+            boolean allFilesAccess = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
             MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this);
-            dialog.setTitle(R.string.common_message_permission_title_storage);
+            dialog.setTitle(allFilesAccess ? R.string.title_android_11_storage_access : R.string.common_message_permission_title_storage);
             dialog.setIcon(R.drawable.break_warning_96_red);
-            dialog.setMessage(R.string.common_message_permission_storage);
-            dialog.setPositiveButton(R.string.common_word_ok, (v, which) -> {
+            dialog.setMessage(allFilesAccess ? R.string.main_android11_storage_permission_message : R.string.common_message_permission_storage);
+            dialog.setPositiveButton(allFilesAccess ? R.string.common_word_settings : R.string.common_word_ok, (v, which) -> {
                 if (!UiUtils.a()) {
                     requestStoragePermission(i);
                     v.dismiss();
@@ -78,9 +99,7 @@ public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActiv
 
     @Override
     public boolean isStoragePermissionGranted() {
-        return ContextCompat.checkSelfPermission(getApplicationContext(),
-                Manifest.permission.WRITE_EXTERNAL_STORAGE) == 0
-                && ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.READ_EXTERNAL_STORAGE) == 0;
+        return FileUtil.hasStoragePermission(this);
     }
 
     public abstract void l();
@@ -95,7 +114,11 @@ public abstract class BasePermissionAppCompatActivity extends BaseAppCompatActiv
             dialog.setMessage(R.string.common_message_permission_storage1);
             dialog.setPositiveButton(R.string.common_word_settings, (v, which) -> {
                 if (!UiUtils.a()) {
-                    h(i);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        requestStoragePermission(i);
+                    } else {
+                        h(i);
+                    }
                     v.dismiss();
                 }
             });

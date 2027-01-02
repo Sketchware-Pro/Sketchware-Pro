@@ -1,19 +1,20 @@
 package a.a.a;
 
 import android.Manifest;
-import android.content.pm.PackageManager;
+import android.os.Build;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import pro.sketchware.R;
+import pro.sketchware.utility.FileUtil;
 
 public abstract class DA extends qA {
 
     private int pendingRequestCode;
+    private boolean waitingForAllFilesAccess;
 
     private final ActivityResultLauncher<String[]> storagePermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permissions -> {
@@ -48,19 +49,19 @@ public abstract class DA extends qA {
     public abstract void c(int var1);
 
     public boolean c() {
-        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-                && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        return FileUtil.hasStoragePermission(requireContext());
     }
 
     public abstract void d();
 
     public void d(int var1) {
         if (!Sp.a) {
+            boolean allFilesAccess = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
             MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(super.a);
-            dialog.setTitle(R.string.common_message_permission_title_storage);
+            dialog.setTitle(allFilesAccess ? R.string.title_android_11_storage_access : R.string.common_message_permission_title_storage);
             dialog.setIcon(R.drawable.break_warning_96_red);
-            dialog.setMessage(R.string.common_message_permission_storage);
-            dialog.setPositiveButton(R.string.common_word_ok, (view, which) -> {
+            dialog.setMessage(allFilesAccess ? R.string.main_android11_storage_permission_message : R.string.common_message_permission_storage);
+            dialog.setPositiveButton(allFilesAccess ? R.string.common_word_settings : R.string.common_word_ok, (view, which) -> {
                 if (!UiUtils.a()) {
                     requestStoragePermission(var1);
                     view.dismiss();
@@ -80,10 +81,28 @@ public abstract class DA extends qA {
 
     public void requestStoragePermission(int requestCode) {
         pendingRequestCode = requestCode;
-        storagePermissionLauncher.launch(new String[]{
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-        });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            waitingForAllFilesAccess = true;
+            FileUtil.requestAllFilesAccessPermission(requireContext());
+        } else {
+            storagePermissionLauncher.launch(new String[]{
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+            });
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (waitingForAllFilesAccess) {
+            waitingForAllFilesAccess = false;
+            if (c()) {
+                b(pendingRequestCode);
+            } else {
+                e(pendingRequestCode);
+            }
+        }
     }
 
     public abstract void e();
@@ -96,7 +115,11 @@ public abstract class DA extends qA {
             builder.setMessage(R.string.common_message_permission_storage1);
             builder.setPositiveButton(R.string.common_word_settings, (view, which) -> {
                 if (!UiUtils.a()) {
-                    c(var1);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        requestStoragePermission(var1);
+                    } else {
+                        c(var1);
+                    }
                     view.dismiss();
                 }
             });

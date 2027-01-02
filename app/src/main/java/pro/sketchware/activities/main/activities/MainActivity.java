@@ -184,10 +184,10 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         });
 
         boolean hasStorageAccess = isStoragePermissionGranted();
-        if (!hasStorageAccess) {
+        if (!hasStorageAccess && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             showNoticeNeedStorageAccess();
         }
-        if (hasStorageAccess) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             allFilesAccessCheck();
         }
 
