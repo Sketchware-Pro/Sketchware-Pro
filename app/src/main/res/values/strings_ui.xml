@@ -344,7 +344,7 @@
     <string name="library_downloader_enter_dependency">Please enter a dependency</string>
     <string name="library_downloader_failed_to_resolve_dependency">Failed to resolve dependency \'%1$s\': %2$s</string>
     <string name="library_downloader_invalid_dependency_format">Invalid dependency format</string>
-    <string name="library_downloader_invalid_packaging">Invalid packaging</string>
+    <string name="library_downloader_invalid_packaging">Invalid packaging (BOM/POM artifacts contain no JAR or AAR; enter a specific library with an explicit version).</string>
     <string name="library_downloader_invalid_scope">Invalid scope: %1$s</string>
     <string name="library_downloader_library_downloaded">Library downloaded successfully</string>
     <string name="library_downloader_version_not_available">Version not available</string>
