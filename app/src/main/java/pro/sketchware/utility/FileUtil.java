@@ -1101,15 +1101,17 @@ public class FileUtil {
 
     /**
      * Checks whether the app can access project storage. On Android 11 and later this requires
-     * all-files access, since the legacy storage permissions cannot grant full external storage
-     * access to apps with a modern target SDK. Older versions still use the runtime permissions.
+     * all-files access, or both legacy runtime storage permissions on installs that still run in
+     * legacy external storage mode. Older versions use the runtime permissions.
      */
     public static boolean hasStoragePermission(Context context) {
+        boolean legacyPermissionsGranted =
+                ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+                        && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            return Environment.isExternalStorageManager();
+            return Environment.isExternalStorageManager() || legacyPermissionsGranted;
         }
-        return ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-                && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        return legacyPermissionsGranted;
     }
 
     /**
